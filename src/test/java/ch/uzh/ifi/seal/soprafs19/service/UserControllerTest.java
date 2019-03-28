@@ -44,6 +44,33 @@ public class UserControllerTest {
     @Autowired
     private MockMvc mvc;
 
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void fetchUsers() throws Exception {
+        this.mvc.perform(get("/users"))
+                .andExpect(status().is(200));
+
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        this.mvc.perform(get("/users"))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getUser() throws Exception {
+
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        this.mvc.perform(get("/users/1"))
+                .andExpect(status().is(200))
+                .andExpect(jsonPath("$._links", notNullValue()))
+                .andExpect(jsonPath("$.username", equalTo("testUser")));
+    }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -60,20 +87,6 @@ public class UserControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
                 .andExpect(status().is(409));
-    }
-
-    @Test
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void getUser() throws Exception {
-
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        this.mvc.perform(get("/users/1"))
-                .andExpect(status().is(200))
-                .andExpect(jsonPath("$._links", notNullValue()))
-                .andExpect(jsonPath("$.username", equalTo("testUser")));
     }
 
     @Test

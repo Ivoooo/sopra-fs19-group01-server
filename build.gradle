@@ -16,7 +16,12 @@ apply plugin: 'org.sonarqube'
 apply plugin: "jacoco"
 apply plugin: 'io.spring.dependency-management'
 
-
+sonarqube {
+properties {
+property "sonar.projectName", "sopra-fs19-groupXX-service"
+property "sonar.projectKey", "sopra-fs19-groupXX-service"
+}
+}
 
 bootJar {
     baseName = 'gs-spring-boot'

@@ -47,13 +47,17 @@ public class UserControllerTest {
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void fetchUsers() throws Exception {
+
+        //get no users
         this.mvc.perform(get("/users"))
                 .andExpect(status().is(200));
 
+        //create a user
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
+        //get one user
         this.mvc.perform(get("/users"))
                 .andExpect(status().is(200));
     }
@@ -62,20 +66,27 @@ public class UserControllerTest {
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getUser() throws Exception {
 
+        //create a user
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
+        //get valid user
         this.mvc.perform(get("/users/1"))
                 .andExpect(status().is(200))
                 .andExpect(jsonPath("$._links", notNullValue()))
                 .andExpect(jsonPath("$.username", equalTo("testUser")));
+
+        //get invalid user
+        this.mvc.perform(get("/users/0"))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void createUser() throws Exception {
 
+        //create a user
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
@@ -83,6 +94,13 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$._links", notNullValue()))
                 .andExpect(jsonPath("$.username", equalTo("testUser")));
 
+        //create an already existing user
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"test11Password\"}"))
+                .andExpect(status().is(409));
+
+        //create an already existing user + password
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
@@ -93,6 +111,7 @@ public class UserControllerTest {
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void changeOnlineStatus() throws Exception {
 
+        //create user
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
@@ -101,24 +120,39 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.username", equalTo("testUser")))
                 .andExpect(jsonPath("$.status", equalTo("ONLINE")));
 
+        //log off
         this.mvc.perform(post("/login/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(""))
                 .andExpect(status().is(202))
                 .andExpect(jsonPath("$.status", equalTo("OFFLINE")));
 
-
+        //proper login
         this.mvc.perform(post("/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
                 .andExpect(status().is(202))
                 .andExpect(jsonPath("$.token", notNullValue()))
                 .andExpect(jsonPath("$.status", equalTo("ONLINE")));
+
+        //wrong password
+        this.mvc.perform(post("/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
+                .andExpect(status().is(400));
+
+        //username doesn't exist
+        this.mvc.perform(post("/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testWrongUser\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(404));
     }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void updateUser() throws Exception {
+
+        //create user
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
@@ -127,6 +161,15 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.username", equalTo("testUser")))
                 .andExpect(jsonPath("$.status", equalTo("ONLINE")));
 
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser1\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(201)) //andDo(print()).
+                .andExpect(jsonPath("$._links", notNullValue()))
+                .andExpect(jsonPath("$.username", equalTo("testUser1")))
+                .andExpect(jsonPath("$.status", equalTo("ONLINE")));
+
+        //get user
         MvcResult result =
         this.mvc.perform(get("/users/1"))
                 .andExpect(status().is(200))
@@ -138,9 +181,11 @@ public class UserControllerTest {
 
         JSONObject jsonObj = new JSONObject(jsonAsString);
         String token = jsonObj.getString("token");
-        String putBody = "{\"name\": \"testName\",\"username\": \"testUserUpdated\", \"birthdayDate\": \"1993-02-06\", \"token\": \"" + token + "\"}";
 
 
+        //update birthday + username
+        String putBody = "{\"name\": \"testName\",\"username\": \"testUserUpdated\", \"birthdayDate\": " +
+                "\"1993-02-06\", \"token\": \"" + token + "\"}";
 
         this.mvc.perform(put("/users/1")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -150,14 +195,31 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.username", equalTo("testUserUpdated")))
                 .andExpect(jsonPath("$.birthdayDate", equalTo("1993-02-06")));
 
-        this.mvc.perform(put("/users/2")
+        //update user doesn't exist
+        this.mvc.perform(put("/users/0")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(putBody))
                 .andExpect(status().is(404));
+
+        //update user to already taken username
+        putBody = "{\"name\": \"testName\",\"username\": \"testUser1\", \"birthdayDate\": " +
+                "\"1973-02-06\", \"token\": \"" + token + "\"}";
+        this.mvc.perform(put("/users/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(putBody))
+                .andExpect(status().is(409));
+
+        //update only birthday
+        putBody = "{\"name\": \"testName\",\"username\": null, \"birthdayDate\": " +
+                "\"1991-02-06\", \"token\": \"" + token + "\"}";
+
+        this.mvc.perform(put("/users/1")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(putBody))
+                .andExpect(status().is(204))
+                .andExpect(jsonPath("$.name", equalTo("testName")))
+                .andExpect(jsonPath("$.username", equalTo("testUserUpdated")))
+                .andExpect(jsonPath("$.birthdayDate", equalTo("1991-02-06")));
     }
-
-
-
-
 
 }

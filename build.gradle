@@ -21,8 +21,8 @@ apply plugin: 'io.spring.dependency-management'
 
 sonarqube {
 properties {
-property "sonar.projectName", "sopra-fs19-groupXX-service"
-property "sonar.projectKey", "sopra-fs19-groupXX-service"
+property "sonar.projectName", "sopra-fs19-group01-service"
+property "sonar.projectKey", "sopra-fs19-group01-service"
 }
 }
 

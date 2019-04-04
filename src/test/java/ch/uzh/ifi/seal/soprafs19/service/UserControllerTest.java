@@ -222,4 +222,146 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.birthdayDate", equalTo("1991-02-06")));
     }
 
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void deleteUser() throws Exception {
+
+        //create a user
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        //get user
+        MvcResult result =
+                this.mvc.perform(get("/users/1"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser")))
+                        .andReturn();
+
+        String jsonAsString = result.getResponse().getContentAsString();
+
+        JSONObject jsonObj = new JSONObject(jsonAsString);
+        String token = jsonObj.getString("token");
+
+        //delete user
+        this.mvc.perform(put("/users/1/delete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"token\":" + token + "}"))
+                .andExpect(status().is(201));
+
+        //delete non-existing user
+        this.mvc.perform(put("/users/0/delete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"token\":" + token + "}"))
+                .andExpect(status().is(401));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void loginUser() throws Exception {
+
+        //create a user
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        //login successfully
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
+                .andExpect(jsonPath("$._links", notNullValue()))
+                .andExpect(jsonPath("$.username", equalTo("testUser")))
+                .andExpect(status().is(201));
+
+        //fail to login
+        this.mvc.perform(put("/users/1/delete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
+                .andExpect(status().is(401));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void logoutUser() throws Exception {
+
+        //create a user
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        //login successfully
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(201));
+
+        //logout
+        this.mvc.perform(put("/users/1/delete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(201));
+    }
+
+
+    //SHOULD BE MOVED TO GamesController eventually but kept here for assignment 2
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getGames() throws Exception {
+
+        //get no games
+        this.mvc.perform(get("/games"))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void addGame() throws Exception {
+
+        //create 2 users
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
+
+        //get user
+        MvcResult result =
+                this.mvc.perform(get("/users/1"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser")))
+                        .andReturn();
+
+        String jsonAsString = result.getResponse().getContentAsString();
+
+        JSONObject jsonObj = new JSONObject(jsonAsString);
+        String token = jsonObj.getString("token");
+
+        //create game
+        this.mvc.perform(post("/games")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": \"1\", \"token\": \"" + token + "\", \"OpponentId\": \"2\"}"))
+                .andExpect(status().is(200));
+
+        //create a game with non-existent opponent
+        this.mvc.perform(post("/games")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": \"1\", \"token\": \"" + token + "\", \"OpponentId\": \"0\"}"))
+                .andExpect(status().is(200));
+
+        //wrong credentials
+        this.mvc.perform(post("/games")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": \"0\", \"token\": \"" + token + "\", \"OpponentId\": \"2\"}"))
+                .andExpect(status().is(400));
+
+        this.mvc.perform(post("/games")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"userId\": \"1\", \"token\": \"" + "wrongToken" + "\", \"OpponentId\": \"2\"}"))
+                .andExpect(status().is(400));
+    }
+
 }

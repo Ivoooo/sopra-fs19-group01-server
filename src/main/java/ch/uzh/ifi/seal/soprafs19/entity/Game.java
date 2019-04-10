@@ -2,10 +2,7 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import javax.persistence.*;
 import java.util.List;
 
 @Entity
@@ -22,10 +19,10 @@ public class Game {
     @Column
     private User owner;
 
-    @Column
+    @OneToMany
     private List<Player> players;
 
-    @Column
+    @OneToOne
     private Player currentPlayer;
 
     @Column
@@ -34,6 +31,7 @@ public class Game {
     @Column
     private GameStatus status;
 
+    @OneToMany
     private List<ActionCommand> actionHistory;
 
     // all getters

@@ -39,6 +39,7 @@ public class Game {
         name = Name; owner = Owner; players = Players; status = Status;
     }
 
+    
 
     // all getters
     public Long getId() {

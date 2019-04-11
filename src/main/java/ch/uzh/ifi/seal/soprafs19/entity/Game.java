@@ -22,7 +22,7 @@ public class Game {
     @OneToMany
     private List<Player> players;
 
-    @Column
+    @OneToOne
     private Player currentPlayer;
 
     @Column

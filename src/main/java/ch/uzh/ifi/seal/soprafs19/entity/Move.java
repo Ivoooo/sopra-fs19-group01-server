@@ -4,7 +4,7 @@ public class Move extends ActionCommand{
     private int destinationX;
     private int destinationY;
 
-
+    //constructor
     public Move(Player playedBy, int x, int y){
         destinationX = x; destinationY = y; player = playedBy;
     }

@@ -20,4 +20,20 @@ public class Building extends Figure {
     public int getYPosition(){
         return this.y;
     }
+
+    public int getLevel() {
+        return level;
+    }
+
+    public boolean isBlocked() {
+        return blocked;
+    }
+
+    public void setLevel(int level) {
+        this.level = level;
+    } //not sure if needed, since we have levelUp() and default value = 0
+
+    public void setBlocked(boolean blocked) {
+        this.blocked = blocked;
+    }
 }

@@ -6,12 +6,10 @@ import org.apache.tomcat.jni.Local;
 
 import java.io.Serializable;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 public class User implements Serializable {
@@ -42,6 +40,29 @@ public class User implements Serializable {
 
 	@Column
 	private LocalDate birthdayDate;
+
+	@OneToMany
+	private List<User> challengedBy;
+
+	@Column
+	private Player player;
+
+
+	public void addToChallengedBy(User user){
+		challengedBy.add(user);
+	}
+
+	public List<User> getChallengers(){
+		return challengedBy;
+	}
+
+	public Player getPlayer() {
+		return player;
+	}
+
+	public void setPlayer(Player player) {
+		this.player = player;
+	}
 
 	public Long getId() {
 		return id;
@@ -106,6 +127,11 @@ public class User implements Serializable {
 
 	public void setBirthdayDate(LocalDate birthdayDate) {
 		this.birthdayDate = birthdayDate;
+	}
+
+
+	public void challengeOtherUser(User challengedUser){
+		challengedUser.addToChallengedBy(this); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
 	}
 
 	@Override

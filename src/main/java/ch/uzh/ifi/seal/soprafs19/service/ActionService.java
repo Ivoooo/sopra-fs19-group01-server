@@ -6,11 +6,11 @@ public class ActionService {
     private ActionCommand commandToBeExecuted;
 
     //constructor, equivalent to "SetCommand()"
-    public ActionService(ActionCommand command){
+    public ActionService(ActionCommand command){    //TODO: change class diagram -> SetCommandToBeExecuted is replaced by constructor!
         commandToBeExecuted = command;
     }
 
-    //getter
+    //getters
     public ActionCommand getCommandToBeExecuted() {
         return commandToBeExecuted;
     }

@@ -6,6 +6,7 @@ import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Test class for the UserResource REST resource.
  *
  * @see UserService
- *//*
+ */
 @RunWith(SpringRunner.class)
 @SpringBootTest(classes= Application.class)
 @AutoConfigureMockMvc
@@ -45,6 +46,7 @@ public class UserControllerTest {
     private MockMvc mvc;
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void fetchUsers() throws Exception {
 
@@ -60,9 +62,14 @@ public class UserControllerTest {
         //get one user
         this.mvc.perform(get("/users"))
                 .andExpect(status().is(200));
+
+
+
+
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getUser() throws Exception {
 
@@ -83,6 +90,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void createUser() throws Exception {
 
@@ -108,6 +116,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void changeOnlineStatus() throws Exception {
 
@@ -149,6 +158,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void updateUser() throws Exception {
 
@@ -223,6 +233,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void deleteUser() throws Exception {
 
@@ -258,6 +269,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void loginUser() throws Exception {
 
@@ -282,6 +294,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void logoutUser() throws Exception {
 
@@ -306,6 +319,7 @@ public class UserControllerTest {
 
     //SHOULD BE MOVED TO GamesController eventually but kept here for assignment 2
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getGames() throws Exception {
 
@@ -315,6 +329,7 @@ public class UserControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void addGame() throws Exception {
 
@@ -364,4 +379,4 @@ public class UserControllerTest {
                 .andExpect(status().is(400));
     }
 
-}*/
+}

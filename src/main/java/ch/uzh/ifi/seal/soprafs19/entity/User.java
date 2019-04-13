@@ -9,6 +9,7 @@ import java.io.Serializable;
 import javax.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -39,21 +40,21 @@ public class User implements Serializable {
 	private LocalDateTime creationDate;
 
 	@Column
-	private LocalDate birthdayDate;
+	private Date birthdayDate;
 
-	@OneToMany
-	private List<User> challengedBy;
+	@OneToMany(mappedBy = "challengedUser")
+	private List<Game> challengedIn;
 
 	@Column
 	private Player player;
 
 
-	public void addToChallengedBy(User user){
-		challengedBy.add(user);
+	public void addGameToChallengedIn(Game game){
+		challengedIn.add(game);
 	}
 
-	public List<User> getChallengers(){
-		return challengedBy;
+	public List<Game> getChallengers(){
+		return challengedIn;
 	}
 
 	public Player getPlayer() {
@@ -121,17 +122,18 @@ public class User implements Serializable {
 		this.creationDate = creationDate;
 	}
 
-	public LocalDate getBirthdayDate() {
+	public Date getBirthdayDate() {
 		return birthdayDate;
 	}
 
-	public void setBirthdayDate(LocalDate birthdayDate) {
+	public void setBirthdayDate(Date birthdayDate) {
 		this.birthdayDate = birthdayDate;
 	}
 
 
-	public void challengeOtherUser(User challengedUser){
-		challengedUser.addToChallengedBy(this); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
+	public void challengeOtherUser(User challengedUser, Game game){
+
+		challengedUser.addGameToChallengedIn(game); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
 	}
 
 	@Override

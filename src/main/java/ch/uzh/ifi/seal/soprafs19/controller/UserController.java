@@ -8,6 +8,8 @@ import ch.uzh.ifi.seal.soprafs19.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.hateoas.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.linkTo;
 import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 
@@ -20,7 +22,7 @@ public class   UserController {
     }
 
     @GetMapping("/users")
-    private Resources<Resource<User>> getAllUsers() {
+    Resources<Resource<User>> getAllUsers() {
 
         List<Resource<User>> users = StreamSupport.stream(this.service.getUsers().spliterator(), false)
                 .map(user -> new Resource<>(user,
@@ -38,7 +40,7 @@ public class   UserController {
     @ResponseBody                           // TODO: What is ResponseBody for?
     Resource<User> createUser(@RequestBody User newUser) {
         if (this.service.hasUsername(newUser.getUsername())) {
-            throw new UsernameAlreadyExistsException();
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"User already exists.");
         }
 
         User user = this.service.createUser(newUser);
@@ -50,7 +52,7 @@ public class   UserController {
 
 
     @GetMapping("/users/{id}")
-    private Resource<User> getOneUser(@PathVariable Long id) {
+    Resource<User> getOneUser(@PathVariable Long id) {
 
         User user = this.service.getUser(id)
                 .orElseThrow(() -> new UserNotFoundException());
@@ -81,13 +83,14 @@ public class   UserController {
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.ACCEPTED)
     User authenticate(@RequestBody User possibleUser) {
-        User user = this.service.findUsername(possibleUser.getUsername())
-                .orElseThrow(() -> new UserNotFoundException());
+        User user = this.service.getUserByusername(possibleUser.getUsername())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"user to authenticate not found"));
 
-        if (user.getPassword().equals(possibleUser.getPassword())) {
-            return this.service.authenticateUser(user);
+        if (!user.getPassword().equals(possibleUser.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"password not correct!");
         }
-        throw new WrongPasswordException();
+        return this.service.authenticateUser(user);
+
     };
 
 

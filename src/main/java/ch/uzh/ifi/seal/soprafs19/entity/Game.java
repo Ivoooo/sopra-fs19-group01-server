@@ -1,9 +1,13 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
+import ch.uzh.ifi.seal.soprafs19.constant.GameType;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.persistence.*;
 import java.util.List;
+import java.util.ListIterator;
 
 @Entity
 public class Game {
@@ -11,18 +15,21 @@ public class Game {
 
     @Id
     @GeneratedValue
-    private Long id;
+    private long id;
 
     @Column
-    private String name;
+    private String ownerToken;
 
     @Column
-    private User owner;
+    private GameType gameType;
 
-    @OneToMany
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Long challengedUser;
+
+    @OneToMany(mappedBy = "game")
     private List<Player> players;
 
-    @OneToOne
+    @Column
     private Player currentPlayer;
 
     @Column
@@ -31,27 +38,19 @@ public class Game {
     @Column
     private GameStatus status;
 
-    @OneToMany
+    @OneToMany(mappedBy = "ofGame")
     private List<ActionCommand> actionHistory;
 
     // constructor
-    public Game(String Name, User Owner, List<Player> Players, GameStatus Status){
-        name = Name; owner = Owner; players = Players; status = Status;
-    }
 
-    
 
     // all getters
     public Long getId() {
         return id;
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public User getOwner() {
-        return owner;
+    public String getOwnerToken() {
+        return ownerToken;
     }
 
     public List<Player> getPlayers() {
@@ -70,9 +69,27 @@ public class Game {
         return status;
     }
 
-    public ActionCommand getLastCommand(){
-        return this.actionHistory.get(this.actionHistory.size()-1);
+    public GameType getGameType() {
+        return gameType;
     }
+
+    public Long getChallengedUser() {
+        return challengedUser;
+    }
+
+    public Player getPlayerByToken(String token){
+        if (this.players.get(0).getToken().equals(token)){return this.players.get(0);}
+        if (this.players.get(1).getToken().equals(token)){return this.players.get(1);}
+        else {throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player with given token not found.");}
+    }
+
+    public List<ActionCommand> getActionHistory() {
+        return actionHistory;
+    }
+
+    /*public ActionCommand getLastCommand(){
+        return this.actionHistory.get(this.actionHistory.size()-1);
+    }*/
 
 
     // all setters
@@ -80,12 +97,16 @@ public class Game {
         this.id = id;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setGameType(GameType gameType) {
+        this.gameType = gameType;
     }
 
-    public void setOwner(User owner) {
-        this.owner = owner;
+    public void setChallengedUser(Long challengedUser) {
+        this.challengedUser = challengedUser;
+    }
+
+    public void setOwner(String ownerToken) {
+        this.ownerToken = ownerToken;
     }
 
     public void setPlayers(List<Player> players) {
@@ -102,6 +123,10 @@ public class Game {
 
     public void setStatus(GameStatus status) {
         this.status = status;
+    }
+
+    public void addToPlayers(Player player){
+        players.add(player);
     }
 
     public void addToHistory(ActionCommand command){

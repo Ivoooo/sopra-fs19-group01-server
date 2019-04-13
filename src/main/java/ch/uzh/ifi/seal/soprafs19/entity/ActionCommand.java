@@ -14,6 +14,9 @@ public abstract class ActionCommand implements Serializable {
     @Column
     public Player player;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Game ofGame;
+
     abstract public void execute();
 
 

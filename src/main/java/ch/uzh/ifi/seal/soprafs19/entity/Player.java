@@ -3,28 +3,28 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
 import ch.uzh.ifi.seal.soprafs19.service.ActionService;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
+import javax.persistence.*;
 import java.io.Serializable;
 
 @Entity
 public class Player implements Serializable {
 
-    private static final long serialVersionUID = 1L;
-
     @Id
-    @GeneratedValue
-    private long id;
+    private Long id;
 
     @Column
     private String token;
 
+    @ManyToOne
+    private Game game;
+
     @Column
     private God god;
 
+    @Column
     public Worker selectedWorker;
+
+    public Player(String token){this.token = token;}
 
     public String getToken() {
         return token;
@@ -36,7 +36,8 @@ public class Player implements Serializable {
 
     public void createMoveObject(int x, int y){
         Move move = new Move(this, x, y);
-        ActionService service = new ActionService(move);
+        move.execute();
+        //ActionService service = new ActionService(move); TODO: get rid of ActionService! direct invocation through player
     }
 
     public void createBuildObject(int x, int y){

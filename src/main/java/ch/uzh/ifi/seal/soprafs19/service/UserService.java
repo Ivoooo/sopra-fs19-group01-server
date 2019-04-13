@@ -36,9 +36,9 @@ public class UserService {
 
     public Optional<User> getUser(Long id) {return this.userRepository.findById(id);}
 
-    public Optional<User> findUsername(String user) {return this.userRepository.findByUsername(user);}
+    public Optional<User> getUserByusername(String user) {return this.userRepository.findByUsername(user);}
 
-    public Optional<User> findByToken(String token) {return this.userRepository.findByToken(token);}
+    public Optional<User> getUserByToken(String token) {return this.userRepository.findByToken(token);}
 
     public boolean hasUsername(String username) {return this.userRepository.existsByUsername(username);}
 
@@ -57,15 +57,15 @@ public class UserService {
     }
 
     public User updateUser(User user, User changedUser) {
-        if (changedUser.getUsername() != null) {
+        if (changedUser.getUsername() != null && !changedUser.getUsername().isEmpty()) {
             user.setUsername(changedUser.getUsername());
         }
 
-        if (changedUser.getBirthdayDate() != null ) {
+        if (changedUser.getBirthdayDate() != null && !changedUser.getBirthdayDate().toString().isEmpty()) {
             user.setBirthdayDate(changedUser.getBirthdayDate());
         }
 
-        if (changedUser.getName() != null) {
+        if (changedUser.getName() != null && !changedUser.getName().isEmpty()) {
             user.setName(changedUser.getName());
         }
         userRepository.save(user);
@@ -82,4 +82,5 @@ public class UserService {
         user.setStatus(UserStatus.OFFLINE);
         return user;
     }
+
 }

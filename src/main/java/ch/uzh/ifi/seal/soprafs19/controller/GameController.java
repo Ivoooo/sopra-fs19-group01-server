@@ -7,7 +7,6 @@ import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
-import ch.uzh.ifi.seal.soprafs19.service.PlayerService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -36,7 +35,7 @@ public class GameController {
     @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Iterable<Game> checkChallenged(@PathVariable Long userId, @RequestBody Map token){
+    Iterable<Long> checkChallenged(@PathVariable Long userId, @RequestBody Map token){
         return this.gameService.checkChallenged(userId,token.get("token").toString());
     }
 
@@ -67,8 +66,8 @@ public class GameController {
         if (opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
         }
 
-        newGame.setChallengedUser(opponent.get().getId());
-        opponent.get().addGameToChallengedIn(newGame);
+        newGame.setChallengedUserId(opponent.get().getId());
+        opponent.get().addGameToChallengedIn(newGame.getId());
         this.gameRepository.save(newGame);
         return newGame;
 

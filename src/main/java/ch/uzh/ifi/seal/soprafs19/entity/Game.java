@@ -7,7 +7,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import javax.persistence.*;
 import java.util.List;
-import java.util.ListIterator;
 
 @Entity
 public class Game {
@@ -23,8 +22,8 @@ public class Game {
     @Column
     private GameType gameType;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Long challengedUser;
+    @Column
+    private Long challengedUserId;
 
     @OneToMany(mappedBy = "game")
     private List<Player> players;
@@ -73,8 +72,8 @@ public class Game {
         return gameType;
     }
 
-    public Long getChallengedUser() {
-        return challengedUser;
+    public Long getChallengedUserId() {
+        return challengedUserId;
     }
 
     public Player getPlayerByToken(String token){
@@ -101,8 +100,8 @@ public class Game {
         this.gameType = gameType;
     }
 
-    public void setChallengedUser(Long challengedUser) {
-        this.challengedUser = challengedUser;
+    public void setChallengedUserId(Long challengedUserId) {
+        this.challengedUserId = challengedUserId;
     }
 
     public void setOwner(String ownerToken) {

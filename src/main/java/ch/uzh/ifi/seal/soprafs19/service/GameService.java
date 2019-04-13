@@ -39,7 +39,7 @@ public class GameService {
         return newGame;
     }
 
-    public List<Game> checkChallenged(Long id, String token){
+    public List<Long> checkChallenged(Long id, String token){
         System.out.println("#########################debug:");
         System.out.println(token);
         Optional<User> user = userRepository.findById(id);
@@ -50,7 +50,7 @@ public class GameService {
         if(!user.get().getToken().equals(token)){
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
-        return user.get().getChallengers();
+        return user.get().getChallengers(); //TODO: refactor to return a List of Games
     }
 
     public void deleteGame(Long GameId, String token) {

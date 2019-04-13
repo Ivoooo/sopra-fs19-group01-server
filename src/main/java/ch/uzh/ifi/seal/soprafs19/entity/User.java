@@ -1,6 +1,7 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.apache.tomcat.jni.Local;
 
@@ -42,18 +43,19 @@ public class User implements Serializable {
 	@Column
 	private Date birthdayDate;
 
-	@OneToMany(mappedBy = "challengedUser")
-	private List<Game> challengedIn;
+	@JsonIgnore
+	@ElementCollection
+	private List<Long> challengedIn;
 
 	@Column
 	private Player player;
 
 
-	public void addGameToChallengedIn(Game game){
-		challengedIn.add(game);
+	public void addGameToChallengedIn(Long gameId){
+		challengedIn.add(gameId);
 	}
 
-	public List<Game> getChallengers(){
+	public List<Long> getChallengers(){
 		return challengedIn;
 	}
 
@@ -131,9 +133,9 @@ public class User implements Serializable {
 	}
 
 
-	public void challengeOtherUser(User challengedUser, Game game){
+	public void challengeOtherUser(User challengedUser, Long gameId){
 
-		challengedUser.addGameToChallengedIn(game); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
+		challengedUser.addGameToChallengedIn(gameId); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
 	}
 
 	@Override

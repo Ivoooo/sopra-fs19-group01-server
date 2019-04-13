@@ -3,13 +3,18 @@ package ch.uzh.ifi.seal.soprafs19.service;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import javax.transaction.Transactional;
 import java.util.Optional;
 
+@Service
+@Transactional
 public class PlayerService {
 
     private final PlayerRepository playerRepository;
 
+    @Autowired
     public PlayerService(PlayerRepository playerRepository){
         this.playerRepository = playerRepository;
     }
@@ -32,6 +37,10 @@ public class PlayerService {
 
     public void setGod(String playerToken, String hero){
 
+    }
+
+    public void savePlayer(Player player){
+        this.playerRepository.save(player);
     }
 
 }

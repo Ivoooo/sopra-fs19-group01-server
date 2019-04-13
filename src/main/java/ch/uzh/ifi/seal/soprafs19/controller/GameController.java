@@ -7,12 +7,12 @@ import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
+import ch.uzh.ifi.seal.soprafs19.service.PlayerService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
 import java.util.Map;
 import java.util.Optional;
 
@@ -25,27 +25,40 @@ public class GameController {
     private final UserService userService;
     @Autowired
     private final GameRepository gameRepository;
+    @Autowired
+    private final PlayerService playerService;
 
-    GameController(GameService gameService, UserService userService, GameRepository gameRepository){
+    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService){
         this.gameService = gameService;
         this.userService = userService;
         this.gameRepository = gameRepository;
+        this.playerService = playerService;
     }
 
+    /**
+     *
+     * @param userId -
+     * @param token Map with key "userToken"
+     * @return Game if it exists, otherwise null
+     */
     @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Iterable<Long> checkChallenged(@PathVariable Long userId, @RequestBody Map token){
-        return this.gameService.checkChallenged(userId,token.get("token").toString());
+    public Game checkChallenged(@PathVariable Long userId, @RequestBody Map token){
+        this.gameService.authenticate(userId, token.get("userToken").toString());
+        User user = this.userService.getUser(userId).get();
+        if(user.getChallengedInGame() != null){return this.gameRepository.findById(user.getChallengedInGame()).get();}
+        else {return null;}
     }
 
 
-    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}")
+    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    void deleteGame(@PathVariable Long gameId, @RequestBody Map token){
-        this.gameService.deleteGame(gameId, token.get("token").toString());
+    public void deleteGame(@PathVariable Long gameId, @RequestParam String token){
+        this.gameService.deleteGame(gameId, token);
     }
+
 
     /**
      *
@@ -55,7 +68,9 @@ public class GameController {
     @RequestMapping(method = RequestMethod.POST, value = "/games")
     @ResponseStatus(HttpStatus.CREATED)
     @ResponseBody
-    public Game createGame(@RequestBody Map gameInfos){
+    public Game createGame(@RequestBody Map gameInfos, @RequestParam Long userId){
+        this.gameService.authenticate(userId, gameInfos.get("ownerToken").toString());
+
         Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING);
         if(gameInfos.get("gameType").equals("BASIC")){
             newGame.setGameType(GameType.BASIC);
@@ -67,42 +82,46 @@ public class GameController {
         }
 
         newGame.setChallengedUserId(opponent.get().getId());
-        opponent.get().addGameToChallengedIn(newGame.getId());
+        opponent.get().setChallengedInGame(newGame.getId());
         this.gameRepository.save(newGame);
         return newGame;
 
-        /*
-        //create and add owner player
-        newGame.addToPlayers(this.playerService.createPlayer(newGame.getOwner()));
-
-        //create and add opponent player
-        newGame.addToPlayers(this.playerService.createPlayer(this.userService.getUser(UserIdOpponent).get()));
-
-        //create the Map
-
-        // Basic game, set basic god for both players
-        if(gameType.equals("basic")){
-            newGame.getPlayers().forEach(player -> player.setGod(God.BASIC));
-        }
-        gameRepository.save(newGame); //TODO: Ask Alex if needed. When do i have to manually save on repo?*/
     }
 
 
     /**
      * @param heroInfos Map with keys "userToken" and "god"
-     * @param userId Id of user
+     * @param playerId Id of user
      * **/
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/hero")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @ResponseBody
-    void selectHero(@PathVariable Long gameId,@RequestParam Long userId, @RequestBody Map heroInfos){
+    public void selectHero(@PathVariable Long gameId,@RequestParam Long playerId, @RequestBody Map heroInfos){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found");}
 
-        this.gameService.authenticate(userId, heroInfos.get("userToken").toString());
+        this.gameService.authenticate(playerId, heroInfos.get("userToken").toString());
 
         Player player = game.get().getPlayerByToken(heroInfos.get("userToken").toString());
         player.setGod(God.valueOf(heroInfos.get("god").toString()));
+    }
+
+
+    /**
+     *
+     * @param gameId -
+     * @param playerId -
+     * @param setInfos Map with key "userToken", "x1", "y1", "x2", "y2"
+     */
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/setWorkers")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public void setWorkers(@PathVariable Long gameId, @RequestParam Long playerId, @RequestBody Map setInfos){
+        this.gameService.authenticate(playerId, setInfos.get("userToken").toString());
+
+        this.playerService.getPlayerById(playerId).get().getWorkerList().get(1).move(Integer.valueOf(setInfos.get("x1").toString()),Integer.valueOf(setInfos.get("y1").toString()));
+        this.playerService.getPlayerById(playerId).get().getWorkerList().get(1).move(Integer.valueOf(setInfos.get("x2").toString()),Integer.valueOf(setInfos.get("y2").toString()));
+        this.playerService.savePlayer(this.playerService.getPlayerById(playerId).get());
     }
 
 }

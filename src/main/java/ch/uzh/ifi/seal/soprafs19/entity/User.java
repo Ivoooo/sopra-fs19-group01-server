@@ -43,20 +43,19 @@ public class User implements Serializable {
 	@Column
 	private Date birthdayDate;
 
-	@JsonIgnore
-	@ElementCollection
-	private List<Long> challengedIn;
+	@Column
+	private Long challengedInGame;
 
 	@Column
 	private Player player;
 
 
-	public void addGameToChallengedIn(Long gameId){
-		challengedIn.add(gameId);
+	public void setChallengedInGame(Long gameId){
+		this.challengedInGame = gameId;
 	}
 
-	public List<Long> getChallengers(){
-		return challengedIn;
+	public Long getChallengedInGame(){
+		return challengedInGame;
 	}
 
 	public Player getPlayer() {
@@ -135,7 +134,7 @@ public class User implements Serializable {
 
 	public void challengeOtherUser(User challengedUser, Long gameId){
 
-		challengedUser.addGameToChallengedIn(gameId); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
+		challengedUser.setChallengedInGame(gameId); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
 	}
 
 	@Override

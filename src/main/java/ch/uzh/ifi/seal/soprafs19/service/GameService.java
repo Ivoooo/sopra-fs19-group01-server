@@ -14,10 +14,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.transaction.Transactional;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@Transactional
 public class GameService {
 
     private final GameRepository gameRepository;
@@ -39,31 +41,15 @@ public class GameService {
         return newGame;
     }
 
-    public List<Long> checkChallenged(Long id, String token){
-        System.out.println("#########################debug:");
-        System.out.println(token);
-        Optional<User> user = userRepository.findById(id);
-        System.out.println(user.get().getToken());
-        if (user.isEmpty()){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with given userId");
-        }
-        if(!user.get().getToken().equals(token)){
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        }
-        return user.get().getChallengers(); //TODO: refactor to return a List of Games
-    }
-
     public void deleteGame(Long GameId, String token) {
-        System.out.println("#########################debug:");
-        System.out.println(token);
-        System.out.println(GameId);
-        System.out.println(this.userRepository.findAll());
+        Optional<Game> game = this.gameRepository.findById(GameId);
 
         if (this.userRepository.findByToken(token).isEmpty()){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"user with given token not found");}
 
-        if (this.gameRepository.findById(GameId).isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found with given ID.");}
-        this.playerRepository.deleteAll(this.gameRepository.findById(GameId).get().getPlayers());  // TODO-Note: if Game is deleted Player get deleted too.
-        this.gameRepository.findById(GameId).get().setStatus(GameStatus.DELETED);
+        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found with given ID.");}
+        this.playerRepository.deleteAll(game.get().getPlayers());  // TODO-Note: if Game is deleted Player get deleted too.
+        game.get().setStatus(GameStatus.DELETED);
+        this.gameRepository.save(game.get());
     }
 
     public void authenticate(Long id, String token){

@@ -1,10 +1,8 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-
 import ch.uzh.ifi.seal.soprafs19.constant.God;
-import ch.uzh.ifi.seal.soprafs19.service.ActionService;
-
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.List;
 
 @Entity
 public class Player implements Serializable {
@@ -23,6 +21,9 @@ public class Player implements Serializable {
 
     @Column
     public Worker selectedWorker;
+
+    @OneToMany(mappedBy = "player")
+    private List<Worker> workerList;
 
     public Player(String token){this.token = token;}
 
@@ -47,6 +48,10 @@ public class Player implements Serializable {
 
     public long getId() {
         return id;
+    }
+
+    public List<Worker> getWorkerList() {
+        return workerList;
     }
 
     public God getGod() {

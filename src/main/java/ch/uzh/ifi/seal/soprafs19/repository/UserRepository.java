@@ -1,8 +1,6 @@
 package ch.uzh.ifi.seal.soprafs19.repository;
-
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import org.springframework.data.repository.CrudRepository;
-import org.springframework.hateoas.Resource;
 import org.springframework.stereotype.Repository;
 import java.util.Optional;
 

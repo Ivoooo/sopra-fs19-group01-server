@@ -36,11 +36,17 @@ public class GameService {
         return this.gameRepository.findAll();
     }
 
+    public Game getGameById(long id) {return this.gameRepository.findById(id);}
+
     public void deleteGame(Long GameId) {
         Game game = this.gameRepository.findById(GameId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found with given ID.")); //TODO: muss in API geändert werden zu 404 nicht 402!
         this.playerRepository.deleteAll(game.getPlayers());  // TODO: Note, if Game is deleted Player get deleted too.
         game.setStatus(GameStatus.DELETED);
         this.gameRepository.save(game);
+    }
+
+    public void addToPlayers(Player playerToAdd){
+
     }
 
 

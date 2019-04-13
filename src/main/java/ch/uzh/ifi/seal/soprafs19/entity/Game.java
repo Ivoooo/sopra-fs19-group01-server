@@ -107,5 +107,5 @@ public class Game {
         this.actionHistory.add(command);
     }
 
-
+    public void addToPlayers(Player player) {this.players.add(player);}
 }

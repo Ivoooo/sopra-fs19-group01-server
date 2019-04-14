@@ -1,5 +1,7 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -14,7 +16,9 @@ public abstract class Figure implements Serializable {
     @GeneratedValue
     private long id;
 
-    @Column
+    @Autowired
     public int x;
+    @Autowired
     public int y;
+
 }

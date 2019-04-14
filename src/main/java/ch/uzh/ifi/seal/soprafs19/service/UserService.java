@@ -83,4 +83,7 @@ public class UserService {
         return user;
     }
 
+    public void saveUser(User user){
+        this.userRepository.save(user);
+    }
 }

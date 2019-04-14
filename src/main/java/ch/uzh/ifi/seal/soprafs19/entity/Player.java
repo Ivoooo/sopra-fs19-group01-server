@@ -48,7 +48,7 @@ public class Player implements Serializable {
     }
 
     public void createBuildObject(int x, int y){
-        Building building = new Building(); // create a building
+        Building building = new Building(x,y); // create a building
         Build build = new Build(building, x, y);
     }
 

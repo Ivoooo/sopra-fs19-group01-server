@@ -13,9 +13,7 @@ public class Build extends ActionCommand {
     }
 
 
-    public void execute(){
-        this.building.setBuilding(this.destinationX, this.destinationY);
-    }
+    public void execute(){     }
 
     //getters
     public int getDestinationX() {

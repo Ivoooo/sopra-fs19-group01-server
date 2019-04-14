@@ -73,8 +73,8 @@ public class GameControllerTest {
     @Test //TODO: do we need this? we dont have such a request for this endpoint
     @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void getGamesTest() throws Exception {
 
+    public void getGamesTest() throws Exception {
         //get no games
         this.mvc.perform(get("/games"))
                 .andExpect(status().is(200));
@@ -253,7 +253,6 @@ public class GameControllerTest {
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"userToken\": \"" + opponentToken + "\"}"))
                 .andExpect(status().is(202));
     }
-
 }
 
 

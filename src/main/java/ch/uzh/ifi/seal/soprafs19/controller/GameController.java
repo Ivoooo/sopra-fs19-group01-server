@@ -2,19 +2,21 @@ package ch.uzh.ifi.seal.soprafs19.controller;
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
+import ch.uzh.ifi.seal.soprafs19.entity.Coordinate;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
+import ch.uzh.ifi.seal.soprafs19.repository.BuildingRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
 import ch.uzh.ifi.seal.soprafs19.service.PlayerService;
+import ch.uzh.ifi.seal.soprafs19.service.RuleEngineService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.lang.*;
 
 
@@ -28,17 +30,21 @@ public class GameController {
     private final GameRepository gameRepository;
     @Autowired
     private final PlayerService playerService;
+    @Autowired
+    private final RuleEngineService ruleEngineService;
+    @Autowired
+    private final BuildingRepository buildingRepository;
 
-    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService){
+    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService, RuleEngineService ruleEngineService, BuildingRepository buildingRepository){
         this.gameService = gameService;
         this.userService = userService;
         this.gameRepository = gameRepository;
         this.playerService = playerService;
+        this.ruleEngineService = ruleEngineService;
+        this.buildingRepository = buildingRepository;
     }
 
     /**
-     *
-     * @param userId -
      * @param token Map with key "userToken"
      * @return Game if it exists, otherwise null
      */
@@ -65,18 +71,18 @@ public class GameController {
     public void deleteGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestParam("opponentId") Long opponentId, @RequestBody Map token){
         this.gameService.authenticate(userId, token.get("ownerToken").toString());
         // When Game challenge is rejected, challengedUser is no longer blocked for challenges
-        this.userService.getUser(opponentId).get().setChallengedInGame(null);
+        Optional<User> opponent = this.userService.getUser(opponentId);
+        if(opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [deleteGame()]");}
+        opponent.get().setChallengedInGame(null);
+        this.userService.saveUser(opponent.get());
 
 
-        this.gameService.deleteGame(gameId, token.get("userToken").toString());
+        this.gameService.deleteGameChallenge(gameId, token.get("userToken").toString());
     }
 
 
     /**
      * @param gameInfo Map with keys "ownerToken", "opponentToken"
-     * @param userId -
-     * @param opponentId -
-     * @param gameId -
      * **/
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge")
     @ResponseStatus(HttpStatus.ACCEPTED)
@@ -118,9 +124,22 @@ public class GameController {
         return this.gameRepository.findById(gameId).get();
     }
 
+    /**
+     * @param deleteInfos Map with key "userToken"
+     */
+    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    void abandonGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestBody Map deleteInfos){
+        this.gameService.authenticate(userId, deleteInfos.get("userToken").toString());
+
+        this.gameRepository.findById(gameId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found."));
+
+        this.gameService.abandonGame(gameId);
+    }
+
 
     /**
-     *
      * @param gameInfos Map with keys "ownerToken", "opponentToken" and "gameType"
      * @return created Game
      */
@@ -150,7 +169,6 @@ public class GameController {
     /**
      * Auxiliary endpoint, will be deleted later.
      * @param userId User we want the player of
-     * @return Player of user
      */
     @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/player")
     @ResponseStatus(HttpStatus.OK)
@@ -160,27 +178,6 @@ public class GameController {
     }
 
     /**
-     * @param heroInfos Map with keys "userToken" and "god"
-     * @param playerId Id of user
-     * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/hero")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    @ResponseBody
-    public void selectHero(@PathVariable("gameId") Long gameId,@RequestParam("playerId") Long playerId, @RequestBody Map heroInfos){
-        Optional<Game> game = this.gameRepository.findById(gameId);
-        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found");}
-
-        this.gameService.authenticate(playerId, heroInfos.get("userToken").toString());
-
-        Player player = game.get().getPlayerByToken(heroInfos.get("userToken").toString());
-        player.setGod(God.valueOf(heroInfos.get("god").toString()));
-    }
-
-
-    /**
-     *
-     * @param gameId -
-     * @param playerId -
      * @param setInfos Map with key "userToken", "x1", "y1", "x2", "y2"
      */
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/setWorkers")
@@ -194,4 +191,35 @@ public class GameController {
         this.playerService.savePlayer(this.playerService.getPlayerById(playerId).get());
     }
 
+    /**
+     * @param heroInfos Map with keys "userToken" and "god"
+     * **/
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/god")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public void selectHero(@PathVariable("gameId") Long gameId,@RequestParam("playerId") Long playerId, @RequestBody Map heroInfos){
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found");}
+
+        this.gameService.authenticate(playerId, heroInfos.get("userToken").toString());
+
+        Player player = game.get().getPlayerByToken(heroInfos.get("userToken").toString());
+        player.setGod(God.valueOf(heroInfos.get("god").toString()));
+    }
+
+    /**
+     * @param getMoveInfo Map with keys "playerToken"
+     */
+    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/move")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map getMoveInfo){
+        this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
+
+        if(this.gameRepository.findById(gameId).isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");}
+
+        return this.ruleEngineService.getAllPossibleMoves(gameId, playerId);
+
+    }
 }
+

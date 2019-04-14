@@ -1,11 +1,15 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.ManyToOne;
 
 @Entity
 public class Building extends Figure {
+
+
     private int level = 0;
     private boolean blocked = false;
 
@@ -17,9 +21,10 @@ public class Building extends Figure {
     }
 
     // method to use when a building is created and set
-    public void setBuilding(int x, int y){
-        this.x = x; this.y = y; this.levelUp();
+    public Building(int x, int y){
+        this.x = x; this.y = y;
     }
+
 
     public int getXPosition(){
         return this.x;

@@ -59,6 +59,10 @@ public class GameController {
     }
 
     /**
+     *
+     * @param gameId -
+     * @param userId -
+     * @param opponentId -
      * @param token Map with key "ownerToken"
      */
     @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge")
@@ -111,6 +115,9 @@ public class GameController {
             newGame.get().getPlayers().forEach(player -> player.setGod(God.BASIC));
             gameRepository.save(newGame.get()); //TODO Ask Alex if needed. When do I have to save on repo manually?
         }
+
+        //game has started
+        newGame.get().setStatus(GameStatus.RUNNING);
 
         gameRepository.save(newGame.get());
 

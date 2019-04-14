@@ -1,9 +1,10 @@
-package ch.uzh.ifi.seal.soprafs19.service;
+package ch.uzh.ifi.seal.soprafs19.controller;
 
 import ch.uzh.ifi.seal.soprafs19.Application;
 import ch.uzh.ifi.seal.soprafs19.controller.UserController;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
+import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Ignore;
@@ -46,7 +47,6 @@ public class UserControllerTest {
     private MockMvc mvc;
 
     @Test
-    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void fetchUsers() throws Exception {
 
@@ -64,12 +64,9 @@ public class UserControllerTest {
                 .andExpect(status().is(200));
 
 
-
-
     }
 
     @Test
-    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getUser() throws Exception {
 
@@ -90,7 +87,6 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void createUser() throws Exception {
 
@@ -181,11 +177,11 @@ public class UserControllerTest {
 
         //get user
         MvcResult result =
-        this.mvc.perform(get("/users/1"))
-                .andExpect(status().is(200))
-                .andExpect(jsonPath("$._links", notNullValue()))
-                .andExpect(jsonPath("$.username", equalTo("testUser")))
-                .andReturn();
+                this.mvc.perform(get("/users/1"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser")))
+                        .andReturn();
 
         String jsonAsString = result.getResponse().getContentAsString();
 
@@ -202,8 +198,8 @@ public class UserControllerTest {
                 .content(putBody))
                 .andExpect(status().is(204))
                 .andExpect(jsonPath("$.name", equalTo("testName")))
-                .andExpect(jsonPath("$.username", equalTo("testUserUpdated")))
-                .andExpect(jsonPath("$.birthdayDate", equalTo("1993-02-06")));
+                .andExpect(jsonPath("$.username", equalTo("testUserUpdated")));
+        // .andExpect(jsonPath("$.birthdayDate", equalTo("1993-02-06")));
 
         //update user doesn't exist
         this.mvc.perform(put("/users/0")
@@ -315,68 +311,5 @@ public class UserControllerTest {
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
                 .andExpect(status().is(201));
     }
-
-
-    //SHOULD BE MOVED TO GamesController eventually but kept here for assignment 2
-    @Test
-    @Ignore
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void getGames() throws Exception {
-
-        //get no games
-        this.mvc.perform(get("/games"))
-                .andExpect(status().is(200));
-    }
-
-    @Test
-    @Ignore
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void addGame() throws Exception {
-
-        //create 2 users
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
-
-        //get user
-        MvcResult result =
-                this.mvc.perform(get("/users/1"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser")))
-                        .andReturn();
-
-        String jsonAsString = result.getResponse().getContentAsString();
-
-        JSONObject jsonObj = new JSONObject(jsonAsString);
-        String token = jsonObj.getString("token");
-
-        //create game
-        this.mvc.perform(post("/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"userId\": \"1\", \"token\": \"" + token + "\", \"OpponentId\": \"2\"}"))
-                .andExpect(status().is(200));
-
-        //create a game with non-existent opponent
-        this.mvc.perform(post("/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"userId\": \"1\", \"token\": \"" + token + "\", \"OpponentId\": \"0\"}"))
-                .andExpect(status().is(200));
-
-        //wrong credentials
-        this.mvc.perform(post("/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"userId\": \"0\", \"token\": \"" + token + "\", \"OpponentId\": \"2\"}"))
-                .andExpect(status().is(400));
-
-        this.mvc.perform(post("/games")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"userId\": \"1\", \"token\": \"" + "wrongToken" + "\", \"OpponentId\": \"2\"}"))
-                .andExpect(status().is(400));
-    }
-
 }
+

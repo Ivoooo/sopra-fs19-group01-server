@@ -71,7 +71,7 @@ public class GameController {
     public Game createGame(@RequestBody Map gameInfos, @RequestParam Long userId){
         this.gameService.authenticate(userId, gameInfos.get("ownerToken").toString());
 
-        Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING);
+        Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING); //TODO: "legacy": owner of a game identified by token
         if(gameInfos.get("gameType").equals("BASIC")){
             newGame.setGameType(GameType.BASIC);
         }else {newGame.setGameType(GameType.GODPOWER);}
@@ -85,7 +85,6 @@ public class GameController {
         opponent.get().setChallengedInGame(newGame.getId());
         this.gameRepository.save(newGame);
         return newGame;
-
     }
 
 

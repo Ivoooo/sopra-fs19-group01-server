@@ -1,8 +1,16 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.ManyToOne;
+
+@Entity
 public class Building extends Figure {
     private int level = 0;
     private boolean blocked = false;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Field field;
 
     public void levelUp(){
         this.level += 1;

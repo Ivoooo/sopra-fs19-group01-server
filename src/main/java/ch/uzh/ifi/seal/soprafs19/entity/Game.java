@@ -40,6 +40,9 @@ public class Game {
     @OneToMany(mappedBy = "ofGame")
     private List<ActionCommand> actionHistory;
 
+    @OneToOne
+    private Field field;
+
     // constructor
 
 
@@ -124,12 +127,18 @@ public class Game {
         this.status = status;
     }
 
+
+
     public void addToPlayers(Player player){
         players.add(player);
     }
 
     public void addToHistory(ActionCommand command){
         this.actionHistory.add(command);
+    }
+
+    public void initializeField(Field initField){
+        this.field = initField;
     }
 
 

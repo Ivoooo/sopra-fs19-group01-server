@@ -9,8 +9,8 @@ public class Worker extends Figure{
     @GeneratedValue
     private long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Player player;
+  @ManyToOne(fetch = FetchType.EAGER)
+  private Player player;
 
     public void move(int x, int y){
         this.x = x; this.y = y;

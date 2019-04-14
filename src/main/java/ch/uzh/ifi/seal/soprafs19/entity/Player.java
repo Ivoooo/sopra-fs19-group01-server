@@ -1,9 +1,12 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
+import org.hibernate.annotations.Proxy;
+
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.List;
 
+//@Proxy(lazy=false)
 @Entity
 public class Player implements Serializable {
 
@@ -25,7 +28,10 @@ public class Player implements Serializable {
     @OneToMany(mappedBy = "player")
     private List<Worker> workerList;
 
-    public Player(String token){this.token = token;}
+    //default constructor
+    public Player(){}
+
+    //public Player(String token){this.token = token;}
 
     public String getToken() {
         return token;
@@ -46,7 +52,7 @@ public class Player implements Serializable {
         Build build = new Build(building, x, y);
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 

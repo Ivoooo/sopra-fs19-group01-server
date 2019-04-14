@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import javax.transaction.Transactional;
 import java.util.Optional;
 
+
 @Service
 @Transactional
 public class PlayerService {
@@ -21,9 +22,11 @@ public class PlayerService {
 
 
     public Player createPlayer(User user){
-        Player player = new Player(user.getToken());
-        player.setToken(player.getToken());
+        Player player = new Player();
+        player.setToken(user.getToken());
+        player.setId(user.getId());
         user.setPlayer(player);
+        playerRepository.save(player);
         return player;
     }
 

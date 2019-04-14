@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.Map;
 import java.util.Optional;
+import java.lang.*;
 
 
 @RestController
@@ -59,6 +60,44 @@ public class GameController {
         this.gameService.deleteGame(gameId, token);
     }
 
+
+    /**
+     * @param gameInfo Map with keys "userToken"
+     * @param opponentId of challenged user
+     * **/
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseBody
+    Game acceptChallenge(@RequestBody Map gameInfo, @RequestParam Long opponentId, @PathVariable Long gameId){
+        System.out.println("##### check 1");
+        //authentication
+        this.gameService.authenticate(opponentId, gameInfo.get("userToken").toString());
+        Game newGame = this.gameRepository.findById(gameId).get();
+
+        System.out.println("##### check 2");
+        //create and add owner Player
+        Player ownerPlayer = this.playerService.createPlayer(this.userService.getUserByToken(newGame.getOwnerToken()).get());
+        newGame.addToPlayers(ownerPlayer);
+
+        System.out.println("##### check 3");
+        // create and add opponent Player
+        Player opponentPlayer = this.playerService.createPlayer(this.userService.getUser(opponentId).get());
+        newGame.addToPlayers(opponentPlayer);
+
+        System.out.println("##### check 4");
+        // create field
+        newGame.initializeField(this.gameService.createField());
+
+        System.out.println("##### check 5");
+        //for basic game, set for both players basic god
+        if(newGame.getGameType().equals(GameType.BASIC)){
+            newGame.getPlayers().forEach(player -> player.setGod(God.BASIC));
+            gameRepository.save(newGame); //TODO Ask Alex if needed. When do I have to save on repo manually?
+        }
+
+        System.out.println("##### check 6");
+        return newGame;
+    }
 
     /**
      *

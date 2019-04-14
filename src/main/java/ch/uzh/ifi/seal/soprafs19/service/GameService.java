@@ -53,7 +53,8 @@ public class GameService {
         if (this.userRepository.findByToken(token).isEmpty()){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"user with given token not found");}
 
         if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given ID not found.");}
-        this.playerRepository.deleteAll(game.get().getPlayers());  // TODO-Note: if Game is deleted Player get deleted too.
+        //TODO: you have to accept first in order to create players. Here we decline the challenge request, so we don't have any players yet
+        //this.playerRepository.deleteAll(game.get().getPlayers());  // TODO-Note: if Game is deleted Player get deleted too.
         game.get().setStatus(GameStatus.DELETED);
         this.gameRepository.save(game.get());
     }

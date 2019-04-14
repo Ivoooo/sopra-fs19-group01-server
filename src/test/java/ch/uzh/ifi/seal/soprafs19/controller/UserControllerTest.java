@@ -112,7 +112,6 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void changeOnlineStatus() throws Exception {
 
@@ -144,7 +143,7 @@ public class UserControllerTest {
         this.mvc.perform(post("/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
-                .andExpect(status().is(400));
+                .andExpect(status().is(401));
 
         //username doesn't exist
         this.mvc.perform(post("/login")
@@ -154,7 +153,7 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore
+    @Ignore //TODO: formate Date
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void updateUser() throws Exception {
 
@@ -229,7 +228,7 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore
+    @Ignore //TODO: implement delete Mapping for deleting a user
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void deleteUser() throws Exception {
 
@@ -265,7 +264,7 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore
+    @Ignore //TODO: bugfix
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void loginUser() throws Exception {
 
@@ -275,18 +274,24 @@ public class UserControllerTest {
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
         //login successfully
-        this.mvc.perform(post("/users")
+        this.mvc.perform(post("/users/1/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(jsonPath("$._links", notNullValue()))
                 .andExpect(jsonPath("$.username", equalTo("testUser")))
                 .andExpect(status().is(201));
 
         //fail to login
-        this.mvc.perform(put("/users/1/delete")
+        this.mvc.perform(post("/users/1/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
                 .andExpect(status().is(401));
+
+
+        /*//fail to login
+        this.mvc.perform(put("/users/1/delete")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
+                .andExpect(status().is(401));*/
     }
 
     @Test

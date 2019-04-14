@@ -20,13 +20,12 @@ public class PlayerService {
         this.playerRepository = playerRepository;
     }
 
-
-    public Player createPlayer(User user){
+    public Player createPlayer(User user){ // TODO: could be set to void
         Player player = new Player();
         player.setToken(user.getToken());
         player.setId(user.getId());
-        user.setPlayer(player);
-        playerRepository.save(player);
+        user.setPlayer(user.getId());
+        this.playerRepository.save(player);
         return player;
     }
 

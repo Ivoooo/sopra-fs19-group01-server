@@ -16,7 +16,7 @@ public class Player implements Serializable {
     @Column
     private String token;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER)
     private Game game;
 
     @Column
@@ -25,7 +25,7 @@ public class Player implements Serializable {
     @Column
     public Worker selectedWorker;
 
-    @OneToMany(mappedBy = "player")
+    @OneToMany(mappedBy = "player", fetch = FetchType.EAGER)
     private List<Worker> workerList;
 
     //default constructor

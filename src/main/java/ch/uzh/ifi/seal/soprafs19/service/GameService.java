@@ -1,10 +1,13 @@
 package ch.uzh.ifi.seal.soprafs19.service;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
+import ch.uzh.ifi.seal.soprafs19.constant.GameType;
+import ch.uzh.ifi.seal.soprafs19.constant.God;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.entity.Field;
+import ch.uzh.ifi.seal.soprafs19.repository.FieldRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
@@ -26,12 +29,14 @@ public class GameService {
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
     private final UserRepository userRepository;
+    private final FieldRepository fieldRepository;
 
     @Autowired
-    protected GameService(GameRepository gameRepository, PlayerRepository playerRepository, UserRepository userRepository){
+    protected GameService(GameRepository gameRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository){
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.userRepository = userRepository;
+        this.fieldRepository = fieldRepository;
     }
 
     public Game createGame(String GameOwnerToken,  GameStatus status) {
@@ -47,7 +52,7 @@ public class GameService {
 
         if (this.userRepository.findByToken(token).isEmpty()){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"user with given token not found");}
 
-        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game not found with given ID.");}
+        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given ID not found.");}
         this.playerRepository.deleteAll(game.get().getPlayers());  // TODO-Note: if Game is deleted Player get deleted too.
         game.get().setStatus(GameStatus.DELETED);
         this.gameRepository.save(game.get());
@@ -60,8 +65,18 @@ public class GameService {
         if(!user.get().getToken().equals(token)){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authorized.FindById doesn't match token.");}
     }
 
-    public Field createField(){
-        return new Field();
+
+    public Field createField(Long gameId){ // TODO: could be set to void
+        Field field = new Field();
+        this.fieldRepository.save(field);
+
+        Game game = this.gameRepository.findById(gameId).get();
+        game.setField(field);
+        this.gameRepository.save(game);
+
+
+
+        return field;
     }
 
 }

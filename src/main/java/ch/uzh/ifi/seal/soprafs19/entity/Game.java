@@ -2,6 +2,8 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -25,7 +27,7 @@ public class Game {
     @Column
     private Long challengedUserId;
 
-    @OneToMany(mappedBy = "game")
+    @OneToMany(mappedBy = "game", fetch = FetchType.EAGER)
     private List<Player> players;
 
     @Column
@@ -49,6 +51,10 @@ public class Game {
     // all getters
     public Long getId() {
         return id;
+    }
+
+    public Field getField() {
+        return field;
     }
 
     public String getOwnerToken() {
@@ -130,15 +136,15 @@ public class Game {
 
 
     public void addToPlayers(Player player){
-        players.add(player);
+        this.players.add(player);
     }
 
     public void addToHistory(ActionCommand command){
         this.actionHistory.add(command);
     }
 
-    public void initializeField(Field initField){
-        this.field = initField;
+    public void setField(Field field){
+        this.field = field;
     }
 
 

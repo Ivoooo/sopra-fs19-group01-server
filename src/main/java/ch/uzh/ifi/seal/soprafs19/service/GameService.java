@@ -7,10 +7,7 @@ import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.entity.Field;
-import ch.uzh.ifi.seal.soprafs19.repository.FieldRepository;
-import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
-import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
-import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
+import ch.uzh.ifi.seal.soprafs19.repository.*;
 import org.hibernate.annotations.NotFound;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.crossstore.ChangeSetPersister;
@@ -30,13 +27,15 @@ public class GameService {
     private final PlayerRepository playerRepository;
     private final UserRepository userRepository;
     private final FieldRepository fieldRepository;
+    private final WorkerRepository workerRepository;
 
     @Autowired
-    protected GameService(GameRepository gameRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository){
+    protected GameService(GameRepository gameRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.userRepository = userRepository;
         this.fieldRepository = fieldRepository;
+        this.workerRepository = workerRepository;
     }
 
     public Game createGame(String GameOwnerToken,  GameStatus status) {
@@ -47,7 +46,7 @@ public class GameService {
         return newGame;
     }
 
-    public void deleteGame(Long GameId, String token) {
+    public void deleteGameChallenge(Long GameId, String token) {
         Optional<Game> game = this.gameRepository.findById(GameId);
 
         if (this.userRepository.findByToken(token).isEmpty()){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"user with given token not found");}
@@ -65,18 +64,26 @@ public class GameService {
         if(!user.get().getToken().equals(token)){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authorized.FindById doesn't match token.");}
     }
 
+    public void abandonGame(Long gameId){
+        Game game = this.gameRepository.findById(gameId).get();
+        game.setStatus(GameStatus.DELETED);
 
-    public Field createField(Long gameId){ // TODO: could be set to void
+        Player player1 = game.getPlayers().get(0);
+        Player player2 = game.getPlayers().get(1);
+
+        this.workerRepository.deleteAll(player1.getWorkerList());
+        this.workerRepository.deleteAll(player2.getWorkerList());
+
+        this.playerRepository.deleteAll(game.getPlayers());
+        this.gameRepository.save(game);
+    }
+
+    public void createField(Long gameId){ // TODO: could be set to void
         Field field = new Field();
         this.fieldRepository.save(field);
 
         Game game = this.gameRepository.findById(gameId).get();
         game.setField(field);
         this.gameRepository.save(game);
-
-
-
-        return field;
     }
-
 }

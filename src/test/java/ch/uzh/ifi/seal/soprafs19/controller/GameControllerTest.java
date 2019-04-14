@@ -59,7 +59,6 @@ public class GameControllerTest {
     @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getGames() throws Exception {
-
         //get no games
         this.mvc.perform(get("/games"))
                 .andExpect(status().is(200));
@@ -115,7 +114,6 @@ public class GameControllerTest {
                 .content("{\"userId\": \"1\", \"token\": \"" + "wrongToken" + "\", \"OpponentId\": \"2\"}"))
                 .andExpect(status().is(400));
     }
-
 }
 
 

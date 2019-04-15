@@ -1,22 +1,17 @@
 package ch.uzh.ifi.seal.soprafs19.service;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
-import ch.uzh.ifi.seal.soprafs19.constant.GameType;
-import ch.uzh.ifi.seal.soprafs19.constant.God;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.entity.Field;
 import ch.uzh.ifi.seal.soprafs19.repository.*;
-import org.hibernate.annotations.NotFound;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.transaction.Transactional;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -69,22 +64,36 @@ public class GameService {
         Game game = this.gameRepository.findById(gameId).get();
         game.setStatus(GameStatus.DELETED);
 
-        Player player1 = game.getPlayers().get(0);
-        Player player2 = game.getPlayers().get(1);
+        Player player1 = this.playerRepository.findById(game.getPlayerIds().get(0)).get();
+        Player player2 = this.playerRepository.findById(game.getPlayerIds().get(1)).get();
 
-        this.workerRepository.deleteAll(player1.getWorkerList());
-        this.workerRepository.deleteAll(player2.getWorkerList());
-
-        this.playerRepository.deleteAll(game.getPlayers());
+        this.playerRepository.delete(player1);
+        this.playerRepository.delete(player2);
         this.gameRepository.save(game);
     }
 
     public void createField(Long gameId){ // TODO: could be set to void
         Field field = new Field();
+        System.out.println("####### GameService 1: Field object created.");
+
         this.fieldRepository.save(field);
+        System.out.println("####### GameService 2: Field saved in repo.");
 
         Game game = this.gameRepository.findById(gameId).get();
-        game.setField(field);
+        System.out.println("####### GameService 3: got game from gameRepo.");
+        System.out.println("####### GameService game.fieldId: "+ game.getFieldId());
+
+        game.setFieldId(field.getId());
+        System.out.println("####### GameService 4: set fieldId in game object.");
+
+
         this.gameRepository.save(game);
+        System.out.println("####### GameService 5: save game.");
+        System.out.println("####### GameService field.getId(): "+ field.getId());
+        System.out.println("####### GameService game.fieldId: "+ game.getFieldId());
+    }
+
+    public Player findPlayerByToken(String token){
+        return this.playerRepository.findByToken(token).get();
     }
 }

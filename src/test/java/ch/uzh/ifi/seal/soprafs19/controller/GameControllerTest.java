@@ -47,7 +47,7 @@ public class GameControllerTest {
     @Test
     @Ignore //TODO: fix get request
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD) //TODO doesnt work in Postman too
-    public void checkChallengedTest() throws Exception {
+    public void checkChallenged() throws Exception {
 
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -73,8 +73,7 @@ public class GameControllerTest {
     @Test //TODO: do we need this? we dont have such a request for this endpoint
     @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-
-    public void getGamesTest() throws Exception {
+    public void getGames() throws Exception {
         //get no games
         this.mvc.perform(get("/games"))
                 .andExpect(status().is(200));
@@ -82,7 +81,7 @@ public class GameControllerTest {
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void addGameTest() throws Exception {
+    public void addGame() throws Exception {
 
         //create 2 users
         this.mvc.perform(post("/users")
@@ -150,7 +149,7 @@ public class GameControllerTest {
     @Test
     @Ignore //TODO: fix last part of this test: 'put' mapping
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void startGameTest() throws Exception{
+    public void startGame() throws Exception{
         //create 2 users
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -203,7 +202,7 @@ public class GameControllerTest {
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void deleteGameTest() throws Exception{
+    public void deleteGame() throws Exception{
         //create 2 users
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)

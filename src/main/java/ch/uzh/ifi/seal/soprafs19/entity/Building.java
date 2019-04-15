@@ -2,6 +2,7 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 
 import org.springframework.beans.factory.annotation.Autowired;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.ManyToOne;
@@ -9,12 +10,15 @@ import javax.persistence.ManyToOne;
 @Entity
 public class Building extends Figure {
 
-
+    @Column
     private int level = 0;
+    @Column
     private boolean blocked = false;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    private Field field;
+    private Row row;
+
+
 
     public void levelUp(){
         this.level += 1;

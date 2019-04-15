@@ -1,6 +1,7 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
-import org.hibernate.annotations.Proxy;
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -16,8 +17,8 @@ public class Player implements Serializable {
     @Column
     private String token;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Game game;
+    @Column
+    private Long gameId;
 
     @Column
     private God god;
@@ -25,7 +26,8 @@ public class Player implements Serializable {
     @Column
     public Worker selectedWorker;
 
-    @OneToMany(mappedBy = "player", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "player", fetch = FetchType.EAGER, orphanRemoval = true)
+    @Fetch(value = FetchMode.SUBSELECT)
     private List<Worker> workerList;
 
     //default constructor
@@ -78,5 +80,13 @@ public class Player implements Serializable {
 
     public void setSelectedWorker(Worker selectedWorker) {
         this.selectedWorker = selectedWorker;
+    }
+
+    public void setGameId(Long gameId) {
+        this.gameId = gameId;
+    }
+
+    public Long getGameId() {
+        return gameId;
     }
 }

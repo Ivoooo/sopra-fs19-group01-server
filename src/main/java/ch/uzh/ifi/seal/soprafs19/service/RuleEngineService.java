@@ -1,14 +1,15 @@
 package ch.uzh.ifi.seal.soprafs19.service;
 
-import ch.uzh.ifi.seal.soprafs19.constant.God;
 import ch.uzh.ifi.seal.soprafs19.entity.*;
 import ch.uzh.ifi.seal.soprafs19.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -31,7 +32,12 @@ public class RuleEngineService {
     public List<Coordinate> getAllPossibleMoves(Long gameId, Long playerId) {
 
         Game game = this.gameRepository.findById(gameId).get();
-        Field field = game.getField();
+        Optional<Field> field1 = this.fieldRepository.findById(game.getFieldId());
+
+        if(field1.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Field with id from Game not found. [getAllPossible()]");
+        }
+        Field field = field1.get();
+
         Player thePlayerRequestingMoves = this.playerRepository.findById(playerId).get();
         Worker selectedWorker = thePlayerRequestingMoves.getSelectedWorker();
 

@@ -2,6 +2,7 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
+import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import java.util.List;
 @Entity
 public class Game {
     private static final long serialVersionUID = 1L;
+
 
     @Id
     @GeneratedValue
@@ -27,8 +29,9 @@ public class Game {
     @Column
     private Long challengedUserId;
 
-    @OneToMany(mappedBy = "game", fetch = FetchType.EAGER)
-    private List<Player> players;
+    @ElementCollection
+    @Fetch(value = FetchMode.SUBSELECT)
+    private List<Long> players;
 
     @Column
     private Player currentPlayer;
@@ -39,11 +42,11 @@ public class Game {
     @Column
     private GameStatus status;
 
-    @OneToMany(mappedBy = "ofGame")
+    @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER)
     private List<ActionCommand> actionHistory;
 
-    @OneToOne
-    private Field field;
+    @Column
+    private Long fieldId;
 
     // constructor
 
@@ -53,15 +56,15 @@ public class Game {
         return id;
     }
 
-    public Field getField() {
-        return field;
+    public Long getFieldId() {
+        return fieldId;
     }
 
     public String getOwnerToken() {
         return ownerToken;
     }
 
-    public List<Player> getPlayers() {
+    public List<Long> getPlayerIds() {
         return players;
     }
 
@@ -85,11 +88,6 @@ public class Game {
         return challengedUserId;
     }
 
-    public Player getPlayerByToken(String token){
-        if (this.players.get(0).getToken().equals(token)){return this.players.get(0);}
-        if (this.players.get(1).getToken().equals(token)){return this.players.get(1);}
-        else {throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player with given token not found.");}
-    }
 
     public List<ActionCommand> getActionHistory() {
         return actionHistory;
@@ -117,8 +115,8 @@ public class Game {
         this.ownerToken = ownerToken;
     }
 
-    public void setPlayers(List<Player> players) {
-        this.players = players;
+    public void setPlayers(List<Long> playerIds) {
+        this.players = playerIds;
     }
 
     public void setCurrentPlayer(Player currentPlayer) {
@@ -135,16 +133,16 @@ public class Game {
 
 
 
-    public void addToPlayers(Player player){
-        this.players.add(player);
+    public void addToPlayers(Long playerId){
+        this.players.add(playerId);
     }
 
     public void addToHistory(ActionCommand command){
         this.actionHistory.add(command);
     }
 
-    public void setField(Field field){
-        this.field = field;
+    public void setFieldId(Long fieldId){
+        this.fieldId = fieldId;
     }
 
 

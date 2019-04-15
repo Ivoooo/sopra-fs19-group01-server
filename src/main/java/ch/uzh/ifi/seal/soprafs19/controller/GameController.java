@@ -54,7 +54,11 @@ public class GameController {
     public Game checkChallenged(@PathVariable Long userId, @RequestBody Map token){
         this.gameService.authenticate(userId, token.get("userToken").toString());
         User user = this.userService.getUser(userId).get();
-        if(user.getChallengedInGame() != null){return this.gameRepository.findById(user.getChallengedInGame()).get();}
+
+        if(user.getChallengedInGame() != null){
+            Game game = this.gameRepository.findById(user.getChallengedInGame()).get();
+
+            return game;}
         else {return null;}
     }
 
@@ -88,40 +92,58 @@ public class GameController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
     Game acceptChallenge(@RequestBody Map gameInfo, @RequestParam("userId") Long userId, @RequestParam("opponentId") Long opponentId, @PathVariable Long gameId){
+        System.out.println("######### Stage 1");
 
         //authentication
         this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
+        System.out.println("######### Stage 2: Authentication completed.");
+
 
         Optional<Game> newGame = this.gameRepository.findById(gameId);
 
         if(newGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "game with given Id not found. [acceptChallenge()]");}
+        System.out.println("######### Stage 3: Game exists.");
+
 
         if(!newGame.get().getOwnerToken().equals(gameInfo.get("ownerToken"))){throw new ResponseStatusException(HttpStatus.FORBIDDEN,"userToken doesn't match game owner's token. [acceptChallenge()]");}
-
+        System.out.println("######### Stage 4: Owner matches userId.");
 
         //create and add owner Player
         Player player1 = this.playerService.createPlayer(this.userService.getUser(userId).get());
-        newGame.get().addToPlayers(player1);
+        newGame.get().addToPlayers(player1.getId());
+        player1.setGameId(newGame.get().getId());
+        this.gameRepository.save(newGame.get());
+        this.playerService.savePlayer(player1);
+        System.out.println("######### Stage 5: First player created.");
 
         // create and add opponent Player
         Player player2 = this.playerService.createPlayer(this.userService.getUser(opponentId).get());
-        newGame.get().addToPlayers(player2);
+        newGame.get().addToPlayers(player2.getId());
+        player2.setGameId(newGame.get().getId());
+        this.gameRepository.save(newGame.get());
+        this.playerService.savePlayer(player2);
+        System.out.println("######### Stage 6: Second player created.");
 
         // create field
         this.gameService.createField(gameId);
+        System.out.println("######### Stage 7: Field created.");
 
         //for basic game, set for both players basic god
         if(newGame.get().getGameType().equals(GameType.BASIC)){
-            newGame.get().getPlayers().forEach(player -> player.setGod(God.BASIC));
-            gameRepository.save(newGame.get()); //TODO Ask Alex if needed. When do I have to save on repo manually?
+            player1.setGod(God.BASIC);
+            player2.setGod(God.BASIC);
+
+            playerService.savePlayer(player1);
+            playerService.savePlayer(player1); //TODO Ask Alex if needed. When do I have to save on repo manually?
         }
 
         //game has started
         newGame.get().setStatus(GameStatus.RUNNING);
+        System.out.println("######### Stage 8: Back in GameController.");
 
-        gameRepository.save(newGame.get());
+        this.gameRepository.save(newGame.get());
 
-        return this.gameRepository.findById(gameId).get();
+        return this.gameRepository.findById(newGame.get().getId()).get();
     }
 
     /**
@@ -203,7 +225,7 @@ public class GameController {
 
         this.gameService.authenticate(playerId, heroInfos.get("userToken").toString());
 
-        Player player = game.get().getPlayerByToken(heroInfos.get("userToken").toString());
+        Player player = this.gameService.findPlayerByToken(heroInfos.get("userToken").toString());
         player.setGod(God.valueOf(heroInfos.get("god").toString()));
     }
 
@@ -220,6 +242,13 @@ public class GameController {
 
         return this.ruleEngineService.getAllPossibleMoves(gameId, playerId);
 
+    }
+
+    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseBody
+    Game getGame(@PathVariable("gameId") Long gameId){
+        return this.gameRepository.findById(gameId).get();
     }
 }
 

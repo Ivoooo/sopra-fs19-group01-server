@@ -69,10 +69,10 @@ public class GameController {
      * @param opponentId -
      * @param token Map with key "ownerToken"
      */
-    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge")
+    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    public void deleteGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestParam("opponentId") Long opponentId, @RequestBody Map token){
+    public void deleteGame(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
         this.gameService.authenticate(userId, token.get("ownerToken").toString());
         // When Game challenge is rejected, challengedUser is no longer blocked for challenges
         Optional<User> opponent = this.userService.getUser(opponentId);

@@ -63,6 +63,19 @@ public class   UserController {
     }
 
 
+    //Added by Ivo temporarily
+    @GetMapping("/users/token/{token}")
+    Resource<User> getOneUserbyToken(@PathVariable String token) {
+
+        User user = this.service.getUserByToken(token)
+                .orElseThrow(() -> new UserNotFoundException());
+
+        return new Resource<>(user,
+                linkTo(methodOn(UserController.class).getOneUserbyToken(token)).withSelfRel(),
+                linkTo(methodOn(UserController.class).getAllUsers()).withRel("users"));
+    }
+
+
     @PutMapping("/users/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     User updateUser(@PathVariable Long id, @RequestBody User changedUser) {

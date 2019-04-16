@@ -51,8 +51,8 @@ public class GameController {
     @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public Game checkChallenged(@PathVariable Long userId, @RequestBody Map token){
-        this.gameService.authenticate(userId, token.get("userToken").toString());
+    public Game checkChallenged(@PathVariable Long userId, @RequestParam("token") String token){
+        this.gameService.authenticate(userId, token);
         User user = this.userService.getUser(userId).get();
 
         if(user.getChallengedInGame() != null){
@@ -88,10 +88,10 @@ public class GameController {
     /**
      * @param gameInfo Map with keys "ownerToken", "opponentToken"
      * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge")
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    Game acceptChallenge(@RequestBody Map gameInfo, @RequestParam("userId") Long userId, @RequestParam("opponentId") Long opponentId, @PathVariable Long gameId){
+    Game acceptChallenge(@RequestBody Map gameInfo, @PathVariable Long userId, @PathVariable Long opponentId, @PathVariable Long gameId){
         System.out.println("######### Stage 1");
 
         //authentication

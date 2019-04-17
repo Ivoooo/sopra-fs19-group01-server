@@ -72,16 +72,19 @@ public class GameController {
     @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    public void deleteGame(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
-        this.gameService.authenticate(userId, token.get("ownerToken").toString());
+    public void deleteGameChallenge(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
+        this.gameService.authenticate(opponentId, token.get("opponentToken").toString());
         // When Game challenge is rejected, challengedUser is no longer blocked for challenges
         Optional<User> opponent = this.userService.getUser(opponentId);
+
         if(opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [deleteGame()]");}
+        System.out.println("########## Controller Stage 1");
+        this.gameService.deleteGameChallenge(gameId);
+        System.out.println("########## Controller Stage 2");
         opponent.get().setChallengedInGame(null);
+        System.out.println("########## Controller Stage 3");
         this.userService.saveUser(opponent.get());
-
-
-        this.gameService.deleteGameChallenge(gameId, token.get("userToken").toString());
+        System.out.println("########## Controller Stage 4");
     }
 
 

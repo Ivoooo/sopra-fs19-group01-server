@@ -80,6 +80,7 @@ public class GameControllerTest {
     }
 
     @Test
+    //@Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void addGame() throws Exception {
 
@@ -201,6 +202,7 @@ public class GameControllerTest {
     }
 
     @Test
+    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void deleteGame() throws Exception{
         //create 2 users

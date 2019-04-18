@@ -188,7 +188,7 @@ public class GameController {
      * Auxiliary endpoint, will be deleted later.
      * @param userId User we want the player of
      */
-    @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/player")
+    @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/players")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     public Player getPlayer(@PathVariable Long userId){
@@ -212,7 +212,7 @@ public class GameController {
     /**
      * @param heroInfos Map with keys "userToken" and "god"
      * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/god")
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/gods")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     public void selectHero(@PathVariable("gameId") Long gameId,@RequestParam("playerId") Long playerId, @RequestBody Map heroInfos){
@@ -222,13 +222,13 @@ public class GameController {
         this.gameService.authenticate(playerId, heroInfos.get("userToken").toString());
 
         Player player = this.gameService.findPlayerByToken(heroInfos.get("userToken").toString());
-        player.setGod(God.valueOf(heroInfos.get("god").toString()));
+            player.setGod(God.valueOf(heroInfos.get("god").toString()));
     }
 
     /**
      * @param getMoveInfo Map with keys "playerToken"
      */
-    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/move")
+    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/moves")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map getMoveInfo){

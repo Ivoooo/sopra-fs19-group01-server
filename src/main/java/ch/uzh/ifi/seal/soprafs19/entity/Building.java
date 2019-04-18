@@ -34,7 +34,7 @@ public class Building implements Serializable {
     }
 
     // method to use when a building is created and set
-    public Building(int x, int y, Game game){
+    public Building(int x, int y){
         this.x = x; this.y = y;
     }
 

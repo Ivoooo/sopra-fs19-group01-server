@@ -48,6 +48,8 @@ public class UserServiceTest {
         testUser.setName("testName");
         testUser.setUsername("testUsername");
         testUser.setPassword("testPassword");
+        testUser.setToken("g");
+        testUser.setStatus(UserStatus.ONLINE);
         return testUser;
     }
 
@@ -72,10 +74,13 @@ public class UserServiceTest {
     @Test
     public void updateUserTest(){
         User testUser = setupTestUser();
+
         User updateUser = new User();
         updateUser.setName("newName");
         updateUser.setPassword("newPw");
         updateUser.setUsername("newUsername");
+        updateUser.setToken("g");
+        updateUser.setStatus(UserStatus.ONLINE);
         try {
 
             Assert.assertEquals(updateUser.getName(), userService.updateUser(testUser,updateUser).getName());

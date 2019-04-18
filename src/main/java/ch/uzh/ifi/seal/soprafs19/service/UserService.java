@@ -68,6 +68,9 @@ public class UserService {
         if (changedUser.getName() != null && !changedUser.getName().isEmpty()) {
             user.setName(changedUser.getName());
         }
+        if (changedUser.getPassword() != null && !changedUser.getPassword().isEmpty()) {
+            user.setPassword(changedUser.getPassword());
+        }
         userRepository.save(user);
         log.debug("Updated information for User: {}", user);
         return user;

@@ -2,6 +2,7 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +42,7 @@ public class Game {
     private GameStatus status;
 
     @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER)
+    @JsonIgnore
     private List<ActionCommand> actionHistory;
 
     @OneToOne(mappedBy = "game", cascade = CascadeType.REMOVE)

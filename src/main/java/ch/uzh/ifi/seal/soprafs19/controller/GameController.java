@@ -67,7 +67,7 @@ public class GameController {
      * @param gameId -
      * @param userId -
      * @param opponentId -
-     * @param token Map with key "ownerToken"
+     * @param token Map with key "opponentToken"
      */
     @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)

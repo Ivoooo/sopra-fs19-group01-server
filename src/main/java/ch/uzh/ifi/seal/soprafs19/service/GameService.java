@@ -68,29 +68,19 @@ public class GameService {
         Game game = this.gameRepository.findById(gameId).get();
         game.setStatus(GameStatus.DELETED);
 
-        Player player1 = this.playerRepository.findById(game.getPlayerIds().get(0)).get();
-        Player player2 = this.playerRepository.findById(game.getPlayerIds().get(1)).get();
+        Player player1 = this.playerRepository.findById(game.getPlayers().get(0).getId()).get();
+        Player player2 = this.playerRepository.findById(game.getPlayers().get(1).getId()).get();
 
         this.playerRepository.delete(player1);
         this.playerRepository.delete(player2);
         this.gameRepository.save(game);
     }
 
-    public void createField(Long gameId){ // TODO: could be set to void
-        Game game = this.gameRepository.findById(gameId).get();
+    public void createField(Game game){
         Field field = new Field();
-
         field.setGame(game);
-
-        System.out.println("####### GameService 1: Field object created.");
-
         this.fieldRepository.save(field);
-
-
         game.setField(field);
-        System.out.println("####### GameService 4: set fieldId in game object.");
-
-
         this.gameRepository.save(game);
 
     }

@@ -3,13 +3,10 @@ package ch.uzh.ifi.seal.soprafs19.service;
 import ch.uzh.ifi.seal.soprafs19.entity.*;
 import ch.uzh.ifi.seal.soprafs19.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @Transactional
@@ -42,11 +39,11 @@ public class RuleEngineService {
         // History needed for Godpower mode
         //List<ActionCommand> actionHistory = game.getActionHistory();
 
-        List<Coordinate> allMoves = selectedWorker.getNeighbouringSpacesAsIntArray();
+        List<Coordinate> allMoves = selectedWorker.findNeighbouringSaces();
 
         // remove all Neighbouring Buildings which are too high
         for(Coordinate coordinate : allMoves){
-            if(field.getLevelOf(coordinate.getX(), coordinate.getY())  > field.getLevelOf(selectedWorker.getXPosition(),selectedWorker.getYPosition())){
+            if(field.getLevelOf(coordinate.getX(), coordinate.getY())  > field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition())){
                 allMoves.remove(coordinate);
             }
         }

@@ -3,6 +3,7 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.aspectj.apache.bcel.util.Play;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +31,7 @@ public class Game {
 
     @ElementCollection
     @Fetch(value = FetchMode.SUBSELECT)
-    private List<Long> players;
+    private List<Player> players;
 
     @Column
     private Player currentPlayer;
@@ -48,13 +49,6 @@ public class Game {
     @OneToOne(mappedBy = "game", cascade = CascadeType.REMOVE)
     private Field field;
 
-    // constructor
-    @Autowired
-    public void playersListInit(){
-        this.players.add(1L);
-        this.players.clear();
-    }
-
     // all getters
     public Long getId() {
         return id;
@@ -68,7 +62,7 @@ public class Game {
         return ownerToken;
     }
 
-    public List<Long> getPlayerIds() {
+    public List<Player> getPlayers() {
         return players;
     }
 
@@ -119,8 +113,8 @@ public class Game {
         this.ownerToken = ownerToken;
     }
 
-    public void setPlayers(ArrayList<Long> playerIds) {
-        this.players = playerIds;
+    public void setPlayers(ArrayList<Player> players) {
+        this.players = players;
     }
 
     public void setCurrentPlayer(Player currentPlayer) {
@@ -133,10 +127,6 @@ public class Game {
 
     public void setStatus(GameStatus status) {
         this.status = status;
-    }
-
-    public void addToPlayers(Long playerId){
-        this.players.add(playerId);
     }
 
     public void addToHistory(ActionCommand command){

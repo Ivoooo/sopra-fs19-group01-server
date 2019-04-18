@@ -105,24 +105,23 @@ public class GameController {
         if(owner.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");}
 
         Player player1 = this.playerService.createPlayer(owner.get());
-
-        //newGame.get().addToPlayers(player1.getId());
         player1.setGameId(newGame.get().getId());
-        //this.gameRepository.save(newGame.get());
+        this.playerService.initiateWorkers(player1);
         this.playerService.savePlayer(player1);
 
         // create and add opponent Player
         Player player2 = this.playerService.createPlayer(this.userService.getUser(opponentId).get());
-        ArrayList<Long> playerIds = new ArrayList<>();
-
-        playerIds.add(player1.getId());playerIds.add(player2.getId());
-        newGame.get().setPlayers(playerIds);
         player2.setGameId(newGame.get().getId());
-        this.gameRepository.save(newGame.get());
+        this.playerService.initiateWorkers(player2);
         this.playerService.savePlayer(player2);
 
+        ArrayList<Player> players = new ArrayList<>();
+        players.add(player1);players.add(player2);
+        newGame.get().setPlayers(players);
+        this.gameRepository.save(newGame.get());
+
         // create field
-        this.gameService.createField(gameId);
+        this.gameService.createField(newGame.get());
 
         //for basic game, set for both players basic god
         if(newGame.get().getGameType().equals(GameType.BASIC)){
@@ -135,10 +134,7 @@ public class GameController {
 
         //game has started
         newGame.get().setStatus(GameStatus.RUNNING);
-        System.out.println("######### Stage 8: Back in GameController.");
-
         this.gameRepository.save(newGame.get());
-
         return this.gameRepository.findById(newGame.get().getId()).get();
     }
 

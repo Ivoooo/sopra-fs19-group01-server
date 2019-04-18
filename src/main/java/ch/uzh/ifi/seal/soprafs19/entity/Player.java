@@ -5,6 +5,7 @@ import org.hibernate.annotations.FetchMode;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
 //@Proxy(lazy=false)
@@ -88,5 +89,9 @@ public class Player implements Serializable {
 
     public Long getGameId() {
         return gameId;
+    }
+
+    public void setWorkerList(ArrayList<Worker> workerList) {
+        this.workerList = workerList;
     }
 }

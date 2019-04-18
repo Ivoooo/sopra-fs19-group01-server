@@ -45,14 +45,19 @@ public class GameControllerTest {
     private MockMvc mvc;
 
     @Test
-    @Ignore //TODO: fix get request
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD) //TODO doesnt work in Postman too
     public void checkChallenged() throws Exception {
 
+        //create 2 users
         this.mvc.perform(post("/users")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
+
+        //get user
         MvcResult result =
                 this.mvc.perform(get("/users/1"))
                         .andExpect(status().is(200))
@@ -63,11 +68,31 @@ public class GameControllerTest {
         String jsonAsString = result.getResponse().getContentAsString();
 
         JSONObject jsonObj1 = new JSONObject(jsonAsString);
-        String userToken = jsonObj1.getString("token");
+        String ownerToken = jsonObj1.getString("token");
 
-        this.mvc.perform(get("/users/1/games"))
+        MvcResult result2 =
+                this.mvc.perform(get("/users/2"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
+                        .andReturn();
+
+        String jsonAsString2 = result2.getResponse().getContentAsString();
+
+        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
+        String opponentToken = jsonObjSecond.getString("token");
+
+        //create game
+        this.mvc.perform(post("/games/")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId", "1")
+                .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\", \"gameType\": \"BASIC\"}"))
+                .andExpect(status().is(201));
+
+        this.mvc.perform(get("/users/2/games/?token="+opponentToken))
                 //.content("{\"userToken\": \""+userToken+"\"}")
                 .andExpect(status().is(200));
+
     }
 
     @Test //TODO: do we need this? we dont have such a request for this endpoint
@@ -80,7 +105,6 @@ public class GameControllerTest {
     }
 
     @Test
-    //@Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void addGame() throws Exception {
 
@@ -148,7 +172,6 @@ public class GameControllerTest {
     }
 
     @Test
-    @Ignore //TODO: fix last part of this test: 'put' mapping
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void startGame() throws Exception{
         //create 2 users
@@ -193,16 +216,13 @@ public class GameControllerTest {
                 .andExpect(status().is(201));
 
         //accept challenge and start the game
-        this.mvc.perform(put("/games/3/challenge/")
+        this.mvc.perform(put("/games/3/challenge/2")
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("userId", "1")
-                .param("opponentId", "2")
-                .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\"}"))
-                .andExpect(status().is(201));
+                .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
+                .andExpect(status().is(202));
     }
 
     @Test
-    @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void deleteGame() throws Exception{
         //create 2 users
@@ -247,10 +267,8 @@ public class GameControllerTest {
                 .andExpect(status().is(201));
 
         // decline challenge
-        this.mvc.perform(delete("/games/3/challenge/")
+        this.mvc.perform(delete("/games/3/challenge/1/2")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("userId", "1")
-                .param("opponentId", "2")
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"userToken\": \"" + opponentToken + "\"}"))
                 .andExpect(status().is(202));
     }

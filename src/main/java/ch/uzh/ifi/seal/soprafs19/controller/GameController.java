@@ -72,33 +72,30 @@ public class GameController {
     @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    public void deleteGameChallenge(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
-        this.gameService.authenticate(opponentId, token.get("opponentToken").toString());
+    public void declineGameChallenge(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
+        //this.gameService.authenticate(opponentId, token.get("opponentToken").toString());
         // When Game challenge is rejected, challengedUser is no longer blocked for challenges
         Optional<User> opponent = this.userService.getUser(opponentId);
 
         if(opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [deleteGame()]");}
-        System.out.println("########## Controller Stage 1");
+
         this.gameService.deleteGameChallenge(gameId);
-        System.out.println("########## Controller Stage 2");
         opponent.get().setChallengedInGame(null);
-        System.out.println("########## Controller Stage 3");
         this.userService.saveUser(opponent.get());
-        System.out.println("########## Controller Stage 4");
     }
 
 
     /**
-     * @param gameInfo Map with keys "ownerToken", "opponentToken"
+     * @param gameInfo Map with keys "opponentToken"
      * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    Game acceptChallenge(@RequestBody Map gameInfo, @PathVariable Long userId, @PathVariable Long opponentId, @PathVariable Long gameId){
+    Game acceptChallenge(@RequestBody Map gameInfo, @PathVariable Long opponentId, @PathVariable Long gameId){
         System.out.println("######### Stage 1");
 
         //authentication
-        this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
+        //this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
         System.out.println("######### Stage 2: Authentication completed.");
 
 
@@ -108,20 +105,29 @@ public class GameController {
         System.out.println("######### Stage 3: Game exists.");
 
 
-        if(!newGame.get().getOwnerToken().equals(gameInfo.get("ownerToken"))){throw new ResponseStatusException(HttpStatus.FORBIDDEN,"userToken doesn't match game owner's token. [acceptChallenge()]");}
-        System.out.println("######### Stage 4: Owner matches userId.");
-
         //create and add owner Player
-        Player player1 = this.playerService.createPlayer(this.userService.getUser(userId).get());
-        newGame.get().addToPlayers(player1.getId());
+        Optional<User> owner = this.userService.getUserByToken(newGame.get().getOwnerToken());
+        if(owner.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");}
+
+        Player player1 = this.playerService.createPlayer(owner.get());
+        System.out.println("########### Owner 1 Id: " + owner.get().getId());
+        System.out.println("########### Player 1 Id: " + player1.getId());
+        System.out.println("########### Game Liste players: " + newGame.get().getPlayerIds());
+        System.out.println("########### Player Object: " + player1);
+
+
+        //newGame.get().addToPlayers(player1.getId());
         player1.setGameId(newGame.get().getId());
-        this.gameRepository.save(newGame.get());
+        //this.gameRepository.save(newGame.get());
         this.playerService.savePlayer(player1);
         System.out.println("######### Stage 5: First player created.");
 
         // create and add opponent Player
         Player player2 = this.playerService.createPlayer(this.userService.getUser(opponentId).get());
-        newGame.get().addToPlayers(player2.getId());
+        ArrayList<Long> playerIds = new ArrayList<>();
+
+        playerIds.add(player1.getId());playerIds.add(player2.getId());
+        newGame.get().setPlayers(playerIds);
         player2.setGameId(newGame.get().getId());
         this.gameRepository.save(newGame.get());
         this.playerService.savePlayer(player2);

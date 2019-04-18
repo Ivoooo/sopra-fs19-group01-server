@@ -1,23 +1,32 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.ManyToOne;
+import javax.persistence.*;
+import java.io.Serializable;
 
 @Entity
-public class Building extends Figure {
+public class Building implements Serializable {
+
+    @Id
+    @GeneratedValue
+    private long id;
 
     @Column
     private int level = 0;
     @Column
     private boolean blocked = false;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private Row row;
+    @ManyToOne
+    @JsonIgnore
+    private Field field;
 
+
+    @Autowired
+    public int x;
+    @Autowired
+    public int y;
 
 
     public void levelUp(){
@@ -25,10 +34,9 @@ public class Building extends Figure {
     }
 
     // method to use when a building is created and set
-    public Building(int x, int y){
+    public Building(int x, int y, Game game){
         this.x = x; this.y = y;
     }
-
 
     public int getXPosition(){
         return this.x;

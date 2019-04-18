@@ -77,24 +77,22 @@ public class GameService {
     }
 
     public void createField(Long gameId){ // TODO: could be set to void
+        Game game = this.gameRepository.findById(gameId).get();
         Field field = new Field();
+
+        field.setGame(game);
+
         System.out.println("####### GameService 1: Field object created.");
 
         this.fieldRepository.save(field);
-        System.out.println("####### GameService 2: Field saved in repo.");
 
-        Game game = this.gameRepository.findById(gameId).get();
-        System.out.println("####### GameService 3: got game from gameRepo.");
-        System.out.println("####### GameService game.fieldId: "+ game.getFieldId());
 
-        game.setFieldId(field.getId());
+        game.setField(field);
         System.out.println("####### GameService 4: set fieldId in game object.");
 
 
         this.gameRepository.save(game);
-        System.out.println("####### GameService 5: save game.");
-        System.out.println("####### GameService field.getId(): "+ field.getId());
-        System.out.println("####### GameService game.fieldId: "+ game.getFieldId());
+
     }
 
     public Player findPlayerByToken(String token){

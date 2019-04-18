@@ -49,10 +49,10 @@ public class Player implements Serializable {
         //ActionService service = new ActionService(move); TODO: get rid of ActionService! direct invocation through player
     }
 
-    public void createBuildObject(int x, int y){
+    /*public void createBuildObject(int x, int y){
         Building building = new Building(x,y); // create a building
         Build build = new Build(building, x, y);
-    }
+    }*/
 
     public Long getId() {
         return id;

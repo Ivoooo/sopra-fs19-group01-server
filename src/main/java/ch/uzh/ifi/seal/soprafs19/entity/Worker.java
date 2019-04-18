@@ -1,18 +1,26 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import org.springframework.beans.factory.annotation.Autowired;
+
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Worker extends Figure{
+public class Worker implements Serializable {
 
     @Id
     @GeneratedValue
     private long id;
 
-  @ManyToOne
-  private Player player;
+    @Autowired
+    public int x;
+    @Autowired
+    public int y;
+
+    @ManyToOne
+    private Player player;
 
     public void move(int x, int y){
         this.x = x; this.y = y;

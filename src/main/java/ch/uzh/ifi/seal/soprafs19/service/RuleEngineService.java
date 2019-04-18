@@ -32,11 +32,8 @@ public class RuleEngineService {
     public List<Coordinate> getAllPossibleMoves(Long gameId, Long playerId) {
 
         Game game = this.gameRepository.findById(gameId).get();
-        Optional<Field> field1 = this.fieldRepository.findById(game.getFieldId());
+        Field field = game.getField();
 
-        if(field1.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Field with id from Game not found. [getAllPossible()]");
-        }
-        Field field = field1.get();
 
         Player thePlayerRequestingMoves = this.playerRepository.findById(playerId).get();
         Worker selectedWorker = thePlayerRequestingMoves.getSelectedWorker();

@@ -2,19 +2,17 @@ package ch.uzh.ifi.seal.soprafs19.entity;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
-import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.persistence.*;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
 public class Game {
     private static final long serialVersionUID = 1L;
-
 
     @Id
     @GeneratedValue
@@ -45,19 +43,23 @@ public class Game {
     @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER)
     private List<ActionCommand> actionHistory;
 
-    @Column
-    private Long fieldId;
+    @OneToOne(mappedBy = "game", cascade = CascadeType.REMOVE)
+    private Field field;
 
     // constructor
-
+    @Autowired
+    public void playersListInit(){
+        this.players.add(1L);
+        this.players.clear();
+    }
 
     // all getters
     public Long getId() {
         return id;
     }
 
-    public Long getFieldId() {
-        return fieldId;
+    public Field getField() {
+        return field;
     }
 
     public String getOwnerToken() {
@@ -115,7 +117,7 @@ public class Game {
         this.ownerToken = ownerToken;
     }
 
-    public void setPlayers(List<Long> playerIds) {
+    public void setPlayers(ArrayList<Long> playerIds) {
         this.players = playerIds;
     }
 
@@ -131,8 +133,6 @@ public class Game {
         this.status = status;
     }
 
-
-
     public void addToPlayers(Long playerId){
         this.players.add(playerId);
     }
@@ -141,9 +141,7 @@ public class Game {
         this.actionHistory.add(command);
     }
 
-    public void setFieldId(Long fieldId){
-        this.fieldId = fieldId;
+    public void setField(Field field) {
+        this.field = field;
     }
-
-
 }

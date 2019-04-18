@@ -2,9 +2,12 @@ package ch.uzh.ifi.seal.soprafs19.controller;
 
 
 import ch.uzh.ifi.seal.soprafs19.Application;
+import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
+import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
 import ch.uzh.ifi.seal.soprafs19.controller.UserController;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
+import ch.uzh.ifi.seal.soprafs19.service.GameService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import com.fasterxml.jackson.core.json.UTF8JsonGenerator;
 import org.json.JSONArray;
@@ -43,6 +46,29 @@ public class GameControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private GameService gameService;
+
+    public User setupTestUser(){
+        User testUser = new User();
+        testUser.setName("testName");
+        testUser.setUsername("testUsername");
+        testUser.setPassword("testPassword");
+        testUser.setToken("g");
+        testUser.setStatus(UserStatus.ONLINE);
+        return testUser;
+    }
+
+    public User setupOtherTestUser(){
+        User testUser = new User();
+        testUser.setName("OthertestName");
+        testUser.setUsername("OthertestUsername");
+        testUser.setPassword("OthertestPassword");
+        testUser.setToken("a");
+        testUser.setStatus(UserStatus.ONLINE);
+        return testUser;
+    }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -271,6 +297,71 @@ public class GameControllerTest {
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"userToken\": \"" + opponentToken + "\"}"))
                 .andExpect(status().is(202));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void setWorkers() throws Exception{
+        //create 2 users
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
+
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
+
+        //get user
+        MvcResult result =
+                this.mvc.perform(get("/users/1"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser")))
+                        .andReturn();
+
+        String jsonAsString = result.getResponse().getContentAsString();
+
+        JSONObject jsonObj1 = new JSONObject(jsonAsString);
+        String ownerToken = jsonObj1.getString("token");
+
+        MvcResult result2 =
+                this.mvc.perform(get("/users/2"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
+                        .andReturn();
+
+        String jsonAsString2 = result2.getResponse().getContentAsString();
+
+        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
+        String opponentToken = jsonObjSecond.getString("token");
+
+        //Create game
+        this.mvc.perform(post("/games/")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId", "1")
+                .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\", \"gameType\": \"BASIC\"}"))
+                .andExpect(status().is(201));
+
+        //accept challenge and start the game
+        this.mvc.perform(put("/games/3/challenges/1/2")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
+                .andExpect(status().is(202));
+
+        //set god for player 1
+        this.mvc.perform(put("/games/3/gods")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", "1")
+                .content("{\"userToken\": \"" + ownerToken + "\", \"god\": \"BASIC\"}"))
+        .andExpect(status().is(200));
+
+        //set god for player 1
+        this.mvc.perform(put("/games/3/gods")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", "2")
+                .content("{\"userToken\": \"" + opponentToken + "\", \"god\": \"BASIC\"}"))
+                .andExpect(status().is(200));
     }
 }
 

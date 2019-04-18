@@ -46,8 +46,7 @@ public class Player implements Serializable {
 
     public void createMoveObject(int x, int y){
         Move move = new Move(this, x, y);
-        move.execute();
-        //ActionService service = new ActionService(move); TODO: get rid of ActionService! direct invocation through player
+        move.execute(); // TODO: get rid of ActionService! direct invocation through player
     }
 
     /*public void createBuildObject(int x, int y){

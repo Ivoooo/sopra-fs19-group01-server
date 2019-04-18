@@ -1,12 +1,16 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
 public class Move extends ActionCommand{
+    private int originX;
+    private int originY;
     private int destinationX;
     private int destinationY;
 
     //constructor
     public Move(Player playedBy, int x, int y){
-        destinationX = x; destinationY = y; player = playedBy;
+        this.destinationX = x;
+        this.destinationY = y;
+        this.player = playedBy;
     }
 
     public int getDestinationX() {
@@ -15,6 +19,30 @@ public class Move extends ActionCommand{
 
     public int getDestinationY() {
         return destinationY;
+    }
+
+    public int getOriginX() {
+        return originX;
+    }
+
+    public int getOriginY() {
+        return originY;
+    }
+
+    public void setOriginX(int originX){
+        this.originX = originX;
+    }
+
+    public void setOriginY(int originY){
+        this.originY = originY;
+    }
+
+    public void setDestinationX(int destinationX) {
+        this.destinationX = destinationX;
+    }
+
+    public void setDestinationY(int destinationY) {
+        this.destinationY = destinationY;
     }
 
     public void execute(){

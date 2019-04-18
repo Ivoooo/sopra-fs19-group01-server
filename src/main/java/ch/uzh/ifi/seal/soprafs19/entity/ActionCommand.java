@@ -1,5 +1,7 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import javax.persistence.*;
 import java.io.Serializable;
 
@@ -12,9 +14,11 @@ public abstract class ActionCommand implements Serializable {
     private Long id;
 
     @Column
+    @JsonIgnore
     public Player player;
 
     @ManyToOne
+    @JsonIgnore
     private Game ofGame;
 
     abstract public void execute();

@@ -211,7 +211,7 @@ public class GameController {
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/gods")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public void selectHero(@PathVariable("gameId") Long gameId,@RequestParam("playerId") Long playerId, @RequestBody Map heroInfos){
+    public void selectHero(@PathVariable Long gameId,@RequestParam("playerId") Long playerId, @RequestBody Map heroInfos){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found");}
 

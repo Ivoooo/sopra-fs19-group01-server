@@ -6,7 +6,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 
 @Entity
-public abstract class ActionCommand implements Serializable {
+public class ActionCommand implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -18,10 +18,10 @@ public abstract class ActionCommand implements Serializable {
     public Player player;
 
     @ManyToOne
-    @JsonIgnore
+    @JoinColumn(name = "GAME_ID")
     private Game ofGame;
 
-    abstract public void execute();
+    public void execute(){};
 
 
 }

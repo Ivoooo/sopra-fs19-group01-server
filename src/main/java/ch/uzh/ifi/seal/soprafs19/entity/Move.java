@@ -7,9 +7,11 @@ public class Move extends ActionCommand{
     private int destinationY;
 
     //constructor
-    public Move(Player playedBy, int x, int y){
-        this.destinationX = x;
-        this.destinationY = y;
+    public Move(Player playedBy, int dx, int dy, int ox, int oy){
+        this.destinationX = dx;
+        this.destinationY = dy;
+        this.originX = ox;
+        this.originY = oy;
         this.player = playedBy;
     }
 

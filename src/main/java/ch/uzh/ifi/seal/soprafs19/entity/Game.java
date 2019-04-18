@@ -42,11 +42,11 @@ public class Game {
     @Column
     private GameStatus status;
 
-    @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     @JsonIgnore
     private List<ActionCommand> actionHistory;
 
-    @OneToOne(mappedBy = "game", cascade = CascadeType.REMOVE)
+    @OneToOne(mappedBy = "game", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     private Field field;
 
     // all getters
@@ -129,8 +129,8 @@ public class Game {
         this.status = status;
     }
 
-    public void addToHistory(ActionCommand command){
-        this.actionHistory.add(command);
+    public void setActionHistory(List<ActionCommand> actionHistory) {
+        this.actionHistory = actionHistory;
     }
 
     public void setField(Field field) {

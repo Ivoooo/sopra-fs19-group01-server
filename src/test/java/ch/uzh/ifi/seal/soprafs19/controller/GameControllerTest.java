@@ -100,6 +100,11 @@ public class GameControllerTest {
                 .param("userId", "1")
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
+
+        this.mvc.perform(put("/games/3/challenges/1/2")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
+                .andExpect(status().is(202));
     }
 
 
@@ -164,11 +169,6 @@ public class GameControllerTest {
         //create game
         this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        //accept challenge and start the game
-        this.mvc.perform(put("/games/3/challenges/1/2")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"opponentToken\": \"" + map.get("opponentToken") + "\"}"))
-                .andExpect(status().is(202));
     }
 
     @Test
@@ -194,12 +194,6 @@ public class GameControllerTest {
         //Create game
         this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        //accept challenge and start the game
-        this.mvc.perform(put("/games/3/challenges/1/2")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .content("{\"opponentToken\": \"" + map.get("opponentToken") + "\"}"))
-                .andExpect(status().is(202));
-
         //set god for player 1
         this.mvc.perform(put("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
@@ -215,7 +209,24 @@ public class GameControllerTest {
                 .andExpect(status().is(200));
     }
 
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void setMove() throws Exception{
+        Map<String, String> map = this.setUpTwoUsers();
+        //Create game
+        this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
 
+        this.mvc.perform(put("/games/3/moves")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", "1")
+                .param("originX", "0")
+                .param("originY", "0")
+                .param("destinationX", "1")
+                .param("destinationY", "1")
+                .content("{\"playerToken\": \"" + map.get("ownerToken") + "\"}"))
+                .andExpect(status().is(200));
+
+    }
 }
 
 

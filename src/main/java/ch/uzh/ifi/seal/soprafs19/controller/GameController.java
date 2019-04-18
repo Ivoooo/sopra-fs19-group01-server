@@ -2,10 +2,7 @@ package ch.uzh.ifi.seal.soprafs19.controller;
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
-import ch.uzh.ifi.seal.soprafs19.entity.Coordinate;
-import ch.uzh.ifi.seal.soprafs19.entity.Game;
-import ch.uzh.ifi.seal.soprafs19.entity.Player;
-import ch.uzh.ifi.seal.soprafs19.entity.User;
+import ch.uzh.ifi.seal.soprafs19.entity.*;
 import ch.uzh.ifi.seal.soprafs19.repository.BuildingRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
@@ -121,7 +118,7 @@ public class GameController {
         this.gameRepository.save(newGame.get());
 
         // create field
-        this.gameService.createField(newGame.get());
+        this.gameService.createField(newGame.get()); // TODO: Geti: field is not instantiated properly (test via postman)
 
         //for basic game, set for both players basic god
         if(newGame.get().getGameType().equals(GameType.BASIC)){
@@ -180,16 +177,6 @@ public class GameController {
     }
 
 
-    /**
-     * Auxiliary endpoint, will be deleted later.
-     * @param userId User we want the player of
-     */
-    @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/players")
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public Player getPlayer(@PathVariable Long userId){
-        return this.playerService.getPlayerById(userId).get();
-    }
 
     /**
      * @param setInfos Map with key "userToken", "x1", "y1", "x2", "y2"
@@ -242,5 +229,36 @@ public class GameController {
     Game getGame(@PathVariable("gameId") Long gameId){
         return this.gameRepository.findById(gameId).get();
     }
+
+
+    /**
+     * @param setInfo Map with keys "playerToken", "originX", "originy", "destinationX","destinationY"
+     */
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/moves")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    Field setMove(@PathVariable Long gameId,@RequestParam Long playerId, @RequestParam Integer originX, @RequestParam Integer originY, @RequestParam Integer destinationX, @RequestParam Integer destinationY ,@RequestBody Map setInfo){
+    this.gameService.authenticate(playerId, setInfo.get("playerToken").toString());
+
+    Optional<Player> player = this.playerService.getPlayerById(playerId);
+    if(player.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player with given Id not found");}
+
+    Game game = this.gameRepository.findById(gameId).get();
+    Move move = player.get().createMoveObject(destinationX,destinationY,originX, originY);
+
+    List<ActionCommand> updatedList = game.getActionHistory();
+    if(updatedList == null){
+        List<ActionCommand> temporary = new ArrayList<>();
+        temporary.add(move);
+        game.setActionHistory(temporary);
+    }else {
+        updatedList.add(move);
+        game.setActionHistory(updatedList);}
+
+    gameRepository.save(game);
+    return game.getField();
+
+    }
+
 }
 

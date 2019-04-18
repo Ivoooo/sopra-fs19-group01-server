@@ -55,6 +55,7 @@ public class PlayerService {
         Worker worker2 = new Worker();
         workerRepository.save(worker1);workerRepository.save(worker2);
         player.setWorkerList(new ArrayList<Worker>(){{add(worker1); add(worker2);}});
+        player.setSelectedWorker(worker1); // TODO: randomly choosing worker1 for testing reasons
         playerRepository.save(player);
     }
 

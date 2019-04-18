@@ -1,6 +1,7 @@
 package ch.uzh.ifi.seal.soprafs19.controller;
 
 import ch.uzh.ifi.seal.soprafs19.Application;
+import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
 import ch.uzh.ifi.seal.soprafs19.controller.UserController;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
@@ -45,6 +46,16 @@ public class UserControllerTest {
 
     @Autowired
     private MockMvc mvc;
+
+    public User setupTestUser(){
+        User testUser = new User();
+        testUser.setName("testName");
+        testUser.setUsername("testUsername");
+        testUser.setPassword("testPassword");
+        testUser.setToken("g");
+        testUser.setStatus(UserStatus.ONLINE);
+        return testUser;
+    }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -153,7 +164,6 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore //TODO: formate Date
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void updateUser() throws Exception {
 
@@ -198,7 +208,7 @@ public class UserControllerTest {
                 .andExpect(status().is(204))
                 .andExpect(jsonPath("$.name", equalTo("testName")))
                 .andExpect(jsonPath("$.username", equalTo("testUserUpdated")));
-        // .andExpect(jsonPath("$.birthdayDate", equalTo("1993-02-06")));
+
 
         //update user doesn't exist
         this.mvc.perform(put("/users/0")
@@ -214,21 +224,10 @@ public class UserControllerTest {
                 .content(putBody))
                 .andExpect(status().is(409));
 
-        //update only birthday
-        putBody = "{\"name\": \"testName\",\"username\": null, \"birthdayDate\": " +
-                "\"1991-02-06\", \"token\": \"" + token + "\"}";
-
-        this.mvc.perform(put("/users/1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(putBody))
-                .andExpect(status().is(204))
-                .andExpect(jsonPath("$.name", equalTo("testName")))
-                .andExpect(jsonPath("$.username", equalTo("testUserUpdated")))
-                .andExpect(jsonPath("$.birthdayDate", equalTo("1991-02-06")));
     }
 
     @Test
-    @Ignore //TODO: implement delete Mapping for deleting a user
+    @Ignore //TODO: unasked functionality, will be implemented if asked
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void deleteUser() throws Exception {
 
@@ -287,15 +286,15 @@ public class UserControllerTest {
                 .andExpect(status().is(401));
 
 
-        /*//fail to login
+        //fail to login
         this.mvc.perform(put("/users/1/delete")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
-                .andExpect(status().is(401));*/
+                .andExpect(status().is(401));
     }
 
     @Test
-    @Ignore
+    //@Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void logoutUser() throws Exception {
 

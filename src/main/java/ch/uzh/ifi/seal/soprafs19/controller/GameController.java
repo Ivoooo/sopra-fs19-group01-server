@@ -62,6 +62,7 @@ public class GameController {
         else {return null;}
     }
 
+
     /**
      *
      * @param gameId -
@@ -69,7 +70,7 @@ public class GameController {
      * @param opponentId -
      * @param token Map with key "opponentToken"
      */
-    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenge/{userId}/{opponentId}")
+    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenges/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
     public void declineGameChallenge(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
@@ -88,39 +89,27 @@ public class GameController {
     /**
      * @param gameInfo Map with keys "opponentToken"
      * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenge/{opponentId}")
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenges/{userId}/{opponentId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    Game acceptChallenge(@RequestBody Map gameInfo, @PathVariable Long opponentId, @PathVariable Long gameId){
-        System.out.println("######### Stage 1");
-
+    Game acceptChallenge(@RequestBody Map gameInfo, @PathVariable Long opponentId, @PathVariable Long userId, @PathVariable Long gameId){
         //authentication
-        //this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
-        System.out.println("######### Stage 2: Authentication completed.");
-
+        this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
 
         Optional<Game> newGame = this.gameRepository.findById(gameId);
 
         if(newGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "game with given Id not found. [acceptChallenge()]");}
-        System.out.println("######### Stage 3: Game exists.");
-
 
         //create and add owner Player
         Optional<User> owner = this.userService.getUserByToken(newGame.get().getOwnerToken());
         if(owner.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");}
 
         Player player1 = this.playerService.createPlayer(owner.get());
-        System.out.println("########### Owner 1 Id: " + owner.get().getId());
-        System.out.println("########### Player 1 Id: " + player1.getId());
-        System.out.println("########### Game Liste players: " + newGame.get().getPlayerIds());
-        System.out.println("########### Player Object: " + player1);
-
 
         //newGame.get().addToPlayers(player1.getId());
         player1.setGameId(newGame.get().getId());
         //this.gameRepository.save(newGame.get());
         this.playerService.savePlayer(player1);
-        System.out.println("######### Stage 5: First player created.");
 
         // create and add opponent Player
         Player player2 = this.playerService.createPlayer(this.userService.getUser(opponentId).get());
@@ -131,11 +120,9 @@ public class GameController {
         player2.setGameId(newGame.get().getId());
         this.gameRepository.save(newGame.get());
         this.playerService.savePlayer(player2);
-        System.out.println("######### Stage 6: Second player created.");
 
         // create field
         this.gameService.createField(gameId);
-        System.out.println("######### Stage 7: Field created.");
 
         //for basic game, set for both players basic god
         if(newGame.get().getGameType().equals(GameType.BASIC)){
@@ -143,7 +130,7 @@ public class GameController {
             player2.setGod(God.BASIC);
 
             playerService.savePlayer(player1);
-            playerService.savePlayer(player1); //TODO Ask Alex if needed. When do I have to save on repo manually?
+            playerService.savePlayer(player1);
         }
 
         //game has started
@@ -180,7 +167,7 @@ public class GameController {
     public Game createGame(@RequestBody Map gameInfos, @RequestParam("userId") Long userId){
         this.gameService.authenticate(userId, gameInfos.get("ownerToken").toString());
 
-        Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING); //TODO: "legacy": owner of a game identified by token
+        Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING);
         if(gameInfos.get("gameType").equals("BASIC")){
             newGame.setGameType(GameType.BASIC);
         }else {newGame.setGameType(GameType.GODPOWER);}

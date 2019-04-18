@@ -45,7 +45,7 @@ public class GameControllerTest {
     private MockMvc mvc;
 
     @Test
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD) //TODO doesnt work in Postman too
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void checkChallenged() throws Exception {
 
         //create 2 users
@@ -95,7 +95,7 @@ public class GameControllerTest {
 
     }
 
-    @Test //TODO: do we need this? we dont have such a request for this endpoint
+    @Test //TODO: update test after endpoint is created
     @Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getGames() throws Exception {
@@ -216,7 +216,7 @@ public class GameControllerTest {
                 .andExpect(status().is(201));
 
         //accept challenge and start the game
-        this.mvc.perform(put("/games/3/challenge/2")
+        this.mvc.perform(put("/games/3/challenge/1/2")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
                 .andExpect(status().is(202));

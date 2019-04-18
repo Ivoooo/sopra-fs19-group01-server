@@ -1,17 +1,10 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-
 import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import org.apache.tomcat.jni.Local;
-
 import java.io.Serializable;
-
 import javax.persistence.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
-import java.util.List;
 
 @Entity
 public class User implements Serializable {
@@ -129,12 +122,6 @@ public class User implements Serializable {
 
 	public void setBirthdayDate(Date birthdayDate) {
 		this.birthdayDate = birthdayDate;
-	}
-
-
-	public void challengeOtherUser(User challengedUser, Long gameId){
-
-		challengedUser.setChallengedInGame(gameId); // TODO: Was ist die genaue Abfolge von User challengen und Game erstellen?
 	}
 
 	@Override

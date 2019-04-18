@@ -37,7 +37,7 @@ public class   UserController {
 
     @PostMapping("/users")
     @ResponseStatus(HttpStatus.CREATED)
-    @ResponseBody                           // TODO: What is ResponseBody for?
+    @ResponseBody
     Resource<User> createUser(@RequestBody User newUser) {
         if (this.service.hasUsername(newUser.getUsername())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"User already exists.");
@@ -103,7 +103,6 @@ public class   UserController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"password not correct!");
         }
         return this.service.authenticateUser(user);
-
     };
 
 

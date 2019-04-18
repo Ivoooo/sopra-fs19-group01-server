@@ -73,8 +73,6 @@ public class UserControllerTest {
         //get one user
         this.mvc.perform(get("/users"))
                 .andExpect(status().is(200));
-
-
     }
 
     @Test
@@ -226,6 +224,7 @@ public class UserControllerTest {
 
     }
 
+
     @Test
     @Ignore //TODO: unasked functionality, will be implemented if asked
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -263,7 +262,6 @@ public class UserControllerTest {
     }
 
     @Test
-    @Ignore //TODO: bugfix
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void loginUser() throws Exception {
 
@@ -273,35 +271,22 @@ public class UserControllerTest {
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
         //login successfully
-        this.mvc.perform(post("/users/1/login")
+        this.mvc.perform(post("/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
                 .andExpect(jsonPath("$.username", equalTo("testUser")))
-                .andExpect(status().is(201));
+                .andExpect(status().is(202));
 
         //fail to login
-        this.mvc.perform(post("/users/1/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
-                .andExpect(status().is(401));
-
-
-        //fail to login
-        this.mvc.perform(put("/users/1/delete")
+        this.mvc.perform(post("/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
                 .andExpect(status().is(401));
     }
 
     @Test
-    //@Ignore
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void logoutUser() throws Exception {
-
-        //create a user
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
         //login successfully
         this.mvc.perform(post("/users")
@@ -310,10 +295,10 @@ public class UserControllerTest {
                 .andExpect(status().is(201));
 
         //logout
-        this.mvc.perform(put("/users/1/delete")
+        this.mvc.perform(post("/login/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(status().is(201));
+                .andExpect(status().is(202));
     }
 }
 

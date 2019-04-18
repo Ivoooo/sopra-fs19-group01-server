@@ -216,7 +216,7 @@ public class GameControllerTest {
                 .andExpect(status().is(201));
 
         //accept challenge and start the game
-        this.mvc.perform(put("/games/3/challenge/1/2")
+        this.mvc.perform(put("/games/3/challenges/1/2")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
                 .andExpect(status().is(202));
@@ -267,7 +267,7 @@ public class GameControllerTest {
                 .andExpect(status().is(201));
 
         // decline challenge
-        this.mvc.perform(delete("/games/3/challenge/1/2")
+        this.mvc.perform(delete("/games/3/challenges/1/2")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"userToken\": \"" + opponentToken + "\"}"))
                 .andExpect(status().is(202));

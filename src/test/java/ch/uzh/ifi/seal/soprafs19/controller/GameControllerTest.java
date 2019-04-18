@@ -29,6 +29,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import javax.transaction.Transactional;
 
 import java.nio.charset.Charset;
+import java.util.HashMap;
+import java.util.Map;
 
 import static org.hamcrest.core.IsNull.notNullValue;
 import static org.hamcrest.core.IsEqual.equalTo;
@@ -50,24 +52,46 @@ public class GameControllerTest {
     @Autowired
     private GameService gameService;
 
-    public User setupTestUser(){
-        User testUser = new User();
-        testUser.setName("testName");
-        testUser.setUsername("testUsername");
-        testUser.setPassword("testPassword");
-        testUser.setToken("g");
-        testUser.setStatus(UserStatus.ONLINE);
-        return testUser;
-    }
+    //auxiliary method to slimify our tests
+    public Map<String, String> setUpTwoUsers() throws Exception{
+        //create 2 users
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
 
-    public User setupOtherTestUser(){
-        User testUser = new User();
-        testUser.setName("OthertestName");
-        testUser.setUsername("OthertestUsername");
-        testUser.setPassword("OthertestPassword");
-        testUser.setToken("a");
-        testUser.setStatus(UserStatus.ONLINE);
-        return testUser;
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
+
+        //get user
+        MvcResult result =
+                this.mvc.perform(get("/users/1"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser")))
+                        .andReturn();
+
+        String jsonAsString = result.getResponse().getContentAsString();
+
+        JSONObject jsonObj1 = new JSONObject(jsonAsString);
+        String ownerToken = jsonObj1.getString("token");
+
+        MvcResult result2 =
+                this.mvc.perform(get("/users/2"))
+                        .andExpect(status().is(200))
+                        .andExpect(jsonPath("$._links", notNullValue()))
+                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
+                        .andReturn();
+
+        String jsonAsString2 = result2.getResponse().getContentAsString();
+
+        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
+        String opponentToken = jsonObjSecond.getString("token");
+
+        Map<String, String> map = new HashMap<String, String>();
+        map.put("opponentToken", opponentToken);
+        map.put("ownerToken", ownerToken);
+        return map;
     }
 
     @Test
@@ -133,46 +157,13 @@ public class GameControllerTest {
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void addGame() throws Exception {
-
-        //create 2 users
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
-
-        //get user
-        MvcResult result =
-                this.mvc.perform(get("/users/1"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser")))
-                        .andReturn();
-
-        String jsonAsString = result.getResponse().getContentAsString();
-
-        JSONObject jsonObj1 = new JSONObject(jsonAsString);
-        String ownerToken = jsonObj1.getString("token");
-
-        MvcResult result2 =
-                this.mvc.perform(get("/users/2"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
-                        .andReturn();
-
-        String jsonAsString2 = result2.getResponse().getContentAsString();
-
-        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
-        String opponentToken = jsonObjSecond.getString("token");
+        Map<String, String> map = this.setUpTwoUsers();
 
         //create game
         this.mvc.perform(post("/games/")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId", "1")
-                .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\", \"gameType\": \"BASIC\"}"))
+                .content("{\"ownerToken\": \"" + map.get("ownerToken") + "\", \"opponentToken\": \"" + map.get("opponentToken") + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
 
         String notExistingToken = "98b440ef-8482-14ca-aaf8-ae81a92bb44a";
@@ -180,71 +171,39 @@ public class GameControllerTest {
         this.mvc.perform(post("/games")
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("userId", "1")
-                .content("{ \"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + notExistingToken + "\", \"gameType\": \"BASIC\"}"))
+                .content("{ \"ownerToken\": \"" + map.get("ownerToken") + "\", \"opponentToken\": \"" + notExistingToken + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(404));
         //wrong credentials
         this.mvc.perform(post("/games")
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("userId", "0")
-                .content("{\"userId\": \"0\", \"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken +"\", \"gameType\": \"BASIC\"}"))
+                .content("{\"userId\": \"0\", \"ownerToken\": \"" + map.get("ownerToken") + "\", \"opponentToken\": \"" + map.get("opponentToken") +"\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(404));
 
-        String wrongToken2 = opponentToken;
+        String wrongToken2 = map.get("opponentToken");
         this.mvc.perform(post("/games")
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("userId", "1")
-                .content("{\"ownerToken\": \"" + wrongToken2+ "\", \"opponentToken\": \"" +opponentToken+"\", \"gameType\": \"BASIC\"}"))
+                .content("{\"ownerToken\": \"" + wrongToken2+ "\", \"opponentToken\": \"" +map.get("opponentToken")+"\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(401));
     }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void startGame() throws Exception{
-        //create 2 users
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
-
-        //get user
-        MvcResult result =
-                this.mvc.perform(get("/users/1"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser")))
-                        .andReturn();
-
-        String jsonAsString = result.getResponse().getContentAsString();
-
-        JSONObject jsonObj1 = new JSONObject(jsonAsString);
-        String ownerToken = jsonObj1.getString("token");
-
-        MvcResult result2 =
-                this.mvc.perform(get("/users/2"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
-                        .andReturn();
-
-        String jsonAsString2 = result2.getResponse().getContentAsString();
-
-        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
-        String opponentToken = jsonObjSecond.getString("token");
+        Map<String, String> map = this.setUpTwoUsers();
 
         //create game
         this.mvc.perform(post("/games/")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId", "1")
-                .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\", \"gameType\": \"BASIC\"}"))
+                .content("{\"ownerToken\": \"" + map.get("ownerToken") + "\", \"opponentToken\": \"" + map.get("opponentToken") + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
 
         //accept challenge and start the game
         this.mvc.perform(put("/games/3/challenges/1/2")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
+                .content("{\"opponentToken\": \"" + map.get("opponentToken") + "\"}"))
                 .andExpect(status().is(202));
     }
 
@@ -301,66 +260,34 @@ public class GameControllerTest {
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void setWorkers() throws Exception{
-        //create 2 users
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
-
-        //get user
-        MvcResult result =
-                this.mvc.perform(get("/users/1"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser")))
-                        .andReturn();
-
-        String jsonAsString = result.getResponse().getContentAsString();
-
-        JSONObject jsonObj1 = new JSONObject(jsonAsString);
-        String ownerToken = jsonObj1.getString("token");
-
-        MvcResult result2 =
-                this.mvc.perform(get("/users/2"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
-                        .andReturn();
-
-        String jsonAsString2 = result2.getResponse().getContentAsString();
-
-        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
-        String opponentToken = jsonObjSecond.getString("token");
+    public void setGodForPlayer() throws Exception{
+        Map<String, String> map = this.setUpTwoUsers();
 
         //Create game
         this.mvc.perform(post("/games/")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId", "1")
-                .content("{\"ownerToken\": \"" + ownerToken + "\", \"opponentToken\": \"" + opponentToken + "\", \"gameType\": \"BASIC\"}"))
+                .content("{\"ownerToken\": \"" + map.get("ownerToken") + "\", \"opponentToken\": \"" + map.get("opponentToken") + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
 
         //accept challenge and start the game
         this.mvc.perform(put("/games/3/challenges/1/2")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .content("{\"opponentToken\": \"" + opponentToken + "\"}"))
+                .content("{\"opponentToken\": \"" + map.get("opponentToken") + "\"}"))
                 .andExpect(status().is(202));
 
         //set god for player 1
         this.mvc.perform(put("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", "1")
-                .content("{\"userToken\": \"" + ownerToken + "\", \"god\": \"BASIC\"}"))
+                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"god\": \"BASIC\"}"))
         .andExpect(status().is(200));
 
         //set god for player 1
         this.mvc.perform(put("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", "2")
-                .content("{\"userToken\": \"" + opponentToken + "\", \"god\": \"BASIC\"}"))
+                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"god\": \"BASIC\"}"))
                 .andExpect(status().is(200));
     }
 }

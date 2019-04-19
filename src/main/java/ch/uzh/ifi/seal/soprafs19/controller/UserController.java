@@ -1,10 +1,10 @@
 package ch.uzh.ifi.seal.soprafs19.controller;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.*;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
-import ch.uzh.ifi.seal.soprafs19.exceptions.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.hateoas.*;
 import org.springframework.web.bind.annotation.*;
@@ -54,23 +54,21 @@ public class   UserController {
     @GetMapping("/users/{id}")
     Resource<User> getOneUser(@PathVariable Long id) {
 
-        User user = this.service.getUser(id)
-                .orElseThrow(() -> new UserNotFoundException());
-
-        return new Resource<>(user,
+        Optional<User> user = this.service.getUser(id);
+        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUser()]");}
+        return new Resource<>(user.get(),
                 linkTo(methodOn(UserController.class).getOneUser(id)).withSelfRel(),
                 linkTo(methodOn(UserController.class).getAllUsers()).withRel("users"));
     }
 
 
-    //Added by Ivo temporarily
+    //Added by Ivo temporarily TODO: doesn't work properly in Postman
     @GetMapping("/users/token/{token}")
     Resource<User> getOneUserbyToken(@PathVariable String token) {
+        Optional<User> user = this.service.getUserByToken(token);
+        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUserbyToken()]");}
 
-        User user = this.service.getUserByToken(token)
-                .orElseThrow(() -> new UserNotFoundException());
-
-        return new Resource<>(user,
+        return new Resource<>(user.get(),
                 linkTo(methodOn(UserController.class).getOneUserbyToken(token)).withSelfRel(),
                 linkTo(methodOn(UserController.class).getAllUsers()).withRel("users"));
     }
@@ -79,38 +77,37 @@ public class   UserController {
     @PutMapping("/users/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     User updateUser(@PathVariable Long id, @RequestBody User changedUser) {
-        User currentUser = this.service.getUser(id)
-                .orElseThrow(() -> new UserNotFoundException());
-
-        if (! currentUser.getToken().equals(changedUser.getToken())) {
-            throw new NotAllowedToEditException();
+        Optional<User> currentUser = this.service.getUser(id);
+        if(currentUser.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [updateUser()]");}
+        if (! currentUser.get().getToken().equals(changedUser.getToken())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only edit your own profile [updateUser()]");
         }
 
         if (this.service.hasUsername(changedUser.getUsername())) {
-            throw new UsernameAlreadyExistsException();
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This username is already taken [updateUser()]");
         }
-        return this.service.updateUser(currentUser, changedUser);
+        return this.service.updateUser(currentUser.get(), changedUser);
     };
 
 
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.ACCEPTED)
     User authenticate(@RequestBody User possibleUser) {
-        User user = this.service.getUserByusername(possibleUser.getUsername())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"user to authenticate not found"));
+        Optional<User> user = this.service.getUserByusername(possibleUser.getUsername());
+        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [authenticate()]");}
 
-        if (!user.getPassword().equals(possibleUser.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"password not correct!");
+        if (!user.get().getPassword().equals(possibleUser.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"password not correct! [authenticate()]");
         }
-        return this.service.authenticateUser(user);
+        return this.service.authenticateUser(user.get());
     };
 
 
     @PostMapping("/login/{id}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     User logout(@PathVariable Long id) {
-        User user = this.service.getUser(id)
-                .orElseThrow(() -> new UserNotFoundException());
-        return this.service.logoutUser(user);
+        Optional<User> user = this.service.getUser(id);
+        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [logout()]");}
+        return this.service.logoutUser(user.get());
     };
 }

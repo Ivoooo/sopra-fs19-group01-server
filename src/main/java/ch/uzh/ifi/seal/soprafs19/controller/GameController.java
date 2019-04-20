@@ -60,29 +60,6 @@ public class GameController {
     }
 
 
-    /**
-     *
-     * @param gameId -
-     * @param userId -
-     * @param opponentId -
-     * @param token Map with key "opponentToken"
-     */
-    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/challenges/{userId}/{opponentId}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    @ResponseBody
-    public void declineGameChallenge(@PathVariable("gameId") Long gameId, @PathVariable Long userId, @PathVariable Long opponentId, @RequestBody Map token){
-        //TODO: don't we have to authenticate the opponent?
-        //this.gameService.authenticate(opponentId, token.get("opponentToken").toString());
-        // When Game challenge is rejected, challengedUser is no longer blocked for challenges
-        Optional<User> opponent = this.userService.getUser(opponentId);
-
-        if(opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [deleteGame()]");}
-
-        this.gameService.deleteGameChallenge(gameId);
-        opponent.get().setChallengedInGame(null);
-        this.userService.saveUser(opponent.get());
-    }
-
 
     /**
      * @param gameInfo Map with keys "opponentToken"
@@ -137,6 +114,8 @@ public class GameController {
         return this.gameRepository.findById(newGame.get().getId()).get();
     }
 
+
+
     /**
      * @param deleteInfos Map with key "userToken"
      */
@@ -145,12 +124,28 @@ public class GameController {
     @ResponseBody
     void abandonGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestBody Map deleteInfos){
         this.gameService.authenticate(userId, deleteInfos.get("userToken").toString());
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
 
-        this.gameRepository.findById(gameId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]"));
+        if(game.get().getStatus().equals(GameStatus.RUNNING)){
+            // trying to delete Game with GameStatus.DELETED
+            if(this.gameRepository.findById(gameId).get().getStatus().equals(GameStatus.DELETED)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This game is already deleted [abandonGame()]");}
+            this.gameService.abandonGame(gameId);
+        }
+        if(game.get().getStatus().equals(GameStatus.PENDING)) {
+            //TODO: don't we have to authenticate the opponent?
+            Long opponentId = game.get().getChallengedUserId();
+            this.gameService.authenticate(opponentId, deleteInfos.get("userToken").toString());
 
-        // trying to delete Game with GameStatus.DELETED
-        if(this.gameRepository.findById(gameId).get().getStatus().equals(GameStatus.DELETED)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This game is already deleted [abandonGame()]");}
-        this.gameService.abandonGame(gameId);
+            // When Game challenge is rejected, challengedUser is no longer blocked for challenges
+            Optional<User> opponent = this.userService.getUser(opponentId);
+            if (opponent.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [deleteGame()]");
+            }
+            this.gameService.deleteGameChallenge(gameId);
+            opponent.get().setChallengedInGame(null);
+            this.userService.saveUser(opponent.get());
+        }else {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Game to be deleted neither RUNNING nor PENDING.[deleteGame()]. status" + game.get().getStatus());}
     }
 
 

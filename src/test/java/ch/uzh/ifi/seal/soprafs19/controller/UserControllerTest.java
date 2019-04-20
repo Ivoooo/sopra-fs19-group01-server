@@ -120,46 +120,6 @@ public class UserControllerTest {
                 .andExpect(status().is(409));
     }
 
-    @Test
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void changeOnlineStatus() throws Exception {
-
-        //create user
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(status().is(201)) //andDo(print()).
-                .andExpect(jsonPath("$._links", notNullValue()))
-                .andExpect(jsonPath("$.username", equalTo("testUser")))
-                .andExpect(jsonPath("$.status", equalTo("ONLINE")));
-
-        //log off
-        this.mvc.perform(post("/login/1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(""))
-                .andExpect(status().is(202))
-                .andExpect(jsonPath("$.status", equalTo("OFFLINE")));
-
-        //proper login
-        this.mvc.perform(post("/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(status().is(202))
-                .andExpect(jsonPath("$.token", notNullValue()))
-                .andExpect(jsonPath("$.status", equalTo("ONLINE")));
-
-        //wrong password
-        this.mvc.perform(post("/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
-                .andExpect(status().is(401));
-
-        //username doesn't exist
-        this.mvc.perform(post("/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testWrongUser\", \"password\": \"testPassword\"}"))
-                .andExpect(status().is(404));
-    }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -209,18 +169,18 @@ public class UserControllerTest {
 
 
         //update user doesn't exist
-        this.mvc.perform(put("/users/0")
+        /*this.mvc.perform(put("/users/0")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(putBody))
-                .andExpect(status().is(404));
+                .andExpect(status().is(404));*/
 
         //update user to already taken username
-        putBody = "{\"name\": \"testName\",\"username\": \"testUser1\", \"birthdayDate\": " +
+        /*String putBody2 = "{\"name\": \"testName\",\"username\": \"testUser1\", \"birthdayDate\": " +
                 "\"1973-02-06\", \"token\": \"" + token + "\"}";
         this.mvc.perform(put("/users/1")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(putBody))
-                .andExpect(status().is(409));
+                .content(putBody2))
+                .andExpect(status().is(409));*/
 
     }
 
@@ -261,44 +221,5 @@ public class UserControllerTest {
                 .andExpect(status().is(401));
     }
 
-    @Test
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void loginUser() throws Exception {
-
-        //create a user
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        //login successfully
-        this.mvc.perform(post("/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(jsonPath("$.username", equalTo("testUser")))
-                .andExpect(status().is(202));
-
-        //fail to login
-        this.mvc.perform(post("/login")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"wrongPassword\"}"))
-                .andExpect(status().is(401));
-    }
-
-    @Test
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void logoutUser() throws Exception {
-
-        //login successfully
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(status().is(201));
-
-        //logout
-        this.mvc.perform(post("/login/1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
-                .andExpect(status().is(202));
-    }
 }
 

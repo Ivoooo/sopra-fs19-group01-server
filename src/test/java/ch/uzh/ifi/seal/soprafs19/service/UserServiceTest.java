@@ -80,12 +80,13 @@ public class UserServiceTest {
         updateUser.setPassword("newPw");
         updateUser.setUsername("newUsername");
         updateUser.setToken("g");
-        updateUser.setStatus(UserStatus.ONLINE);
+        updateUser.setStatus(UserStatus.OFFLINE);
         try {
 
             Assert.assertEquals(updateUser.getName(), userService.updateUser(testUser,updateUser).getName());
             Assert.assertEquals(updateUser.getUsername(), userService.updateUser(testUser,updateUser).getUsername());
             Assert.assertEquals(updateUser.getPassword(), userService.updateUser(testUser,updateUser).getPassword());
+            Assert.assertEquals(updateUser.getStatus(), userService.updateUser(testUser,updateUser).getStatus());
 
         }
         catch (ResponseStatusException exception){
@@ -93,12 +94,12 @@ public class UserServiceTest {
         }
     }
 
-    @Test // TODO: Ask Alex about happy-path vs. sad-path testing & tryNcatch methods
+    /*@Test // TODO: Ask Alex about happy-path vs. sad-path testing & tryNcatch methods
     public void loginLogout(){
         User testUser = setupTestUser();
         Assert.assertEquals(UserStatus.ONLINE,testUser.getStatus());
         userService.logoutUser(testUser);
         Assert.assertEquals(UserStatus.OFFLINE,testUser.getStatus());
         Assert.assertEquals(UserStatus.ONLINE,userService.authenticateUser(testUser).getStatus());
-    }
+    }*/
 }

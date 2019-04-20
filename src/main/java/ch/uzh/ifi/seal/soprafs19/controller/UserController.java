@@ -78,7 +78,7 @@ public class   UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     User updateUser(@PathVariable Long id, @RequestBody User changedUser) {
         Optional<User> currentUser = this.service.getUser(id);
-        if(currentUser.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [updateUser()]");}
+        if(currentUser.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [updateUser()] with ID" + id);}
         if (! currentUser.get().getToken().equals(changedUser.getToken())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only edit your own profile [updateUser()]");
         }
@@ -86,28 +86,8 @@ public class   UserController {
         if (this.service.hasUsername(changedUser.getUsername())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This username is already taken [updateUser()]");
         }
+
         return this.service.updateUser(currentUser.get(), changedUser);
     };
 
-
-    @PostMapping("/login")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    User authenticate(@RequestBody User possibleUser) {
-        Optional<User> user = this.service.getUserByusername(possibleUser.getUsername());
-        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [authenticate()]");}
-
-        if (!user.get().getPassword().equals(possibleUser.getPassword())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"password not correct! [authenticate()]");
-        }
-        return this.service.authenticateUser(user.get());
-    };
-
-
-    @PostMapping("/login/{id}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    User logout(@PathVariable Long id) {
-        Optional<User> user = this.service.getUser(id);
-        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [logout()]");}
-        return this.service.logoutUser(user.get());
-    };
 }

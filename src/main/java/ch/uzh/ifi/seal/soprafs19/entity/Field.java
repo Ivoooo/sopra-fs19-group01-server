@@ -1,12 +1,9 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-import ch.uzh.ifi.seal.soprafs19.repository.BuildingRepository;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
 import javax.persistence.*;
 import java.util.*;
 import java.util.List;
@@ -15,8 +12,6 @@ import java.util.List;
 public class Field {
 
     private static final long serialVersionUID = 1L;
-
-
 
     @Id
     @GeneratedValue

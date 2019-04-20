@@ -66,18 +66,8 @@ public class UserService {
         if (changedUser.getPassword() != null && !changedUser.getPassword().isEmpty()) {
             user.setPassword(changedUser.getPassword());
         }
+        user.setStatus(changedUser.getStatus());
         userRepository.save(user);
-        log.debug("Updated information for User: {}", user);
-        return user;
-    }
-
-    public User authenticateUser(User user) {
-        user.setStatus(UserStatus.ONLINE);
-        return user;
-    }
-
-    public User logoutUser(User user) {
-        user.setStatus(UserStatus.OFFLINE);
         return user;
     }
 

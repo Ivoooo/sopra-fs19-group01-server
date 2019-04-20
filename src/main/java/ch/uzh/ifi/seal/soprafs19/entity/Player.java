@@ -28,7 +28,7 @@ public class Player implements Serializable {
     public Worker selectedWorker;
 
     @OneToMany(mappedBy = "player", fetch = FetchType.EAGER, orphanRemoval = true)
-    @Fetch(value = FetchMode.SUBSELECT)
+    /*@Fetch(value = FetchMode.SUBSELECT)*/
     private List<Worker> workerList;
 
     //default constructor

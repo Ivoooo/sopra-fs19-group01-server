@@ -119,7 +119,8 @@ public class GameController {
         this.gameRepository.save(newGame.get());
 
         // create field
-        this.gameService.createField(newGame.get()); // TODO: Geti: field is not instantiated properly (test via postman)
+        this.gameService.createField(newGame.get());
+
 
         //for basic game, set for both players basic god
         if(newGame.get().getGameType().equals(GameType.BASIC)){
@@ -226,12 +227,6 @@ public class GameController {
 
     }
 
-    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    @ResponseBody
-    Game getGame(@PathVariable("gameId") Long gameId){
-        return this.gameRepository.findById(gameId).get();
-    }
 
 
     /**

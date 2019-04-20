@@ -46,7 +46,7 @@ public class Game {
     @JsonIgnore
     private List<ActionCommand> actionHistory;
 
-    @OneToOne(mappedBy = "game", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+    @OneToOne(mappedBy = "game"/*, fetch = FetchType.EAGER, cascade = CascadeType.REMOVE*/)
     private Field field;
 
     // all getters

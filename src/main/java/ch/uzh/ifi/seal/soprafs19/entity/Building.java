@@ -1,6 +1,4 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.persistence.*;
@@ -18,11 +16,6 @@ public class Building implements Serializable {
     @Column
     private boolean blocked = false;
 
-    @ManyToOne
-    @JsonIgnore
-    private Field field;
-
-
     @Autowired
     public int x;
     @Autowired
@@ -38,11 +31,13 @@ public class Building implements Serializable {
         this.x = x; this.y = y;
     }
 
-    public int getXPosition(){
+    public Building(){} // dummy constructor needed! DO NOT DELETE!
+
+    public int findXPosition(){
         return this.x;
     }
 
-    public int getYPosition(){
+    public int findYPosition(){
         return this.y;
     }
 

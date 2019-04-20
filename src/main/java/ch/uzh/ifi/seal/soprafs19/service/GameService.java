@@ -23,14 +23,16 @@ public class GameService {
     private final UserRepository userRepository;
     private final FieldRepository fieldRepository;
     private final WorkerRepository workerRepository;
+    private final BuildingRepository buildingRepository;
 
     @Autowired
-    protected GameService(GameRepository gameRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
+    protected GameService(GameRepository gameRepository,BuildingRepository buildingRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.userRepository = userRepository;
         this.fieldRepository = fieldRepository;
         this.workerRepository = workerRepository;
+        this.buildingRepository= buildingRepository;
     }
 
     public Game createGame(String GameOwnerToken,  GameStatus status) {
@@ -77,10 +79,11 @@ public class GameService {
     public void createField(Game game){
         Field field = new Field();
         field.setGame(game);
+        field.fieldConstructor();
         this.fieldRepository.save(field);
         game.setField(field);
         this.gameRepository.save(game);
-
+        this.buildingRepository.saveAll(field.getField());
     }
 
     public Player findPlayerByToken(String token){

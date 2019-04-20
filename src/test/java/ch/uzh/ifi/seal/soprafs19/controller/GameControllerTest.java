@@ -173,17 +173,47 @@ public class GameControllerTest {
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void deleteGame() throws Exception{
+    public void declineGameChallenge() throws Exception{
         Map<String, String> map = this.setUpTwoUsers();
 
         //create game
         this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        // decline challenge
+        // decline challenge //TODO: does not make much sense: within createAGame you already accepted the game challenge
         this.mvc.perform(delete("/games/3/challenges/1/2")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .content("{\"ownerToken\": \"" + map.get("ownerToken") + "\", \"userToken\": \"" + map.get("opponentToken") + "\"}"))
                 .andExpect(status().is(202));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void abandonGame() throws Exception{
+        Map<String, String> map = this.setUpTwoUsers();
+
+        //create game
+        this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        // abandon game with wrong token
+        this.mvc.perform(delete("/games/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId","1")
+                .content("{\"userToken\": \"" + map.get("opponentToken") + "\"}"))
+                .andExpect(status().is(401));
+
+        // abandon game with correct token
+        this.mvc.perform(delete("/games/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId","2")
+                .content("{\"userToken\": \"" + map.get("opponentToken") + "\"}"))
+                .andExpect(status().is(200));
+
+        //abandon abandoned game
+        this.mvc.perform(delete("/games/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId","2")
+                .content("{\"userToken\": \"" + map.get("opponentToken") + "\"}"))
+                .andExpect(status().is(400));
     }
 
     @Test

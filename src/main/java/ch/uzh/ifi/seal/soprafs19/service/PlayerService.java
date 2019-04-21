@@ -48,6 +48,7 @@ public class PlayerService {
 
     public void savePlayer(Player player){
         this.playerRepository.save(player);
+        this.workerRepository.saveAll(player.getWorkerList());
     }
 
     public void initiateWorkers(Player player){

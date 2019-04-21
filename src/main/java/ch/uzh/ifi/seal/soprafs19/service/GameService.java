@@ -76,6 +76,11 @@ public class GameService {
         this.gameRepository.save(game);
     }
 
+    public void saveField(Field field){
+        this.fieldRepository.save(field);
+        this.buildingRepository.saveAll(field.getField());
+    }
+
     public void createField(Game game){
         Field field = new Field();
         field.setGame(game);

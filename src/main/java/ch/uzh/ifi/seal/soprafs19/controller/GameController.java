@@ -29,16 +29,13 @@ public class GameController {
     private final PlayerService playerService;
     @Autowired
     private final RuleEngineService ruleEngineService;
-    @Autowired
-    private final BuildingRepository buildingRepository;
 
-    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService, RuleEngineService ruleEngineService, BuildingRepository buildingRepository){
+    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService, RuleEngineService ruleEngineService){
         this.gameService = gameService;
         this.userService = userService;
         this.gameRepository = gameRepository;
         this.playerService = playerService;
         this.ruleEngineService = ruleEngineService;
-        this.buildingRepository = buildingRepository;
     }
 
     /**
@@ -60,14 +57,13 @@ public class GameController {
     }
 
 
-
     /**
      * @param gameInfo Map with keys "opponentToken"
      * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/challenges/{userId}/{opponentId}")
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    Game acceptChallenge(@RequestBody Map gameInfo, @PathVariable Long opponentId, @PathVariable Long userId, @PathVariable Long gameId){
+    Game acceptChallenge(@RequestBody Map gameInfo, @RequestParam Long opponentId, @RequestParam Long userId, @PathVariable Long gameId){
         //authentication
         this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
 
@@ -176,37 +172,6 @@ public class GameController {
     }
 
 
-
-    /**
-     * @param setInfos Map with key "userToken", "x1", "y1", "x2", "y2"
-     */
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/setWorkers")
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public void setWorkers(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map setInfos){
-        this.gameService.authenticate(playerId, setInfos.get("userToken").toString());
-
-        this.playerService.getPlayerById(playerId).get().getWorkerList().get(1).move(Integer.valueOf(setInfos.get("x1").toString()),Integer.valueOf(setInfos.get("y1").toString()));
-        this.playerService.getPlayerById(playerId).get().getWorkerList().get(1).move(Integer.valueOf(setInfos.get("x2").toString()),Integer.valueOf(setInfos.get("y2").toString()));
-        this.playerService.savePlayer(this.playerService.getPlayerById(playerId).get());
-    }
-
-    /**
-     * @param heroInfos Map with keys "userToken" and "god"
-     * **/
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/gods")
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public void selectHero(@PathVariable Long gameId,@RequestParam("playerId") Long playerId, @RequestBody Map heroInfos){
-        Optional<Game> game = this.gameRepository.findById(gameId);
-        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found");}
-
-        this.gameService.authenticate(playerId, heroInfos.get("userToken").toString());
-
-        Player player = this.gameService.findPlayerByToken(heroInfos.get("userToken").toString());
-            player.setGod(God.valueOf(heroInfos.get("god").toString()));
-    }
-
     /**
      * @param getMoveInfo Map with keys "playerToken"
      */
@@ -223,35 +188,22 @@ public class GameController {
     }
 
 
-
-    /**
-     * @param setInfo Map with keys "playerToken", "originX", "originy", "destinationX","destinationY"
-     */
-    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/moves")
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Field setMove(@PathVariable Long gameId,@RequestParam Long playerId, @RequestParam Integer originX, @RequestParam Integer originY, @RequestParam Integer destinationX, @RequestParam Integer destinationY ,@RequestBody Map setInfo){
-    this.gameService.authenticate(playerId, setInfo.get("playerToken").toString());
+    Game putGame(@PathVariable Long gameId, @RequestBody Game FEGame){
 
-    Optional<Player> player = this.playerService.getPlayerById(playerId);
-    if(player.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Player with given Id not found");}
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
 
-    Game game = this.gameRepository.findById(gameId).get();
-    Move move = player.get().createMoveObject(destinationX,destinationY,originX, originY);
+        if(!FEGame.getId().equals(gameId)){throw new ResponseStatusException(HttpStatus.CONFLICT, "Ids do not match![putGame()]");}
 
-    List<ActionCommand> updatedList = game.getActionHistory();
-    if(updatedList == null){
-        List<ActionCommand> temporary = new ArrayList<>();
-        temporary.add(move);
-        game.setActionHistory(temporary);
-    }else {
-        updatedList.add(move);
-        game.setActionHistory(updatedList);}
+        this.gameService.saveField(FEGame.getField());
+        this.playerService.savePlayer(FEGame.getPlayers().get(0));
+        this.playerService.savePlayer(FEGame.getPlayers().get(1));
 
-    gameRepository.save(game);
-    return game.getField();
-
+        this.gameRepository.save(game.get());
+        return this.gameRepository.findById(gameId).get();
     }
-
 }
 

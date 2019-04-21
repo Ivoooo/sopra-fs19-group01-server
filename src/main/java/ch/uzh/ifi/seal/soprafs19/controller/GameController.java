@@ -38,15 +38,31 @@ public class GameController {
         this.ruleEngineService = ruleEngineService;
     }
 
-    /**
+    /*
      * @param token Map with key "userToken"
      * @return Game if it exists, otherwise null
      */
-    @RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
+    /*@RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public Game checkChallenger(@PathVariable Long userId, @RequestParam("token") String token){
+        this.gameService.authenticate(userId, token);
+        User user = this.userService.getUser(userId).get();
+        for (Game game:this.gameRepository.findAll()){
+            if(game.getOwnerToken().equals(user.getToken())){
+                return game;
+            }
+        }
+        return null;
+    }
+*/
+
+
+    /*@RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     public Game checkChallenged(@PathVariable Long userId, @RequestParam("token") String token){
-        this.gameService.authenticate(userId, token);
+        //this.gameService.authenticate(userId, token);
         User user = this.userService.getUser(userId).get();
 
         if(user.getChallengedInGame() != null){
@@ -54,6 +70,24 @@ public class GameController {
 
             return game;}
         else {return null;}
+    }*/
+
+    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    Game getGame(@PathVariable("gameId") Long gameId){
+        Optional<Game> askedGame = this.gameRepository.findById(gameId);
+
+        if(askedGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find the game with gameId "+gameId+" [getGame()]");}
+        else{return askedGame.get();}
+    }
+
+
+    @RequestMapping(method = RequestMethod.GET, value = "/games")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    Iterable<Game> getAllGames(){
+        return this.gameRepository.findAll();
     }
 
 
@@ -160,7 +194,7 @@ public class GameController {
             newGame.setGameType(GameType.BASIC);
         }else {newGame.setGameType(GameType.GODPOWER);}
 
-
+        Optional<User> owner = this.userService.getUser(userId);
         Optional<User> opponent = this.userService.getUserByToken(gameInfos.get("opponentToken").toString());
         if (opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
         }

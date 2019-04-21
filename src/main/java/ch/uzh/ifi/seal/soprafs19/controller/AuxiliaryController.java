@@ -44,11 +44,4 @@ public class AuxiliaryController {
 
         return this.gameRepository.findById(gameId).get().getField();
     }
-
-    @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    @ResponseBody
-    Game getGame(@PathVariable("gameId") Long gameId){
-        return this.gameRepository.findById(gameId).get();
-    }
 }

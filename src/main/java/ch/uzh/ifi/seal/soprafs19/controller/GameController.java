@@ -105,36 +105,18 @@ public class GameController {
         //create and add owner Player
         Optional<User> owner = this.userService.getUserByToken(newGame.get().getOwnerToken());
         if(owner.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");}
-        System.out.println("##### 1. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
+
 
         this.playerService.createPlayer(owner.get());
-        //God god = this.playerService.createGod(newGame.get().getGameType());
-        System.out.println("##### 2. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-        //player1.setGod(god);
-        //god.setPlayer(player1);
-        this.gameService.addPlayerToGame(gameId, owner.get().getId()); System.out.println("##### 3. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-
-        this.playerService.initiateWorkers(owner.get().getId()); System.out.println("##### 4. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-
-        //this.playerService.savePlayerAndWorker(owner.get().getId()); System.out.println("##### 5. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-
-        //this.playerService.saveGod(god);
-
+        this.gameService.addPlayerToGame(gameId, owner.get().getId());
+        this.playerService.initiateWorkers(owner.get().getId());
+        this.playerService.createGodAndSet(newGame.get().getGameType(),owner.get().getId());
 
         // create and add opponent Player
         this.playerService.createPlayer(this.userService.getUser(opponentId).get());
-        this.gameService.addPlayerToGame(gameId,opponentId);System.out.println("##### 7. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-
-        this.playerService.initiateWorkers(opponentId);System.out.println("##### 8. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-
-        //this.playerService.savePlayerAndWorkers(opponentId);System.out.println("##### 9. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
-
-
-
-        /*ArrayList<Player> players = new ArrayList<>();
-        players.add(player1);players.add(player2);
-        newGame.get().setPlayers(players);
-        this.gameRepository.save(newGame.get());*/
+        this.gameService.addPlayerToGame(gameId,opponentId);
+        this.playerService.initiateWorkers(opponentId);
+        this.playerService.createGodAndSet(newGame.get().getGameType(),opponentId);
 
         // create field
         this.gameService.createField(newGame.get());
@@ -142,7 +124,7 @@ public class GameController {
         //game has started
         newGame.get().setStatus(GameStatus.RUNNING);
         this.gameRepository.save(newGame.get());
-        System.out.println("##### 12. Game Playerlist size: " + this.gameRepository.findById(gameId).get().getPlayers().size());
+
         return this.gameRepository.findById(gameId).get();
     }
 

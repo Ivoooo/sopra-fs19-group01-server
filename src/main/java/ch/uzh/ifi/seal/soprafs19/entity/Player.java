@@ -24,7 +24,6 @@ public class Player implements Serializable {
     private List<Game> games = new ArrayList<>();
 
     @OneToOne(mappedBy = "player", cascade = CascadeType.REMOVE)
-    @JsonIgnore
     private God god;
 
     @OneToMany(mappedBy = "player", cascade = CascadeType.REMOVE)

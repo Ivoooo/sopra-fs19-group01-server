@@ -3,6 +3,8 @@ import ch.uzh.ifi.seal.soprafs19.entity.Coordinate;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.Worker;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
@@ -18,6 +20,7 @@ public class God implements Serializable {
     private Long id;
 
     @OneToOne
+    @JsonIgnore
     private Player player;
 
     public List<Coordinate> getPossibleMoves(Game game, Worker worker){return null;}

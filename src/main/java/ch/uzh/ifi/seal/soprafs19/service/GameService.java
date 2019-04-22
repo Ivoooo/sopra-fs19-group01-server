@@ -106,9 +106,10 @@ public class GameService {
 
     public void addCommandToHistory(Long buildId, Long gameId){
         ActionCommand command = this.actionCommandRepository.findById(buildId).get();
-
         Game game = this.gameRepository.findById(gameId).get();
+        command.setOfGame(game);
         game.addToHistory(command);
+        this.actionCommandRepository.save(command);
         this.gameRepository.save(game);
     }
 

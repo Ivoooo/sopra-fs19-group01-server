@@ -1,6 +1,8 @@
 package ch.uzh.ifi.seal.soprafs19.constant;
 import ch.uzh.ifi.seal.soprafs19.entity.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
@@ -11,7 +13,11 @@ public class BASICGOD extends God{
 
     @Id
     @GeneratedValue
+    @JsonIgnore
     private Long id;
+
+    @Column
+    private String name = "BASICGOD";
 
     public BASICGOD(Player player){
         this.setPlayer(player);
@@ -51,4 +57,11 @@ public class BASICGOD extends God{
         return null;
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
 }

@@ -38,13 +38,17 @@ public class PlayerService {
         return player.getId();
     }
 
-    public God createGod(GameType gameType){
+    public God createGodAndSet(GameType gameType, Long playerId){
         if(gameType.equals(GameType.BASIC)){
             BASICGOD god = new BASICGOD();
+            Player player = this.playerRepository.findById(playerId).get();
+            god.setPlayer(player);
+            player.setGod(god);
             this.godRepository.save(god);
+            this.playerRepository.save(player);
             return god;
         }
-        else return null;
+        else return null; // TODO: extend to Godpower
     }
 
     public Optional<Player> getPlayerById(Long id){

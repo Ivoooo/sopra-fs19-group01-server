@@ -118,6 +118,12 @@ public class GameService {
 
     }
 
+    public void moveWorker(Long workerId, int x, int y){
+        Worker worker = this.workerRepository.findById(workerId).get();
+        worker.move(x,y);
+        this.workerRepository.save(worker);
+    }
+
     public void saveWorker(Worker worker){
         this.workerRepository.save(worker);
     }

@@ -23,15 +23,18 @@ public class AuxiliaryController {
     private final BuildingRepository buildingRepository;
     @Autowired
     private final PlayerRepository playerRepository;
+    @Autowired
+    private final ActionCommandRepository actionCommandRepository;
 
 
-    public AuxiliaryController(PlayerService playerService,PlayerRepository playerRepository,BuildingRepository buildingRepository,WorkerRepository workerRepository, FieldRepository fieldRepository, GameRepository gameRepository){
+    public AuxiliaryController(PlayerService playerService,ActionCommandRepository actionCommandRepository,PlayerRepository playerRepository,BuildingRepository buildingRepository,WorkerRepository workerRepository, FieldRepository fieldRepository, GameRepository gameRepository){
         this.playerService = playerService;
         this.fieldRepository= fieldRepository;
         this.gameRepository = gameRepository;
         this.workerRepository =workerRepository;
         this.buildingRepository =buildingRepository;
         this.playerRepository = playerRepository;
+        this.actionCommandRepository = actionCommandRepository;
     }
 
     @RequestMapping(method = RequestMethod.GET, value = "/players/{playerId}/workers")
@@ -48,6 +51,13 @@ public class AuxiliaryController {
     public Iterable<Building> getBuildings(@PathVariable Long fieldId){
 
         return this.buildingRepository.findAll();
+    }
+
+    @RequestMapping(method = RequestMethod.GET, value = "/commands")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public Iterable<ActionCommand> getAllCommands(){
+        return this.actionCommandRepository.findAll();
     }
 
     @RequestMapping(method = RequestMethod.GET, value = "/players")

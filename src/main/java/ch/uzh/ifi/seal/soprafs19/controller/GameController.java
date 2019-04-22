@@ -94,8 +94,6 @@ public class GameController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
     Game acceptChallenge(@RequestParam Long opponentId, @PathVariable Long gameId){
-        //authentication
-        //this.gameService.authenticate(opponentId, gameInfo.get("opponentToken").toString());
 
         Optional<Game> newGame = this.gameRepository.findById(gameId);
 
@@ -243,23 +241,10 @@ public class GameController {
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
 
-        Player player = this.playerService.getPlayerById(playerId).get();
-        Long workerId = null;
-        for(Worker worker : player.getWorkerList()){
-            if (worker.findXPosition() == selectedWorker.findXPosition() && worker.findYPosition() == selectedWorker.findYPosition()){
-                workerId = worker.getId();
-            }
-            else {throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Worker with given coordinates not found. [putMove()]");}
-        }
-        Worker worker = this.gameService.findWorker(workerId);
-        worker.move(x,y);
-        this.gameService.saveWorker(worker);
-        //this.playerService.savePlayer(player);
-
+        this.gameService.moveWorker(selectedWorker.getId(),x,y);
         Long moveId = this.gameService.createMoveObject(playerId,selectedWorker.findXPosition(),selectedWorker.findYPosition(),x,y);
         this.gameService.addCommandToHistory(moveId,gameId);
 
-        this.gameRepository.save(game.get());
         return this.gameRepository.findById(gameId).get();
     }
 

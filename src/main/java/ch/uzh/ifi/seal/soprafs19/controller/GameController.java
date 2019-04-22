@@ -77,8 +77,7 @@ public class GameController {
         Optional<Game> askedGame = this.gameRepository.findById(gameId);
 
         if(askedGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find the game with gameId "+gameId+" [getGame()]");}
-        else{System.out.println("############!!!Playerslist size is: " + askedGame.get().getPlayers().size());
-            return askedGame.get();}
+        else{return askedGame.get();}
     }
 
 

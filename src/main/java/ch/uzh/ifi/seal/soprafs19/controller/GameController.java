@@ -135,9 +135,11 @@ public class GameController {
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
 
+        /* TODO: this error is catched within the else clause (bad request)
+        // trying to delete Game with GameStatus.DELETED
+        if(this.gameRepository.findById(gameId).get().getStatus().equals(GameStatus.DELETED)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This game is already deleted [abandonGame()]");}*/
+
         if(game.get().getStatus().equals(GameStatus.RUNNING)){
-            // trying to delete Game with GameStatus.DELETED
-            if(this.gameRepository.findById(gameId).get().getStatus().equals(GameStatus.DELETED)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This game is already deleted [abandonGame()]");}
             this.gameService.abandonGame(gameId);
         }
         if(game.get().getStatus().equals(GameStatus.PENDING)) {
@@ -149,12 +151,12 @@ public class GameController {
             // When Game challenge is rejected, challengedUser is no longer blocked for challenges
             Optional<User> opponent = this.userService.getUser(opponentId);
             if (opponent.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [deleteGame()]");
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [abandonGame()]");
             }
             this.gameService.deleteGameChallenge(gameId);
             opponent.get().setChallengedInGame(null);
             this.userService.saveUser(opponent.get());
-        }else {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Game to be deleted neither RUNNING nor PENDING.[deleteGame()]. status" + game.get().getStatus());}
+        }else {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Game to be deleted neither RUNNING nor PENDING.[abandonGame()]. status" + game.get().getStatus());}
     }
 
 

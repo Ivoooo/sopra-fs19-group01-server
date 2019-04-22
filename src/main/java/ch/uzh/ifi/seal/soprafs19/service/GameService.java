@@ -1,10 +1,7 @@
 package ch.uzh.ifi.seal.soprafs19.service;
 
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
-import ch.uzh.ifi.seal.soprafs19.entity.Game;
-import ch.uzh.ifi.seal.soprafs19.entity.Player;
-import ch.uzh.ifi.seal.soprafs19.entity.User;
-import ch.uzh.ifi.seal.soprafs19.entity.Field;
+import ch.uzh.ifi.seal.soprafs19.entity.*;
 import ch.uzh.ifi.seal.soprafs19.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.transaction.Transactional;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -24,15 +22,17 @@ public class GameService {
     private final FieldRepository fieldRepository;
     private final WorkerRepository workerRepository;
     private final BuildingRepository buildingRepository;
+    private final ActionCommandRepository actionCommandRepository;
 
     @Autowired
-    protected GameService(GameRepository gameRepository,BuildingRepository buildingRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
+    protected GameService(GameRepository gameRepository,ActionCommandRepository actionCommandRepository,BuildingRepository buildingRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
         this.userRepository = userRepository;
         this.fieldRepository = fieldRepository;
         this.workerRepository = workerRepository;
         this.buildingRepository= buildingRepository;
+        this.actionCommandRepository = actionCommandRepository;
     }
 
     public Game createGame(String GameOwnerToken,  GameStatus status) {
@@ -77,8 +77,56 @@ public class GameService {
     }
 
     public void saveField(Field field){
-        this.fieldRepository.save(field);
         this.buildingRepository.saveAll(field.getField());
+        this.fieldRepository.save(field);
+    }
+
+    public void saveBuildings(List<Building> buildings){
+        this.buildingRepository.saveAll(buildings);
+    }
+
+    public void addPlayerToGame(Long gameId, Long playerId){
+        Player player = this.playerRepository.findById(playerId).get();
+
+        Game game = this.gameRepository.findById(gameId).get();
+
+        game.addToPlayers(player);
+        this.gameRepository.save(game);
+        player.addToGames(game);
+        this.playerRepository.save(player);
+
+    }
+
+    public Long createBuildObject(Long playerId, int x, int y){
+        Build build = new Build(x, y);
+        build.setPlayer(this.playerRepository.findById(playerId).get());
+        this.actionCommandRepository.save(build);
+        return build.getId();
+    }
+
+    public void addCommandToHistory(Long buildId, Long gameId){
+        ActionCommand command = this.actionCommandRepository.findById(buildId).get();
+
+        Game game = this.gameRepository.findById(gameId).get();
+        game.addToHistory(command);
+        this.gameRepository.save(game);
+    }
+
+    public Worker findWorker(Long workerId){
+        return this.workerRepository.findById(workerId).get();
+
+    }
+
+    public void saveWorker(Worker worker){
+        this.workerRepository.save(worker);
+    }
+
+    public Long createMoveObject(Long playerId, int ox, int oy, int dx, int dy){
+        Player player = this.playerRepository.findById(playerId).get();
+        Move move = new Move(player, dx, dy, ox, oy);
+        move.setPlayer(player);
+        this.actionCommandRepository.save(move);
+        return move.getId();
     }
 
     public void createField(Game game){
@@ -86,6 +134,10 @@ public class GameService {
         field.setGame(game);
         field.fieldConstructor();
         this.fieldRepository.save(field);
+        for(Building building : field.getField()){
+            building.setField(field);
+            buildingRepository.save(building);
+        }
         game.setField(field);
         this.gameRepository.save(game);
         this.buildingRepository.saveAll(field.getField());

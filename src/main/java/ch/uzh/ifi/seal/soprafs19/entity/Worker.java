@@ -15,14 +15,14 @@ public class Worker implements Serializable {
     @GeneratedValue
     private long id;
 
-    @Autowired
+    @Column
     public int x;
-    @Autowired
+    @Column
     public int y;
 
-    @ManyToOne
     @JsonIgnore
-    private Player player;
+    @ManyToMany
+    private List<Player> players = new ArrayList<>();
 
     public void move(int x, int y){
         this.x = x; this.y = y;
@@ -41,7 +41,7 @@ public class Worker implements Serializable {
         return new Coordinate(this.x, this.y);
     }
 
-    public List<Coordinate> findNeighbouringSaces(){
+    public List<Coordinate> findNeighbouringSpaces(){
         List<Coordinate> positions = new ArrayList<>();
 
         Coordinate coordinate1 = new Coordinate(this.findXPosition()+1, this.findYPosition()+0);
@@ -59,12 +59,26 @@ public class Worker implements Serializable {
         positions.add(coordinate6);
 
         for(int i=5;i>=0;i--){
-            if(positions.get(i).getX() < 0 || positions.get(i).getX() > 5 || positions.get(i).getY() < 0 || positions.get(i).getY() > 5){
+            if(positions.get(i).getX() < 0 || positions.get(i).getX() > 4 || positions.get(i).getY() < 0 || positions.get(i).getY() > 4){
                 positions.remove(i);
             }
         }
         return positions;
     }
 
+    public List<Player> findPlayer() {
+        return players;
+    }
 
+    public void addToPlayers(Player player){
+        this.players.add(player);
+    }
+
+    public void setPlayer(List<Player> players) {
+        this.players = players;
+    }
+
+    public long getId() {
+        return id;
+    }
 }

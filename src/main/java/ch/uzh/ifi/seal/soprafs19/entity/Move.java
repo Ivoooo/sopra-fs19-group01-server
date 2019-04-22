@@ -1,5 +1,8 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import javax.persistence.Entity;
+
+@Entity
 public class Move extends ActionCommand{
     private int originX;
     private int originY;
@@ -14,6 +17,8 @@ public class Move extends ActionCommand{
         this.originY = oy;
         this.player = playedBy;
     }
+
+    public Move(){}
 
     public int getDestinationX() {
         return destinationX;
@@ -47,7 +52,4 @@ public class Move extends ActionCommand{
         this.destinationY = destinationY;
     }
 
-    public void execute(){
-        this.player.selectedWorker.move(this.destinationX, this.destinationY);
-    }
 }

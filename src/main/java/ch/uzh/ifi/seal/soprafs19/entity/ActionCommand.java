@@ -11,17 +11,35 @@ public class ActionCommand implements Serializable {
 
     @Id
     @GeneratedValue
+    @JsonIgnore
     private Long id;
 
-    @Column
-    @JsonIgnore
+    @ManyToOne
     public Player player;
 
     @ManyToOne
     @JoinColumn(name = "GAME_ID")
+    @JsonIgnore
     private Game ofGame;
 
-    public void execute(){};
 
+    public Player getPlayer() {
+        return player;
+    }
 
+    public void setPlayer(Player player) {
+        this.player = player;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Game getOfGame() {
+        return ofGame;
+    }
+
+    public void setOfGame(Game ofGame) {
+        this.ofGame = ofGame;
+    }
 }

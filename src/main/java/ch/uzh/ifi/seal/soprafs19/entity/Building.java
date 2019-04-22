@@ -1,5 +1,8 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -21,9 +24,19 @@ public class Building implements Serializable {
     @Autowired
     public int y;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JsonIgnore
+    private Field field;
+
 
     public void levelUp(){
-        this.level += 1;
+        if (blocked){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Building is blocked. Coordinates X:"+x+", Y: "+y);
+        }else {this.level += 1;}
+
+        if(level == 4){
+            blocked = true;
+        }
     }
 
     // method to use when a building is created and set
@@ -55,5 +68,13 @@ public class Building implements Serializable {
 
     public void setBlocked(boolean blocked) {
         this.blocked = blocked;
+    }
+
+    public Field getField() {
+        return field;
+    }
+
+    public void setField(Field field) {
+        this.field = field;
     }
 }

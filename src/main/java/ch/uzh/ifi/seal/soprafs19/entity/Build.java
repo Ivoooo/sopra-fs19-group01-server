@@ -1,19 +1,20 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 
+import javax.persistence.Entity;
+
+@Entity
 public class Build extends ActionCommand {
     private int destinationX;
     private int destinationY;
-    private Building building;
 
     // constructor
-    public Build(Building buildin, int x, int y){
+    public Build(int x, int y){
         destinationX = x;
         destinationY = y;
-        building = buildin;
     }
 
+    public Build(){}
 
-    public void execute(){     }
 
     //getters
     public int getDestinationX() {

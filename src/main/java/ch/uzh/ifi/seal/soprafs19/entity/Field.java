@@ -5,11 +5,12 @@ import org.hibernate.annotations.FetchMode;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.*;
 import java.util.List;
 
 @Entity
-public class Field {
+public class Field implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -18,8 +19,8 @@ public class Field {
     private long ide;
 
 
-    @ElementCollection
-    @Fetch(value = FetchMode.SUBSELECT)
+    @OneToMany(mappedBy = "field", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+    @Fetch(value = FetchMode.SELECT)
     private List<Building> field;
 
     @OneToOne

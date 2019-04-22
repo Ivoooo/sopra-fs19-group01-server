@@ -1,5 +1,6 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
 
@@ -8,7 +9,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-//@Proxy(lazy=false)
+
 @Entity
 public class Player implements Serializable {
 
@@ -18,18 +19,24 @@ public class Player implements Serializable {
     @Column
     private String token;
 
-    @Column
-    private Long gameId;
+    @ManyToMany(fetch = FetchType.EAGER)
+    @JsonIgnore
+    private List<Game> games = new ArrayList<>();
 
-    @Column
+    @OneToOne(mappedBy = "player", cascade = CascadeType.REMOVE)
+    @JsonIgnore
     private God god;
 
-    @Column
-    public Worker selectedWorker;
+    @OneToMany(mappedBy = "player", cascade = CascadeType.REMOVE)
+    private List<ActionCommand> commandHistory;
 
-    @OneToMany(mappedBy = "player", fetch = FetchType.EAGER, orphanRemoval = true)
-    /*@Fetch(value = FetchMode.SUBSELECT)*/
-    private List<Worker> workerList;
+
+    /*@OneToOne(mappedBy = "players")
+    public Worker selectedWorker;*/
+
+    @ManyToMany(mappedBy = "players", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+    @Fetch(value = FetchMode.SELECT)
+    private List<Worker> workerList = new ArrayList<>();
 
     //default constructor
     public Player(){}
@@ -44,16 +51,6 @@ public class Player implements Serializable {
         this.token = token;
     }
 
-    public Move createMoveObject(int dx, int dy, int ox, int oy){
-        Move move = new Move(this, dx, dy, ox, oy);
-        move.execute(); // TODO: get rid of ActionService! direct invocation through player
-        return move;
-    }
-
-    /*public void createBuildObject(int x, int y){
-        Building building = new Building(x,y); // create a building
-        Build build = new Build(building, x, y);
-    }*/
 
     public Long getId() {
         return id;
@@ -67,9 +64,9 @@ public class Player implements Serializable {
         return god;
     }
 
-    public Worker getSelectedWorker() {
+    /*public Worker getSelectedWorker() {
         return selectedWorker;
-    }
+    }*/
 
     public void setId(long id) {
         this.id = id;
@@ -79,19 +76,27 @@ public class Player implements Serializable {
         this.god = god;
     }
 
-    public void setSelectedWorker(Worker selectedWorker) {
+    /*public void setSelectedWorker(Worker selectedWorker) {
         this.selectedWorker = selectedWorker;
+    }*/
+
+    public void setGames(List<Game> games) {
+        this.games = games;
     }
 
-    public void setGameId(Long gameId) {
-        this.gameId = gameId;
+    public void addToGames(Game game){
+        this.games.add(game);
     }
 
-    public Long getGameId() {
-        return gameId;
+    public void addToWorkerList(Worker worker){
+        this.workerList.add(worker);
     }
 
-    public void setWorkerList(ArrayList<Worker> workerList) {
+    public List<Game> getGames() {
+        return games;
+    }
+
+    public void setWorkerList(List<Worker> workerList) {
         this.workerList = workerList;
     }
 }

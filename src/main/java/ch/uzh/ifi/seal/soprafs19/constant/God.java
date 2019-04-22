@@ -1,5 +1,34 @@
 package ch.uzh.ifi.seal.soprafs19.constant;
+import ch.uzh.ifi.seal.soprafs19.entity.Coordinate;
+import ch.uzh.ifi.seal.soprafs19.entity.Game;
+import ch.uzh.ifi.seal.soprafs19.entity.Player;
+import ch.uzh.ifi.seal.soprafs19.entity.Worker;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.OneToOne;
+import java.io.Serializable;
+import java.util.List;
 
-public enum God {
-    APOLLO, ARTEMIS, ATHENA, ATLAS, DEMETER, HEPHAESTUS, HERMES, PAN, MINOTAUR, PROMETHEUS, BASIC;
+@Entity
+public class God implements Serializable {
+
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    @OneToOne
+    private Player player;
+
+    public List<Coordinate> getPossibleMoves(Game game, Worker worker){return null;}
+
+    public List<Coordinate> getPossibleBuilds(Game game, Worker worker){return null;}
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public void setPlayer(Player player) {
+        this.player = player;
+    }
 }

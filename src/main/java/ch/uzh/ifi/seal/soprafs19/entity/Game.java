@@ -6,14 +6,13 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.aspectj.apache.bcel.util.Play;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
-import org.springframework.beans.factory.annotation.Autowired;
-
 import javax.persistence.*;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class Game {
+public class Game implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Id
@@ -29,24 +28,22 @@ public class Game {
     @Column
     private Long challengedUserId;
 
-    @ElementCollection
-    @Fetch(value = FetchMode.SUBSELECT)
-    private List<Player> players;
+    @ManyToMany(mappedBy = "games", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+    @Fetch(FetchMode.SUBSELECT)
+    private List<Player> players = new ArrayList<>();
 
     @Column
-    private Player currentPlayer;
-
-    @Column
-    private Worker selectedWorker;
+    private Long currentPlayer;
 
     @Column
     private GameStatus status;
 
     @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
-    @JsonIgnore
-    private List<ActionCommand> actionHistory;
+    @Fetch(FetchMode.SUBSELECT)
+    //@JsonIgnore
+    private List<ActionCommand> actionHistory = new ArrayList<>();
 
-    @OneToOne(mappedBy = "game"/*, fetch = FetchType.EAGER, cascade = CascadeType.REMOVE*/)
+    @OneToOne(mappedBy = "game", cascade = CascadeType.ALL)
     private Field field;
 
     // all getters
@@ -66,12 +63,8 @@ public class Game {
         return players;
     }
 
-    public Player getCurrentPlayer() {
+    public Long getCurrentPlayer() {
         return currentPlayer;
-    }
-
-    public Worker getSelectedWorker() {
-        return selectedWorker;
     }
 
     public GameStatus getStatus() {
@@ -101,6 +94,14 @@ public class Game {
         this.id = id;
     }
 
+    public void addToPlayers(Player player){
+        this.players.add(player);
+    }
+
+    public void addToHistory(ActionCommand actionCommand){
+        this.actionHistory.add(actionCommand);
+    }
+
     public void setGameType(GameType gameType) {
         this.gameType = gameType;
     }
@@ -113,17 +114,14 @@ public class Game {
         this.ownerToken = ownerToken;
     }
 
-    public void setPlayers(ArrayList<Player> players) {
+    public void setPlayers(List<Player> players) {
         this.players = players;
     }
 
-    public void setCurrentPlayer(Player currentPlayer) {
-        this.currentPlayer = currentPlayer;
+    public void setCurrentPlayer(Long currentPlayerId) {
+        this.currentPlayer = currentPlayerId;
     }
 
-    public void setSelectedWorker(Worker selectedWorker) {
-        this.selectedWorker = selectedWorker;
-    }
 
     public void setStatus(GameStatus status) {
         this.status = status;

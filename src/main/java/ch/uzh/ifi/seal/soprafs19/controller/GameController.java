@@ -167,15 +167,15 @@ public class GameController {
     @RequestMapping(method = RequestMethod.POST, value = "/games")
     @ResponseStatus(HttpStatus.CREATED)
     @ResponseBody
-    public Game createGame(@RequestBody Map gameInfos, @RequestParam("userId") Long userId, @RequestParam Long opponentId){
-        this.gameService.authenticate(userId, gameInfos.get("ownerToken").toString());
+    public Game createGame(@RequestBody Map gameInfos, @RequestParam("ownerId") Long ownerId, @RequestParam Long opponentId){
+        this.gameService.authenticate(ownerId, gameInfos.get("ownerToken").toString());
 
         Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING);
         if(gameInfos.get("gameType").equals("BASIC")){
             newGame.setGameType(GameType.BASIC);
         }else {newGame.setGameType(GameType.GODPOWER);}
 
-        Optional<User> owner = this.userService.getUser(userId);
+        Optional<User> owner = this.userService.getUser(ownerId);
         Optional<User> opponent = this.userService.getUser(opponentId);
         if (opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
         }

@@ -5,10 +5,7 @@ import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.Worker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.OneToOne;
+import javax.persistence.*;
 import java.io.Serializable;
 import java.util.List;
 
@@ -18,6 +15,10 @@ public class God implements Serializable {
     @Id
     @GeneratedValue
     private Long id;
+
+
+    @Column
+    private String name = "GOD";
 
     @OneToOne
     @JsonIgnore
@@ -34,4 +35,6 @@ public class God implements Serializable {
     public void setPlayer(Player player) {
         this.player = player;
     }
+
+    public String getName() {return name;}
 }

@@ -1,5 +1,6 @@
 package ch.uzh.ifi.seal.soprafs19.service;
 
+import ch.uzh.ifi.seal.soprafs19.constant.ATLAS;
 import ch.uzh.ifi.seal.soprafs19.constant.BASICGOD;
 import ch.uzh.ifi.seal.soprafs19.constant.GameType;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
@@ -10,7 +11,10 @@ import ch.uzh.ifi.seal.soprafs19.repository.GodRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.WorkerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
 import javax.transaction.Transactional;
 import java.util.Optional;
 
@@ -48,7 +52,31 @@ public class PlayerService {
             this.playerRepository.save(player);
             return god;
         }
-        else return null; // TODO: extend to Godpower
+        // TODO: extend to Godpower
+        if(gameType.equals(GameType.GODPOWER)){
+            /*if(this.playerRepository.findById(playerId).get().getGod().equals(ATLAS.class)){
+                ATLAS god = new ATLAS();
+                Player player = this.playerRepository.findById(playerId).get();
+                god.setPlayer(player);
+                player.setGod(god);
+                this.godRepository.save(god);
+                this.playerRepository.save(player);
+                return god;
+            }*/
+            /*
+            Player player = this.playerRepository.findById(playerId).get();
+            Iterable<God> gods = this.godRepository.findAll();
+            God selectedGod = null;
+            for (God god:gods) {
+                if(god.getPlayer().getId().equals(playerId)){
+                    selectedGod=god;
+                    break;
+                }
+            }*/
+            return null;
+        }
+
+        else{throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GameType neither BASIC nor GODPOWER [createGodAndSet()]");}
     }
 
     public Optional<Player> getPlayerById(Long id){
@@ -84,6 +112,12 @@ public class PlayerService {
 
         //player.setSelectedWorker(worker1); // TODO: randomly choosing worker1 for testing reasons
         playerRepository.save(player);
+    }
+    public God createGodObject(String god1){
+        if(god1.equals("ATLAS")){
+            return new ATLAS();
+        }
+        else return null;
     }
 
 }

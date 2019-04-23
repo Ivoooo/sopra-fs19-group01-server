@@ -1,10 +1,8 @@
 package ch.uzh.ifi.seal.soprafs19.controller;
-import ch.uzh.ifi.seal.soprafs19.constant.BASICGOD;
-import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
-import ch.uzh.ifi.seal.soprafs19.constant.GameType;
-import ch.uzh.ifi.seal.soprafs19.constant.God;
+import ch.uzh.ifi.seal.soprafs19.constant.*;
 import ch.uzh.ifi.seal.soprafs19.entity.*;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
+import ch.uzh.ifi.seal.soprafs19.repository.GodRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
 import ch.uzh.ifi.seal.soprafs19.service.PlayerService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
@@ -28,12 +26,15 @@ public class GameController {
     @Autowired
     private final PlayerService playerService;
 
+    @Autowired
+    private final GodRepository godRepository;
 
-    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService){
+    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService, GodRepository godRepository){
         this.gameService = gameService;
         this.userService = userService;
         this.gameRepository = gameRepository;
         this.playerService = playerService;
+        this.godRepository = godRepository;
     }
 
     /*
@@ -249,6 +250,86 @@ public class GameController {
         this.gameService.addCommandToHistory(moveId,gameId);
 
         return this.gameRepository.findById(gameId).get();
+    }
+
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/gods")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseBody
+    Game chooseGod(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody String godName){
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
+        System.out.println("###### GameController Stage 1");
+        if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
+
+        //God chosenGod = this.playerService.createGodObject(god);
+        List<God> gods = new ArrayList<>();
+        gods.add(new ATLAS());
+        gods.add(new BASICGOD());
+        //check if player takes part in game
+        //set opponentPlayer's god
+        if(playerId.equals(game.get().getChallengedUserId())){/*|| playerId.equals(this.playerService.getPlayerByToken(game.get().getOwnerToken()).get().getId()))}*/
+            for(var possibleGod: gods){
+                System.out.println("opponentPlayer's godName: "+possibleGod.getName());
+                if(possibleGod.getName().equals(godName)){
+                    var chosenGod = possibleGod;
+                    //Player player = this.playerService.getPlayerById(playerId).get();
+                    Player player = this.playerService.getPlayerById(this.gameRepository.findById(gameId).get().getChallengedUserId()).get();
+                    chosenGod.setPlayer(player);
+                    player.setGod(chosenGod);
+                    this.godRepository.save(chosenGod);
+                    this.playerService.savePlayer(player);
+                    this.gameRepository.save(game.get());
+                    break;
+                }
+            }
+            /*if (god.equals("ATLAS")) {
+                var chosenGod = new ATLAS();
+                System.out.println("###### GameController Stage 2");
+                System.out.println("##### chosenGod: " + chosenGod.getName());
+                Player player = this.playerService.getPlayerById(playerId).get();
+                System.out.println("###### GameController Stage 3");
+                chosenGod.setPlayer(player);
+                System.out.println("###### GameController Stage 4");
+                player.setGod(chosenGod);
+                System.out.println("###### GameController Stage 5");
+                this.godRepository.save(chosenGod);
+                System.out.println("###### GameController Stage 6");
+                this.playerService.savePlayer(player);
+                System.out.println("###### GameController Stage 7");
+            }*/
+            /*
+            // set Player's god
+            for(var possibleGod: gods){
+                if(possibleGod.getName().equals(god)){
+                    Player player = this.playerService.getPlayerById(playerId).get();
+                    possibleGod.setPlayer(player);
+                    player.setGod(possibleGod);
+                    this.godRepository.save(possibleGod);
+                    this.playerService.savePlayer(player);
+                    break;
+                }*/
+            //God chosenGod = god;
+        }
+        //set gameOwner's god
+        else if(playerId.equals(this.playerService.getPlayerByToken(this.gameRepository.findById(gameId).get().getOwnerToken()).get().getId())){
+            for(var possibleGod: gods){
+                System.out.println("GameOwnerPlayer's godName "+possibleGod.getName());
+                if(possibleGod.getName().equals(godName)){
+                    var chosenGod = possibleGod;
+                    //Player player = this.playerService.getPlayerById(playerId).get();
+                    Player player = this.playerService.getPlayerByToken(this.gameRepository.findById(gameId).get().getOwnerToken()).get();
+                    chosenGod.setPlayer(player);
+                    player.setGod(chosenGod);
+                    this.godRepository.save(chosenGod);
+                    this.playerService.savePlayer(player);
+                    this.gameRepository.save(game.get());
+                    break;
+                }
+            }
+        }
+        else{throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Player"+playerId+" does not exist in this game [chooseGod()]");}
+        //this.gameRepository.save(game.get());
+        return game.get();
     }
 
 }

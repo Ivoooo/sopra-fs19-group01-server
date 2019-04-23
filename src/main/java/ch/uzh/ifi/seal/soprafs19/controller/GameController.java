@@ -120,6 +120,7 @@ public class GameController {
 
         //game has started
         newGame.get().setStatus(GameStatus.RUNNING);
+        newGame.get().setCurrentPlayer(newGame.get().getChallengedUserId());
         this.gameRepository.save(newGame.get());
 
         return this.gameRepository.findById(gameId).get();

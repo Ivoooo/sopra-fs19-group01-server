@@ -217,7 +217,7 @@ public class GameController {
     }
 
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/gods")
-    @ResponseStatus(HttpStatus.ACCEPTED)
+    @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     Game chooseGod(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map godName){
         Optional<Game> game = this.gameRepository.findById(gameId);

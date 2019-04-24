@@ -118,6 +118,21 @@ public class GameControllerTest {
                 .param("opponentId", "2"))
                 .andExpect(status().is(202));
     }
+    public void createAndStartAGameWithGods(String ownerToken, String opponentToken) throws Exception{
+        //creating a game with Godpower
+        this.mvc.perform(post("/games/")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("ownerId", "1")
+                .param("opponentId", "2")
+                .content("{\"ownerToken\": \"" + ownerToken + "\", \"gameType\": \"GODPOWER\"}"))
+                .andExpect(status().is(201));
+
+        //starting the game
+        this.mvc.perform(post("/games/3")
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("opponentId", "2"))
+                .andExpect(status().is(202));
+    }
 
 
 
@@ -239,26 +254,25 @@ public class GameControllerTest {
     }
 
     @Test
-    @Ignore //TODO: finish endpoint /players/{playerId}/gods
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void setGodForPlayer() throws Exception{
         Map<String, String> map = this.setUpTwoUsers();
 
-        //Create game
-        this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
+        //Create and start a game with godpower
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
         //set god for player 1
         this.mvc.perform(put("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"god\": \"BASIC\"}"))
-        .andExpect(status().is(200));
+                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"ATLAS\"}"))
+                .andExpect(status().is(200));
 
         //set god for player 1
         this.mvc.perform(put("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"god\": \"BASIC\"}"))
+                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATLAS\"}"))
                 .andExpect(status().is(200));
     }
 

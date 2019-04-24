@@ -225,5 +225,24 @@ public class GameController {
         return this.gameRepository.findById(gameId).get();
     }
 
+
+    @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/currentPlayer")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    Game changeTurn(@PathVariable Long gameId, @RequestBody Map userToken, @RequestParam("userId") Long userId){
+        this.gameService.authenticate(userId, userToken.get("userToken").toString());
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [changeTurn()]");}
+        System.out.println("####### Controller Stage 1");
+
+        for(Player player: game.get().getPlayers()){
+            if(!player.getId().equals(userId)){
+                System.out.println("####### turn change! current: "+userId + ", new: "+player.getId());
+                game.get().setCurrentPlayer(player.getId());}
+        }
+
+        return this.gameRepository.findById(gameId).get();
+    }
+
 }
 

@@ -98,7 +98,7 @@ public class GameController {
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     void abandonGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestBody Map userToken){
-        this.gameService.authenticate(userId, userToken.get("userToken").toString());
+        this.userService.authenticate(userId, userToken.get("userToken").toString());
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
 
@@ -129,7 +129,7 @@ public class GameController {
     @ResponseStatus(HttpStatus.CREATED)
     @ResponseBody
     public Game createGame(@RequestBody Map gameInfos, @RequestParam("ownerId") Long ownerId, @RequestParam Long opponentId){
-        this.gameService.authenticate(ownerId, gameInfos.get("ownerToken").toString());
+        this.userService.authenticate(ownerId, gameInfos.get("ownerToken").toString());
 
         Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING);
         if(gameInfos.get("gameType").equals("BASIC")){
@@ -140,6 +140,8 @@ public class GameController {
         Optional<User> opponent = this.userService.getUser(opponentId);
         if (opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
         }
+
+        if(opponent.get().getChallengedInGame()!= null){throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE,"User is already challenged!. [createGame()]");}
 
         newGame.setChallengedUserId(opponent.get().getId());
         opponent.get().setChallengedInGame(newGame.getId());
@@ -247,7 +249,7 @@ public class GameController {
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     Game changeTurn(@PathVariable Long gameId, @RequestBody Map userToken, @RequestParam("userId") Long userId){
-        this.gameService.authenticate(userId, userToken.get("userToken").toString());
+        this.userService.authenticate(userId, userToken.get("userToken").toString());
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [changeTurn()]");}
         System.out.println("####### Controller Stage 1");

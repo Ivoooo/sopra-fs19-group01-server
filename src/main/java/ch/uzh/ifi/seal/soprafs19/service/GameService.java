@@ -58,13 +58,6 @@ public class GameService {
 
     }
 
-    public void authenticate(Long id, String token){
-        Optional<User> user = this.userRepository.findById(id);
-        if (user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "user with given id not found!");}
-
-        if(!user.get().getToken().equals(token)){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authorized.FindById doesn't match token. [authenticate()]");}
-    }
-
     public void abandonGame(Long gameId){
         Game game = this.gameRepository.findById(gameId).get();
         game.setStatus(GameStatus.DELETED);
@@ -95,7 +88,6 @@ public class GameService {
         this.gameRepository.save(game);
         player.addToGames(game);
         this.playerRepository.save(player);
-
     }
 
     public Long createBuildObject(Long playerId, int x, int y){
@@ -188,11 +180,49 @@ public class GameService {
         field.getField().get(22).setLevel(2);
         field.getField().get(23).setLevel(3);
         field.getField().get(24).setLevel(4);
+/*
+        field.getField().get(0).setLevel(1);
+        field.getField().get(1).setLevel(4);
+        field.getField().get(2).setLevel(3);
+        field.getField().get(3).setLevel(4);
+        field.getField().get(4).setLevel(2);
+
+        field.getField().get(5).setLevel(1);
+        field.getField().get(6).setLevel(1);
+        field.getField().get(7).setLevel(3);
+        field.getField().get(8).setLevel(2);
+        field.getField().get(9).setLevel(4);
+
+        field.getField().get(10).setLevel(2);
+        field.getField().get(11).setLevel(2);
+        field.getField().get(12).setLevel(4);
+        field.getField().get(13).setLevel(1);
+        field.getField().get(14).setLevel(1);
+
+        field.getField().get(15).setLevel(0);
+        field.getField().get(16).setLevel(4);
+        field.getField().get(17).setLevel(0);
+        field.getField().get(18).setLevel(2);
+        field.getField().get(19).setLevel(3);
+
+        field.getField().get(20).setLevel(2);
+        field.getField().get(21).setLevel(3);
+        field.getField().get(22).setLevel(2);
+        field.getField().get(23).setLevel(1);
+        field.getField().get(24).setLevel(0);
+
+        player1.getWorkerList().get(0).move(1,1);
+        player1.getWorkerList().get(1).move(3,1);
+
+        player2.getWorkerList().get(0).move(0,3);
+        player2.getWorkerList().get(1).move(3,3);
+        */
 
         this.buildingRepository.saveAll(field.getField());
         Player player1 = game.getPlayers().get(0);
         player1.getWorkerList().get(0).move(0,0);
         player1.getWorkerList().get(1).move(1,0);
+
         Player player2 = game.getPlayers().get(1);
         player2.getWorkerList().get(0).move(0,4);
         player2.getWorkerList().get(1).move(1,4);

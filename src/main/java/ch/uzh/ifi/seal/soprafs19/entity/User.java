@@ -5,6 +5,7 @@ import java.io.Serializable;
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Optional;
 
 @Entity
 public class User implements Serializable {
@@ -37,7 +38,7 @@ public class User implements Serializable {
 	private Date birthdayDate;
 
 	@Column
-	private Long challengedInGame;
+	private Long challengedInGame = null;
 
 
 

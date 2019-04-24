@@ -24,25 +24,20 @@ public class PlayerService {
         this.godRepository = godRepository;
     }
 
-    public Long createPlayer(User user){
+    public void createPlayer(User user){
         Player player = new Player();
         player.setId(user.getId());
         player.setToken(user.getToken());
         this.playerRepository.save(player);
-        return player.getId();
     }
 
-    public God createGodAndSet(Long playerId){
-
+    public void createGodAndSet(Long playerId){
             BASICGOD god = new BASICGOD();
             Player player = this.playerRepository.findById(playerId).get();
             god.setPlayer(player);
             player.setGod(god);
             this.godRepository.save(god);
             this.playerRepository.save(player);
-            return god;
-
-
     }
 
     public void createSpecialGodAndSet(Long playerId, String godName){
@@ -138,12 +133,6 @@ public class PlayerService {
 
         //player.setSelectedWorker(worker1); // TODO: randomly choosing worker1 for testing reasons
         playerRepository.save(player);
-    }
-    public God createGodObject(String god1){
-        if(god1.equals("ATLAS")){
-            return new ATLAS();
-        }
-        else return null;
     }
 
 }

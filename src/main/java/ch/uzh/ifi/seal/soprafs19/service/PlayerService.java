@@ -1,10 +1,5 @@
 package ch.uzh.ifi.seal.soprafs19.service;
-import ch.uzh.ifi.seal.soprafs19.constant.ATLAS;
-import ch.uzh.ifi.seal.soprafs19.constant.BASICGOD;
-import ch.uzh.ifi.seal.soprafs19.constant.God;
-import ch.uzh.ifi.seal.soprafs19.entity.Player;
-import ch.uzh.ifi.seal.soprafs19.entity.User;
-import ch.uzh.ifi.seal.soprafs19.entity.Worker;
+import ch.uzh.ifi.seal.soprafs19.entity.*;
 import ch.uzh.ifi.seal.soprafs19.repository.GodRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.WorkerRepository;
@@ -51,18 +46,62 @@ public class PlayerService {
     }
 
     public void createSpecialGodAndSet(Long playerId, String godName){
-
+        Player player = this.playerRepository.findById(playerId).get();
+        God god = new God();
         switch (godName) {
             case "ATLAS":
-                ATLAS atlas = new ATLAS();
-                Player player = this.playerRepository.findById(playerId).get();
-                atlas.setPlayer(player);
-                player.setGod(atlas);
-                this.godRepository.save(atlas);
-                this.playerRepository.save(player);
+                god = new ATLAS();
+                god.setPlayer(player);
+                player.setGod(god);
                 break;
-
+            case "APOLLO":
+                god = new APOLLO();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "ARTEMIS":
+                god = new ARTEMIS();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "ATHENA":
+                god = new ATHENA();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "DEMETER":
+                god = new DEMETER();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "HEPHAESTUS":
+                god= new HEPHAESTUS();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "HERMES":
+                god = new HERMES();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "PAN":
+                god = new PAN();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "MINOTAUR":
+                god = new MINOTAUR();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
+            case "PROMETHEUS":
+                god = new PROMETHEUS();
+                god.setPlayer(player);
+                player.setGod(god);
+                break;
         }
+        this.godRepository.save(god);
+        this.playerRepository.save(player);
 
     }
 

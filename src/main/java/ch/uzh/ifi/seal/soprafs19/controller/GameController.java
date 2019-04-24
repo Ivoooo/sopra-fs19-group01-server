@@ -218,9 +218,10 @@ public class GameController {
 
         if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
 
-
-        this.playerService.createSpecialGodAndSet(playerId, godName.get("godName").toString());
-
+        //check if a god has already been selected
+        if(this.playerService.getPlayerById(playerId).get().getGod() == null) {
+            this.playerService.createSpecialGodAndSet(playerId, godName.get("godName").toString());
+        }
 
         return this.gameRepository.findById(gameId).get();
     }

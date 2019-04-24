@@ -1,4 +1,4 @@
-package ch.uzh.ifi.seal.soprafs19.constant;
+package ch.uzh.ifi.seal.soprafs19.entity;
 import ch.uzh.ifi.seal.soprafs19.entity.Coordinate;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;

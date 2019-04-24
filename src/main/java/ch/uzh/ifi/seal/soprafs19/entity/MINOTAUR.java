@@ -1,34 +1,32 @@
-package ch.uzh.ifi.seal.soprafs19.constant;
-import ch.uzh.ifi.seal.soprafs19.entity.*;
+package ch.uzh.ifi.seal.soprafs19.entity;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-public class BASICGOD extends God{
-
+public class MINOTAUR extends God {
     @Id
     @GeneratedValue
     @JsonIgnore
     private Long id;
 
     @Column
-    private String name = "BASICGOD";
+    private String name = "MINOTAUR";
 
-    public BASICGOD(Player player){
+    public MINOTAUR(Player player){
         this.setPlayer(player);
     }
 
-    public BASICGOD(){}
+    public MINOTAUR(){}
 
     @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
-        Field field = game.getField();
+        /*Field field = game.getField();
 
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
 
@@ -42,12 +40,13 @@ public class BASICGOD extends God{
             }
         }
 
-        return allMoves2;
+        return allMoves2;*/
+        return null;
     }
 
     @Override
     public List<Coordinate> getPossibleBuilds(Game game, Worker selectedWorker) {
-        Field field = game.getField();
+        /*Field field = game.getField();
 
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
         List<Coordinate> allMoves2 = new ArrayList<>();
@@ -57,7 +56,8 @@ public class BASICGOD extends God{
                 allMoves2.add(coordinate);
             }
         }
-        return allMoves2;
+        return allMoves2;*/
+        return null;
     }
 
     public Long getId() {

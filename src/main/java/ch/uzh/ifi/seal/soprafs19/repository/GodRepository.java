@@ -1,5 +1,5 @@
 package ch.uzh.ifi.seal.soprafs19.repository;
-import ch.uzh.ifi.seal.soprafs19.constant.God;
+import ch.uzh.ifi.seal.soprafs19.entity.God;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 

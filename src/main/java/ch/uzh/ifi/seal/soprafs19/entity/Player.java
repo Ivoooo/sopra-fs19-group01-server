@@ -1,5 +1,4 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-import ch.uzh.ifi.seal.soprafs19.constant.God;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;

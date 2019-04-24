@@ -182,54 +182,18 @@ public class UserControllerTest {
                 .andExpect(jsonPath("$.status", equalTo("ONLINE")));
 
         //change status to offline
-        this.mvc.perform(put("/users/1/status")
+        this.mvc.perform(put("/users/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
                 .andExpect(status().is(200))
                 .andExpect(jsonPath("$.status", equalTo("OFFLINE")));
 
         //change status to online
-        this.mvc.perform(put("/users/1/status")
+        this.mvc.perform(put("/users/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
                 .andExpect(status().is(200))
                 .andExpect(jsonPath("$.status", equalTo("ONLINE")));
-    }
-
-    @Test
-    @Ignore //TODO: unasked functionality, will be implemented if asked
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void deleteUser() throws Exception {
-
-        //create a user
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        //get user
-        MvcResult result =
-                this.mvc.perform(get("/users/1"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser")))
-                        .andReturn();
-
-        String jsonAsString = result.getResponse().getContentAsString();
-
-        JSONObject jsonObj = new JSONObject(jsonAsString);
-        String token = jsonObj.getString("token");
-
-        //delete user
-        this.mvc.perform(put("/users/1/delete")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"token\":" + token + "}"))
-                .andExpect(status().is(201));
-
-        //delete non-existing user
-        this.mvc.perform(put("/users/0/delete")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"token\":" + token + "}"))
-                .andExpect(status().is(401));
     }
 
 }

@@ -134,24 +134,6 @@ public class GameControllerTest {
                 .andExpect(status().is(202));
     }
 
-
-
-
-    @Test
-    @Ignore //TODO: when fixed in GameController
-    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void checkChallenged() throws Exception {
-
-        Map<String, String> map = this.setUpTwoUsers();
-
-        //create game
-        this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
-
-        this.mvc.perform(get("/users/2/games/?token="+map.get("opponentToken")))
-                //.content("{\"userToken\": \""+userToken+"\"}")
-                .andExpect(status().is(200));
-    }
-
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getGames() throws Exception {
@@ -224,7 +206,7 @@ public class GameControllerTest {
         this.mvc.perform(delete("/games/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId", "2")
-                .param("userToken", map.get("opponentToken")))
+                .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
                 .andExpect(status().is(200));
 
         //create and accept game
@@ -235,21 +217,21 @@ public class GameControllerTest {
         this.mvc.perform(delete("/games/4")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId","1")
-                .param("userToken", map.get("opponentToken")))
+                .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
                 .andExpect(status().is(401));
 
         // abandon game with correct token
         this.mvc.perform(delete("/games/4")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId","2")
-                .param("userToken", map.get("opponentToken")))
+                .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
                 .andExpect(status().is(200));
 
         //abandon abandoned game
         this.mvc.perform(delete("/games/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId","2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\"}"))
+                .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
                 .andExpect(status().is(400));
     }
 

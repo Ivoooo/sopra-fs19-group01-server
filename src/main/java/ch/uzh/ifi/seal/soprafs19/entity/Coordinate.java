@@ -28,4 +28,14 @@ public class Coordinate {
         this.y = y;
     }
 
+    @Override
+    public boolean equals(Object o){
+        if (o == this) return true;
+        if (!(o instanceof Coordinate)) {
+            return false;
+        }
+        Coordinate coordinate = (Coordinate) o;
+        return (this.getX() == coordinate.getX() && this.getY() == coordinate.getY());
+    }
+
 }

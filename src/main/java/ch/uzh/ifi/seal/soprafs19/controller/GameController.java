@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+
+import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 import java.lang.*;
 
@@ -178,9 +180,8 @@ public class GameController {
 
 
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/buildings")
-    @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Game putLevelUp(@PathVariable Long gameId, @RequestParam Long playerId, @RequestParam("x") Integer x, @RequestParam("y") Integer y){
+    Game putLevelUp(@PathVariable Long gameId, @RequestParam Long playerId, @RequestParam("x") Integer x, @RequestParam("y") Integer y, HttpServletResponse response){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
 
@@ -191,21 +192,36 @@ public class GameController {
         Long buildId = this.gameService.createBuildObject(playerId, x,y);
         this.gameService.addCommandToHistory(buildId, gameId);
 
+        Long otherPlayerId = null;
+        for(Player player: game.get().getPlayers()){
+            if(!player.getId().equals(playerId)){
+                otherPlayerId = player.getId();
+            }
+        }
+        response.setStatus(HttpServletResponse.SC_OK);
+        if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
+        Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
+
+        if(otherPlayer.getGod().getPossibleMoves(game.get(),otherPlayer.getWorkerList().get(0)).size() ==0 &&  otherPlayer.getGod().getPossibleMoves(game.get(),otherPlayer.getWorkerList().get(1)).size()==0){
+            response.setStatus(HttpServletResponse.SC_ACCEPTED);
+        }
+
+
         this.gameRepository.save(game.get());
         return this.gameRepository.findById(gameId).get();
     }
 
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/workers")
-    @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestBody Worker selectedWorker){
+    Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestBody Worker selectedWorker, HttpServletResponse response){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
 
         this.gameService.moveWorker(selectedWorker.getId(),x,y);
         Long moveId = this.gameService.createMoveObject(playerId,selectedWorker.findXPosition(),selectedWorker.findYPosition(),x,y);
         this.gameService.addCommandToHistory(moveId,gameId);
-
+        response.setStatus(HttpServletResponse.SC_OK);
+        if(game.get().getField().getLevelOf(x,y)==3){response.setStatus(HttpServletResponse.SC_ACCEPTED);}
         return this.gameRepository.findById(gameId).get();
     }
 

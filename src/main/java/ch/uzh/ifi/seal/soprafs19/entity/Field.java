@@ -31,33 +31,33 @@ public class Field implements Serializable {
     public void fieldConstructor(){
         List<Building> temporary = new ArrayList<Building>();
         temporary.add(new Building(0,0));
-        temporary.add(new Building(0,1));
-        temporary.add(new Building(0,2));
-        temporary.add(new Building(0,3));
-        temporary.add(new Building(0,4));
-
         temporary.add(new Building(1,0));
-        temporary.add(new Building(1,1));
-        temporary.add(new Building(1,2));
-        temporary.add(new Building(1,3));
-        temporary.add(new Building(1,4));
-
         temporary.add(new Building(2,0));
-        temporary.add(new Building(2,1));
-        temporary.add(new Building(2,2));
-        temporary.add(new Building(2,3));
-        temporary.add(new Building(2,4));
-
         temporary.add(new Building(3,0));
-        temporary.add(new Building(3,1));
-        temporary.add(new Building(3,2));
-        temporary.add(new Building(3,3));
-        temporary.add(new Building(3,4));
-
         temporary.add(new Building(4,0));
+
+        temporary.add(new Building(0,1));
+        temporary.add(new Building(1,1));
+        temporary.add(new Building(2,1));
+        temporary.add(new Building(3,1));
         temporary.add(new Building(4,1));
+
+        temporary.add(new Building(0,2));
+        temporary.add(new Building(1,2));
+        temporary.add(new Building(2,2));
+        temporary.add(new Building(3,2));
         temporary.add(new Building(4,2));
+
+        temporary.add(new Building(0,3));
+        temporary.add(new Building(1,3));
+        temporary.add(new Building(2,3));
+        temporary.add(new Building(3,3));
         temporary.add(new Building(4,3));
+
+        temporary.add(new Building(0,4));
+        temporary.add(new Building(1,4));
+        temporary.add(new Building(2,4));
+        temporary.add(new Building(3,4));
         temporary.add(new Building(4,4));
 
         this.setField(temporary);

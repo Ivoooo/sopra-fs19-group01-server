@@ -7,6 +7,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Entity
@@ -33,13 +34,23 @@ public class BASICGOD extends God{
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
 
         // remove all Neighbouring Buildings which are too high
-        System.out.println("####### size of allMoves list: " + allMoves.size());
+
         List<Coordinate> allMoves2 = new ArrayList<>();
         for(Coordinate coordinate : allMoves){
-            System.out.println("##### coordinate: "+coordinate);
             if(field.getLevelOf(coordinate.getX(), coordinate.getY())  <= 1+ field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition())){
                 allMoves2.add(coordinate);
             }
+        }
+
+        List<Coordinate> workerCoordinates = new ArrayList<>();
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
+
+        //remove all Coordinates where a worker is placed
+        for(Coordinate coordinate : workerCoordinates){
+            allMoves2.remove(coordinate);
         }
 
         return allMoves2;

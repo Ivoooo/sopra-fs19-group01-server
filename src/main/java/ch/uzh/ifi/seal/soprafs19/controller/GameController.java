@@ -108,13 +108,13 @@ public class GameController {
         this.playerService.createPlayer(owner.get());
         this.gameService.addPlayerToGame(gameId, owner.get().getId());
         this.playerService.initiateWorkers(owner.get().getId());
-        this.playerService.createGodAndSet(newGame.get().getGameType(),owner.get().getId());
+        if(newGame.get().getGameType().equals(GameType.BASIC)){this.playerService.createGodAndSet(owner.get().getId());}
 
         // create and add opponent Player
         this.playerService.createPlayer(this.userService.getUser(opponentId).get());
         this.gameService.addPlayerToGame(gameId,opponentId);
         this.playerService.initiateWorkers(opponentId);
-        this.playerService.createGodAndSet(newGame.get().getGameType(),opponentId);
+        if(newGame.get().getGameType().equals(GameType.BASIC)){this.playerService.createGodAndSet(opponentId);}
 
         // create field
         this.gameService.createField(newGame.get());
@@ -255,81 +255,17 @@ public class GameController {
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/gods")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
-    Game chooseGod(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody String godName){
+    Game chooseGod(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map godName){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
-        System.out.println("###### GameController Stage 1");
+
         if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
 
-        //God chosenGod = this.playerService.createGodObject(god);
-        List<God> gods = new ArrayList<>();
-        gods.add(new ATLAS());
-        gods.add(new BASICGOD());
-        //check if player takes part in game
-        //set opponentPlayer's god
-        if(playerId.equals(game.get().getChallengedUserId())){/*|| playerId.equals(this.playerService.getPlayerByToken(game.get().getOwnerToken()).get().getId()))}*/
-            for(var possibleGod: gods){
-                System.out.println("opponentPlayer's godName: "+possibleGod.getName());
-                if(possibleGod.getName().equals(godName)){
-                    var chosenGod = possibleGod;
-                    //Player player = this.playerService.getPlayerById(playerId).get();
-                    Player player = this.playerService.getPlayerById(this.gameRepository.findById(gameId).get().getChallengedUserId()).get();
-                    chosenGod.setPlayer(player);
-                    player.setGod(chosenGod);
-                    this.godRepository.save(chosenGod);
-                    this.playerService.savePlayer(player);
-                    this.gameRepository.save(game.get());
-                    break;
-                }
-            }
-            /*if (god.equals("ATLAS")) {
-                var chosenGod = new ATLAS();
-                System.out.println("###### GameController Stage 2");
-                System.out.println("##### chosenGod: " + chosenGod.getName());
-                Player player = this.playerService.getPlayerById(playerId).get();
-                System.out.println("###### GameController Stage 3");
-                chosenGod.setPlayer(player);
-                System.out.println("###### GameController Stage 4");
-                player.setGod(chosenGod);
-                System.out.println("###### GameController Stage 5");
-                this.godRepository.save(chosenGod);
-                System.out.println("###### GameController Stage 6");
-                this.playerService.savePlayer(player);
-                System.out.println("###### GameController Stage 7");
-            }*/
-            /*
-            // set Player's god
-            for(var possibleGod: gods){
-                if(possibleGod.getName().equals(god)){
-                    Player player = this.playerService.getPlayerById(playerId).get();
-                    possibleGod.setPlayer(player);
-                    player.setGod(possibleGod);
-                    this.godRepository.save(possibleGod);
-                    this.playerService.savePlayer(player);
-                    break;
-                }*/
-            //God chosenGod = god;
-        }
-        //set gameOwner's god
-        else if(playerId.equals(this.playerService.getPlayerByToken(this.gameRepository.findById(gameId).get().getOwnerToken()).get().getId())){
-            for(var possibleGod: gods){
-                System.out.println("GameOwnerPlayer's godName "+possibleGod.getName());
-                if(possibleGod.getName().equals(godName)){
-                    var chosenGod = possibleGod;
-                    //Player player = this.playerService.getPlayerById(playerId).get();
-                    Player player = this.playerService.getPlayerByToken(this.gameRepository.findById(gameId).get().getOwnerToken()).get();
-                    chosenGod.setPlayer(player);
-                    player.setGod(chosenGod);
-                    this.godRepository.save(chosenGod);
-                    this.playerService.savePlayer(player);
-                    this.gameRepository.save(game.get());
-                    break;
-                }
-            }
-        }
-        else{throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Player"+playerId+" does not exist in this game [chooseGod()]");}
-        //this.gameRepository.save(game.get());
-        return game.get();
+
+        this.playerService.createSpecialGodAndSet(playerId, godName.get("godName").toString());
+
+
+        return this.gameRepository.findById(gameId).get();
     }
 
 }

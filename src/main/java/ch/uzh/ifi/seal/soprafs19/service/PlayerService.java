@@ -1,8 +1,6 @@
 package ch.uzh.ifi.seal.soprafs19.service;
-
 import ch.uzh.ifi.seal.soprafs19.constant.ATLAS;
 import ch.uzh.ifi.seal.soprafs19.constant.BASICGOD;
-import ch.uzh.ifi.seal.soprafs19.constant.GameType;
 import ch.uzh.ifi.seal.soprafs19.constant.God;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
@@ -11,10 +9,7 @@ import ch.uzh.ifi.seal.soprafs19.repository.GodRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.WorkerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-
 import javax.transaction.Transactional;
 import java.util.Optional;
 
@@ -42,8 +37,8 @@ public class PlayerService {
         return player.getId();
     }
 
-    public God createGodAndSet(GameType gameType, Long playerId){
-        if(gameType.equals(GameType.BASIC)){
+    public God createGodAndSet(Long playerId){
+
             BASICGOD god = new BASICGOD();
             Player player = this.playerRepository.findById(playerId).get();
             god.setPlayer(player);
@@ -51,32 +46,24 @@ public class PlayerService {
             this.godRepository.save(god);
             this.playerRepository.save(player);
             return god;
-        }
-        // TODO: extend to Godpower
-        if(gameType.equals(GameType.GODPOWER)){
-            /*if(this.playerRepository.findById(playerId).get().getGod().equals(ATLAS.class)){
-                ATLAS god = new ATLAS();
+
+
+    }
+
+    public void createSpecialGodAndSet(Long playerId, String godName){
+
+        switch (godName) {
+            case "ATLAS":
+                ATLAS atlas = new ATLAS();
                 Player player = this.playerRepository.findById(playerId).get();
-                god.setPlayer(player);
-                player.setGod(god);
-                this.godRepository.save(god);
+                atlas.setPlayer(player);
+                player.setGod(atlas);
+                this.godRepository.save(atlas);
                 this.playerRepository.save(player);
-                return god;
-            }*/
-            /*
-            Player player = this.playerRepository.findById(playerId).get();
-            Iterable<God> gods = this.godRepository.findAll();
-            God selectedGod = null;
-            for (God god:gods) {
-                if(god.getPlayer().getId().equals(playerId)){
-                    selectedGod=god;
-                    break;
-                }
-            }*/
-            return null;
+                break;
+
         }
 
-        else{throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "GameType neither BASIC nor GODPOWER [createGodAndSet()]");}
     }
 
     public Optional<Player> getPlayerById(Long id){

@@ -68,7 +68,6 @@ public class GameController {
         Optional<User> owner = this.userService.getUserByToken(newGame.get().getOwnerToken());
         if(owner.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");}
 
-
         this.playerService.createPlayer(owner.get());
         this.gameService.addPlayerToGame(gameId, owner.get().getId());
         this.playerService.initiateWorkers(owner.get().getId());
@@ -96,23 +95,17 @@ public class GameController {
     @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    void abandonGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestParam String userToken){
-        this.gameService.authenticate(userId, userToken);
+    void abandonGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestBody Map userToken){
+        this.gameService.authenticate(userId, userToken.get("userToken").toString());
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
-
-        /* TODO: this error is catched within the else clause (bad request)
-        // trying to delete Game with GameStatus.DELETED
-        if(this.gameRepository.findById(gameId).get().getStatus().equals(GameStatus.DELETED)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This game is already deleted [abandonGame()]");}*/
 
         if(game.get().getStatus().equals(GameStatus.RUNNING)){
             this.gameService.abandonGame(gameId);
         }
+
         if(game.get().getStatus().equals(GameStatus.PENDING)) {
             Long opponentId = game.get().getChallengedUserId();
-            if(!opponentId.equals(userId)){
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"Game challenge is not declined by opponent. Opponent ID: "+opponentId+", requestor ID: "+userId);
-            }
 
             // When Game challenge is rejected, challengedUser is no longer blocked for challenges
             Optional<User> opponent = this.userService.getUser(opponentId);

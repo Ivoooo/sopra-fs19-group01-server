@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import javax.transaction.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -152,5 +153,57 @@ public class GameService {
 
     public Player findPlayerByToken(String token){
         return this.playerRepository.findByToken(token).get();
+    }
+
+    public void replaceField(Long gameId){
+        Game game = this.gameRepository.findById(gameId).get();
+        Long fieldId = game.getField().getIde();
+        Field field = this.fieldRepository.findById(fieldId).get();
+        field.getField().get(0).setLevel(0);
+        field.getField().get(1).setLevel(1);
+        field.getField().get(2).setLevel(2);
+        field.getField().get(3).setLevel(3);
+        field.getField().get(4).setLevel(4);
+
+        field.getField().get(5).setLevel(4);
+        field.getField().get(6).setLevel(3);
+        field.getField().get(7).setLevel(2);
+        field.getField().get(8).setLevel(1);
+        field.getField().get(9).setLevel(0);
+
+        field.getField().get(10).setLevel(0);
+        field.getField().get(11).setLevel(1);
+        field.getField().get(12).setLevel(2);
+        field.getField().get(13).setLevel(3);
+        field.getField().get(14).setLevel(4);
+
+        field.getField().get(15).setLevel(4);
+        field.getField().get(16).setLevel(3);
+        field.getField().get(17).setLevel(2);
+        field.getField().get(18).setLevel(1);
+        field.getField().get(19).setLevel(0);
+
+        field.getField().get(20).setLevel(0);
+        field.getField().get(21).setLevel(1);
+        field.getField().get(22).setLevel(2);
+        field.getField().get(23).setLevel(3);
+        field.getField().get(24).setLevel(4);
+
+        this.buildingRepository.saveAll(field.getField());
+        Player player1 = game.getPlayers().get(0);
+        player1.getWorkerList().get(0).move(0,0);
+        player1.getWorkerList().get(1).move(1,0);
+        Player player2 = game.getPlayers().get(1);
+        player2.getWorkerList().get(0).move(0,4);
+        player2.getWorkerList().get(1).move(1,4);
+        this.workerRepository.saveAll(player1.getWorkerList());
+        this.workerRepository.saveAll(player2.getWorkerList());
+
+
+        this.gameRepository.save(game);
+
+
+
+        //this.fieldRepository.save(field);
     }
 }

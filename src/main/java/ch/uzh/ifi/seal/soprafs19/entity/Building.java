@@ -64,7 +64,10 @@ public class Building implements Serializable {
 
     public void setLevel(int level) {
         this.level = level;
-    } //not sure if needed, since we have levelUp() and default value = 0
+        if(level == 4){
+            blocked = true;
+        }
+    }
 
     public void setBlocked(boolean blocked) {
         this.blocked = blocked;

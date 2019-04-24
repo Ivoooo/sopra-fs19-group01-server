@@ -1,5 +1,6 @@
 package ch.uzh.ifi.seal.soprafs19.controller;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -93,15 +94,15 @@ public class   UserController {
         return this.service.updateUser(currentUser.get(), changedUser);
     };
 
-    @RequestMapping(method = RequestMethod.PUT, value = "/users/{userId}/status")
+    @RequestMapping(method = RequestMethod.PUT, value = "/users/status")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    User changeStatus(@PathVariable("userId") Long userId){
-        Optional<User> user = this.service.getUser(userId);
-        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with id "+userId+" cannot be found [changeStatus()]");}
+    User changeStatus(@RequestBody Map credentials){
+        Optional<User> user = this.service.getUserByusername(credentials.get("username").toString());
+        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username "+credentials.get("username").toString()+" cannot be found [changeStatus()]");}
         if(user.get().getStatus().equals(UserStatus.OFFLINE)){
             //check if username and password match
-            if(this.service.getUserByusername(user.get().getUsername()).get().getPassword().equals(user.get().getPassword())){
+            if(user.get().getPassword().equals(credentials.get("password").toString())){
                 user.get().setToken(UUID.randomUUID().toString());
                 user.get().setStatus(UserStatus.ONLINE);
                 this.service.saveUser(user.get());

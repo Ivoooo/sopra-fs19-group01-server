@@ -97,7 +97,7 @@ public class GameControllerTest {
     public void createAGame(String ownerToken, String opponentToken) throws Exception{
         this.mvc.perform(post("/games/")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("userId", "1")
+                .param("ownerId", "1")
                 .param("opponentId", "2")
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
@@ -107,7 +107,7 @@ public class GameControllerTest {
         //creating a game
         this.mvc.perform(post("/games/")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("userId", "1")
+                .param("ownerId", "1")
                 .param("opponentId", "2")
                 .content("{\"ownerToken\": \"" + ownerToken + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
@@ -168,7 +168,7 @@ public class GameControllerTest {
         //create a game with non-existent opponent
         this.mvc.perform(post("/games")
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("userId", "1")
+                .param("ownerId", "1")
                 .param("opponentId", "0")
                 .content("{ \"ownerToken\": \"" + map.get("ownerToken") + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(404));
@@ -177,7 +177,7 @@ public class GameControllerTest {
         String wrongToken2 = map.get("opponentToken");
         this.mvc.perform(post("/games")
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("userId", "1")
+                .param("ownerId", "1")
                 .param("opponentId", "2")
                 .content("{\"ownerToken\": \"" + wrongToken2+ "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(401));

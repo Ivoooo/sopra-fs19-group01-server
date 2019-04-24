@@ -166,24 +166,35 @@ public class UserControllerTest {
                 .andExpect(status().is(204))
                 .andExpect(jsonPath("$.name", equalTo("testName")))
                 .andExpect(jsonPath("$.username", equalTo("testUserUpdated")));
-
-
-        //update user doesn't exist
-        /*this.mvc.perform(put("/users/0")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(putBody))
-                .andExpect(status().is(404));*/
-
-        //update user to already taken username
-        /*String putBody2 = "{\"name\": \"testName\",\"username\": \"testUser1\", \"birthdayDate\": " +
-                "\"1973-02-06\", \"token\": \"" + token + "\"}";
-        this.mvc.perform(put("/users/1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(putBody2))
-                .andExpect(status().is(409));*/
-
     }
 
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void changeStatus() throws Exception{
+
+        //create user
+        this.mvc.perform(post("/users")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(201)) //andDo(print()).
+                .andExpect(jsonPath("$._links", notNullValue()))
+                .andExpect(jsonPath("$.username", equalTo("testUser")))
+                .andExpect(jsonPath("$.status", equalTo("ONLINE")));
+
+        //change status to offline
+        this.mvc.perform(put("/users/1/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(200))
+                .andExpect(jsonPath("$.status", equalTo("OFFLINE")));
+
+        //change status to online
+        this.mvc.perform(put("/users/1/status")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"))
+                .andExpect(status().is(200))
+                .andExpect(jsonPath("$.status", equalTo("ONLINE")));
+    }
 
     @Test
     @Ignore //TODO: unasked functionality, will be implemented if asked

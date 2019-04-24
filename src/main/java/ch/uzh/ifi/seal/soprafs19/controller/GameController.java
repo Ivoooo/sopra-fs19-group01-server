@@ -37,40 +37,6 @@ public class GameController {
         this.godRepository = godRepository;
     }
 
-    /*
-     * @param token Map with key "userToken"
-     * @return Game if it exists, otherwise null
-     */
-    /*@RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public Game checkChallenger(@PathVariable Long userId, @RequestParam("token") String token){
-        this.gameService.authenticate(userId, token);
-        User user = this.userService.getUser(userId).get();
-        for (Game game:this.gameRepository.findAll()){
-            if(game.getOwnerToken().equals(user.getToken())){
-                return game;
-            }
-        }
-        return null;
-    }
-*/
-
-
-    /*@RequestMapping(method = RequestMethod.GET, value = "/users/{userId}/games")
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public Game checkChallenged(@PathVariable Long userId, @RequestParam("token") String token){
-        //this.gameService.authenticate(userId, token);
-        User user = this.userService.getUser(userId).get();
-
-        if(user.getChallengedInGame() != null){
-            Game game = this.gameRepository.findById(user.getChallengedInGame()).get();
-
-            return game;}
-        else {return null;}
-    }*/
-
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
@@ -85,9 +51,7 @@ public class GameController {
     @RequestMapping(method = RequestMethod.GET, value = "/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Iterable<Game> getAllGames(){
-        return this.gameRepository.findAll();
-    }
+    Iterable<Game> getAllGames(){return this.gameRepository.findAll();}
 
 
 

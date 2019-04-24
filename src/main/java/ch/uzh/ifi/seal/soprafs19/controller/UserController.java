@@ -1,8 +1,11 @@
 package ch.uzh.ifi.seal.soprafs19.controller;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.*;
+
+import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import org.springframework.http.HttpStatus;
@@ -90,4 +93,27 @@ public class   UserController {
         return this.service.updateUser(currentUser.get(), changedUser);
     };
 
+    @RequestMapping(method = RequestMethod.PUT, value = "/users/{userId}/status")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    User changeStatus(@PathVariable("userId") Long userId){
+        Optional<User> user = this.service.getUser(userId);
+        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with id "+userId+" cannot be found [changeStatus()]");}
+        if(user.get().getStatus().equals(UserStatus.OFFLINE)){
+            //check if username and password match
+            if(this.service.getUserByusername(user.get().getUsername()).get().getPassword().equals(user.get().getPassword())){
+                user.get().setToken(UUID.randomUUID().toString());
+                user.get().setStatus(UserStatus.ONLINE);
+                this.service.saveUser(user.get());
+                return user.get();
+            }
+            else {throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Username or Password is wrong. [changeStatus()]");}
+        }
+        else if(user.get().getStatus().equals(UserStatus.ONLINE)){
+            user.get().setStatus(UserStatus.OFFLINE);
+            this.service.saveUser(user.get());
+            return user.get();
+        }
+        return user.get();
+    }
 }

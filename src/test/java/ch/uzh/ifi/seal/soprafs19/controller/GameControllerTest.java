@@ -423,14 +423,16 @@ public class GameControllerTest {
         this.mvc.perform(get("/games/3/workers")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId","1")
-                .content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
+                .param("workerId","4"))
+                //.content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
                 .andExpect(status().is(200));
 
         //get all possible builds
         this.mvc.perform(get("/games/3/buildings")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", "1")
-                .content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
+                .param("workerId","4"))
+                //.content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
                 .andExpect(status().is(200));
     }
 }

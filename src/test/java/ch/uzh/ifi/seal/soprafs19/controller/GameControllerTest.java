@@ -274,6 +274,36 @@ public class GameControllerTest {
                 .andExpect(status().is(200));
 
     }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void quickGame() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        this.mvc.perform(get("/quickgame/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void changeTurn() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        //change turn
+        this.mvc.perform(put("/games/3/currentPlayer")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId", "2")
+                .content("{\"userToken\": \"" + map.get("opponentToken")+"\"}"))
+                .andExpect(status().is(200))
+                .andExpect(jsonPath("$.currentPlayer", equalTo(1)));
+    }
 }
 
 

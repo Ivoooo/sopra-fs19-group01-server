@@ -154,12 +154,13 @@ public class GameController {
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/workers")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Worker selectedWorker){
+    List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestParam("workerId") Long workerId){
         //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");}
 
+        Worker selectedWorker = this.gameService.findWorker(workerId);
         Player player = this.playerService.getPlayerById(playerId).get();
 
         return player.getGod().getPossibleMoves(game.get(), selectedWorker);
@@ -169,12 +170,13 @@ public class GameController {
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/buildings")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    List<Coordinate> getAllPossibleBuilds(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Worker selectedWorker){
+    List<Coordinate> getAllPossibleBuilds(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("workerId") Long workerId){
         //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");}
 
+        Worker selectedWorker = this.gameService.findWorker(workerId);
         Player player = this.playerService.getPlayerById(playerId).get();
 
         return player.getGod().getPossibleBuilds(game.get(), selectedWorker);

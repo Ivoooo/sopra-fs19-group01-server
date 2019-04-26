@@ -5,7 +5,11 @@ import ch.uzh.ifi.seal.soprafs19.Application;
 import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
 import ch.uzh.ifi.seal.soprafs19.controller.UserController;
+import ch.uzh.ifi.seal.soprafs19.entity.Field;
+import ch.uzh.ifi.seal.soprafs19.entity.Game;
+import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
+import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
@@ -19,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit4.SpringRunner;
@@ -31,6 +36,7 @@ import javax.transaction.Transactional;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.hamcrest.core.IsNull.notNullValue;
 import static org.hamcrest.core.IsEqual.equalTo;
@@ -51,6 +57,8 @@ public class GameControllerTest {
 
     @Autowired
     private GameService gameService;
+    @Autowired
+    private GameRepository gameRepository;
 
     //auxiliary method to slimify our tests
     public Map<String, String> setUpTwoUsers() throws Exception{
@@ -134,6 +142,7 @@ public class GameControllerTest {
                 .andExpect(status().is(202));
     }
 
+
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getGames() throws Exception {
@@ -151,6 +160,26 @@ public class GameControllerTest {
         this.mvc.perform(get("/games"))
                 .andExpect(status().is(200));
 
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getGameById() throws Exception{
+        //game does not exist
+        this.mvc.perform(get("/games/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(status().is(404));
+
+        //set up two users
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create a game
+        this.createAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        //get created game
+        this.mvc.perform(get("/games/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(status().is(200));
     }
 
     @Test
@@ -273,6 +302,138 @@ public class GameControllerTest {
                 .content("{\"id\": \"4\", \"x\": \"0\", \"y\": \"0\"}"))
                 .andExpect(status().is(200));
 
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void quickGame() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        this.mvc.perform(get("/quickgame/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void changeTurn() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        //change turn
+        this.mvc.perform(put("/games/3/currentPlayer")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("userId", "2")
+                .content("{\"userToken\": \"" + map.get("opponentToken")+"\"}"))
+                .andExpect(status().is(200))
+                .andExpect(jsonPath("$.currentPlayer", equalTo(1)));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void putLevelUp() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        this.mvc.perform(put("/games/3/buildings")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("x", "1")
+                .param("y", "2")
+                .param("playerId", "2"))
+                .andExpect(status().is(200));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void gameOver() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        //set field
+        this.mvc.perform(get("/quickgame/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(status().is(200));
+
+        Optional<Game> game = this.gameRepository.findById((long)3);
+        Player player1 = game.get().getPlayers().get(0);
+        player1.getWorkerList().get(0).move(2,4);
+        player1.getWorkerList().get(1).move(3,1);
+        Player player2 = game.get().getPlayers().get(1);
+        player2.getWorkerList().get(0).move(4,1);
+        player2.getWorkerList().get(1).move(0,4);
+
+        //winning conditions
+        // 1) move player1's worker and build on position (1,4) --> player 2 cannot move his workers anymore
+        this.mvc.perform(put("/games/3/workers")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", "1")
+                .param("x", "2")
+                .param("y", "3")
+                .content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
+                .andExpect(status().is(200));
+
+        this.mvc.perform(put("/games/3/buildings")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("x", "1")
+                .param("y", "4")
+                .param("playerId", "1"))
+                .andExpect(status().is(202));
+
+        // 2) move one of the worker of player 1 on level 3
+        this.mvc.perform(put("/games/3/workers")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", "1")
+                .param("x", "1")
+                .param("y", "3")
+                .content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"3\"}"))
+                .andExpect(status().is(202));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getAllPossibleMovesAndBuilds() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        //set field
+        this.mvc.perform(get("/quickgame/3")
+                .contentType(MediaType.APPLICATION_JSON_UTF8))
+                .andExpect(status().is(200));
+
+        Optional<Game> game = this.gameRepository.findById((long)3);
+        Player player1 = game.get().getPlayers().get(0);
+        player1.getWorkerList().get(0).move(2,4);
+        player1.getWorkerList().get(1).move(3,1);
+        Player player2 = game.get().getPlayers().get(1);
+        player2.getWorkerList().get(0).move(4,1);
+        player2.getWorkerList().get(1).move(0,4);
+
+        //get all possible moves
+        this.mvc.perform(get("/games/3/workers")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId","1")
+                .param("workerId","4"))
+                //.content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
+                .andExpect(status().is(200));
+
+        //get all possible builds
+        this.mvc.perform(get("/games/3/buildings")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", "1")
+                .param("workerId","4"))
+                //.content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
+                .andExpect(status().is(200));
     }
 }
 

@@ -19,6 +19,8 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.context.web.WebAppConfiguration;
 
+import javax.validation.constraints.AssertFalse;
+
 
 @WebAppConfiguration
 @RunWith(SpringRunner.class)
@@ -76,17 +78,6 @@ public class GameServiceTest {
         newGame.setChallengedUserId(user2.getId());
         user2.setChallengedInGame(newGame.getId());
 
-        /*
-        //started the game
-        this.playerService.createPlayer(user1);
-        this.gameService.addPlayerToGame(newGame.getId(), user1.getId());
-        this.playerService.initiateWorkers(user1.getId());
-
-        // create and add opponent Player
-        this.playerService.createPlayer(user2);
-        this.gameService.addPlayerToGame(newGame.getId(),user2.getId());
-        this.playerService.initiateWorkers(user2.getId());*/
-
         // create field
         this.gameService.createField(newGame);
 
@@ -96,6 +87,29 @@ public class GameServiceTest {
 
         Assert.assertNotEquals(newGame.getField(), null);
         Assert.assertTrue(newGame.getField().getBuilding(0,0) instanceof Building);
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void levelUp(){
+        User user1 = this.userService.createUser(setupTestUser1());
+        User user2 = this.userService.createUser(setupTestUser2());
+
+        //created a game
+        Game newGame = this.gameService.createGame(user1.getToken(), GameStatus.PENDING);
+        newGame.setChallengedUserId(user2.getId());
+        user2.setChallengedInGame(newGame.getId());
+
+        // create field
+        this.gameService.createField(newGame);
+
+        newGame.getField().getBuilding(1,1).setLevel(2);
+        newGame.getField().getBuilding(1,1).levelUp();
+        Assert.assertFalse(newGame.getField().getBuilding(1, 1).isBlocked());
+
+        newGame.getField().getBuilding(1,1).levelUp();
+        Assert.assertTrue(newGame.getField().getBuilding(1,1).isBlocked());
+
     }
 }
 

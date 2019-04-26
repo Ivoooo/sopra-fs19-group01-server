@@ -121,9 +121,9 @@ public class GameService {
         this.workerRepository.save(worker);
     }
 
-    public Long createMoveObject(Long playerId, int ox, int oy, int dx, int dy){
+    public Long createMoveObject(Long playerId, int ox, int oy, int dx, int dy, int originLevel, int destinationLevel){
         Player player = this.playerRepository.findById(playerId).get();
-        Move move = new Move(player, dx, dy, ox, oy);
+        Move move = new Move(player, dx, dy, ox, oy, originLevel, destinationLevel);
         move.setPlayer(player);
         this.actionCommandRepository.save(move);
         return move.getId();
@@ -143,8 +143,9 @@ public class GameService {
         this.buildingRepository.saveAll(field.getField());
     }
 
-    public Player findPlayerByToken(String token){
-        return this.playerRepository.findByToken(token).get();
+    public boolean panWinCheck(Long moveId){
+        Move move = (Move) this.actionCommandRepository.findById(moveId).get();
+        return (move.getDestinationLevel() +2 <= move.getOriginLevel());
     }
 
     public void replaceField(Long gameId){

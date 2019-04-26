@@ -84,9 +84,9 @@ public class Game implements Serializable {
         return actionHistory;
     }
 
-    /*public ActionCommand getLastCommand(){
+    public ActionCommand getLastCommand(){
         return this.actionHistory.get(this.actionHistory.size()-1);
-    }*/
+    }
 
 
     // all setters

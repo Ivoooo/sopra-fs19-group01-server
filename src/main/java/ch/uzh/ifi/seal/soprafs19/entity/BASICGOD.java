@@ -33,11 +33,10 @@ public class BASICGOD extends God{
 
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
 
-        // remove all Neighbouring Buildings which are too high
-
+        // remove all Neighbouring Buildings which are too high (more than + 1) or blocked
         List<Coordinate> allMoves2 = new ArrayList<>();
         for(Coordinate coordinate : allMoves){
-            if(field.getLevelOf(coordinate.getX(), coordinate.getY())  <= 1+ field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition())){
+            if(field.getLevelOf(coordinate.getX(), coordinate.getY())  <= 1+ field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition()) && !field.getBuilding(coordinate.getX(),coordinate.getY()).isBlocked()){
                 allMoves2.add(coordinate);
             }
         }

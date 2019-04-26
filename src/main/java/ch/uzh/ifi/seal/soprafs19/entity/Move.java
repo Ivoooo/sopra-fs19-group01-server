@@ -6,22 +6,42 @@ import javax.persistence.Entity;
 public class Move extends ActionCommand{
     private int originX;
     private int originY;
+    private int originLevel;
     private int destinationX;
     private int destinationY;
+    private int destinationLevel;
 
     //constructor
-    public Move(Player playedBy, int dx, int dy, int ox, int oy){
+    public Move(Player playedBy, int dx, int dy, int ox, int oy, int originLevel, int destinationLevel){
         this.destinationX = dx;
         this.destinationY = dy;
         this.originX = ox;
         this.originY = oy;
         this.player = playedBy;
+        this.originLevel=originLevel;
+        this.destinationLevel = destinationLevel;
     }
 
     public Move(){}
 
     public int getDestinationX() {
         return destinationX;
+    }
+
+    public int getOriginLevel() {
+        return originLevel;
+    }
+
+    public void setOriginLevel(int originLevel) {
+        this.originLevel = originLevel;
+    }
+
+    public int getDestinationLevel() {
+        return destinationLevel;
+    }
+
+    public void setDestinationLevel(int destinationLevel) {
+        this.destinationLevel = destinationLevel;
     }
 
     public int getDestinationY() {

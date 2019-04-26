@@ -57,6 +57,7 @@ public class Worker implements Serializable {
         positions.add(coordinate5);
         positions.add(coordinate6);
 
+        //remove Coordinates outside the field
         for(int i=5;i>=0;i--){
             if(positions.get(i).getX() < 0 || positions.get(i).getX() > 4 || positions.get(i).getY() < 0 || positions.get(i).getY() > 4){
                 positions.remove(i);

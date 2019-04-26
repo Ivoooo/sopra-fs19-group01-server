@@ -222,10 +222,19 @@ public class GameController {
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
 
         this.gameService.moveWorker(selectedWorker.getId(),x,y);
-        Long moveId = this.gameService.createMoveObject(playerId,selectedWorker.findXPosition(),selectedWorker.findYPosition(),x,y);
+        int originLevel;int destinationLevel;
+        originLevel = game.get().getField().getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition());
+        destinationLevel = game.get().getField().getLevelOf(x,y);
+        Long moveId = this.gameService.createMoveObject(playerId,selectedWorker.findXPosition(),selectedWorker.findYPosition(),x,y, originLevel, destinationLevel);
         this.gameService.addCommandToHistory(moveId,gameId);
+
+        // if player which moved is pan, we need to check the winning condition
+        if(this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(PAN.class) && this.gameService.panWinCheck(moveId)){
+            response.setStatus(HttpServletResponse.SC_ACCEPTED);
+        }
+
         response.setStatus(HttpServletResponse.SC_OK);
-        if(game.get().getField().getLevelOf(x,y)==3){response.setStatus(HttpServletResponse.SC_ACCEPTED);}
+        if(game.get().getField().getLevelOf(x,y)==3){response.setStatus(HttpServletResponse.SC_ACCEPTED);} //TODO: change for godpower mode.
         return this.gameRepository.findById(gameId).get();
     }
 

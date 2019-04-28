@@ -123,15 +123,18 @@ public class PlayerService {
     public void initiateWorkers(Long playerId){
         Player player = this.playerRepository.findById(playerId).get();
         Worker worker1 = new Worker();
+        worker1.setX(-1);worker1.setY(-1);
         worker1.addToPlayers(player);
         workerRepository.save(worker1);
         Worker worker2 = new Worker();
+        worker2.setY(-1);worker2.setX(-1);
         worker2.addToPlayers(player);
         workerRepository.save(worker2);
         player.addToWorkerList(worker1);
         player.addToWorkerList(worker2);
+        System.out.println("check workers place. Worker 1 X:" + worker1.getX() + ", Y: " + worker1.getY());
+        System.out.println("check workers place. Worker 2 X:" + worker2.getX() + ", Y: " + worker2.getY());
 
-        //player.setSelectedWorker(worker1); // TODO: randomly choosing worker1 for testing reasons
         playerRepository.save(player);
     }
 

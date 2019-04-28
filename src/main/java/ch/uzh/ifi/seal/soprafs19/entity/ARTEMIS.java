@@ -98,6 +98,23 @@ public class ARTEMIS extends God {
             }
         }
 
+        ActionCommand lastCommand = game.findLastCommand();
+        //ActionCommand beforeLastCommand = game.getActionHistory().get(actionHistory.size()-2);
+
+        //if last action was a move from current player
+        if(lastCommand instanceof Move && lastCommand.getPlayer().equals(this.getPlayer())){
+            int originX = ((Move) lastCommand).getOriginX();
+            int originY = ((Move) lastCommand).getOriginY();
+
+            //remove Coordinate of the initial field
+            Coordinate coordinate = new Coordinate(originX,originY);
+            allMoves2.remove(coordinate);
+            return allMoves2;
+        }
+        //if player hasn't moved yet
+        else{return allMoves2;}
+
+        /*
         //if last action was a move from current player
         if(actionHistory.size()!= 0 && actionHistory.get(actionHistory.size()-1).getClass().equals(Move.class) && actionHistory.get(actionHistory.size()-1).getPlayer().equals(this.getPlayer())){
             int originX = ((Move)actionHistory.get(actionHistory.size()-1)).getOriginX();
@@ -131,9 +148,10 @@ public class ARTEMIS extends God {
             else{//not same worker
                 allMoves2.clear();
                 return allMoves2;}*/
-        }
+        //}
         // if player hasn't moved yet
-        else{return allMoves2;}
+        //else{return allMoves2;}
+
     }
 
     @Override
@@ -160,6 +178,43 @@ public class ARTEMIS extends God {
             allMoves2.remove(coordinate);
         }
         return allMoves2;
+    }
+
+    @Override
+    public Game findLegalActionsAtBeginning(Game game) {
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("MOVE");
+        return game;
+    }
+
+    @Override
+    public Game findLegalActionsAfterMove(Game game){
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        ActionCommand lastCommand = game.findLastCommand();
+
+        if(lastCommand instanceof Move && lastCommand.getPlayer().equals(this.getPlayer())){ // if player has just moved (necessary)
+            if(game.getActionHistory().size() > 1) { // is there a possibility that the player has moved 2 times
+                ActionCommand beforeLastCommand = game.getActionHistory().get(game.getActionHistory().size() - 2);
+                // has player moved 2 times
+                if (beforeLastCommand instanceof Move && beforeLastCommand.getPlayer().equals(this.getPlayer())) {
+                    game.addToLegalActions("BUILD");
+                }
+                else {
+                    game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
+                }
+            }
+            if(game.getActionHistory().size() <= 1) {
+                game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
+            }
+        }
+        return game;
+    }
+
+    @Override
+    public Game findLegalActionsAfterBuild(Game game){
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("FINISH");
+        return game;
     }
 
     public Long getId() {

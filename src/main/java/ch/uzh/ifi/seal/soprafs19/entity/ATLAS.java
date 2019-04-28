@@ -128,6 +128,26 @@ public class ATLAS extends God{
         return allMoves2;
     }
 
+    @Override
+    public Game findLegalActionsAtBeginning(Game game) {
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("MOVE");
+        return game;
+    }
+
+    @Override
+    public Game findLegalActionsAfterMove(Game game){
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("BUILD");
+        return game;
+    }
+
+    @Override
+    public Game findLegalActionsAfterBuild(Game game){
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("FINISH");
+        return game;
+    }
     public Long getId() {
         return id;
     }

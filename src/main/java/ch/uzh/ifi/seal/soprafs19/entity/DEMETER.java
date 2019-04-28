@@ -123,8 +123,20 @@ public class DEMETER extends God{
             allMoves2.remove(coordinate);
         }
         List<ActionCommand> actionHistory = game.getActionHistory();
+        ActionCommand lastCommand = game.findLastCommand();
 
+        if(lastCommand.getPlayer().equals(this.getPlayer()) && lastCommand instanceof Build){
+            int x = ((Build) lastCommand).getDestinationX();
+            int y = ((Build) lastCommand).getDestinationY();
 
+            //remove coordinate of last field build on
+            Coordinate toRemoveCoordinate = new Coordinate(x, y);
+            allMoves2.remove(toRemoveCoordinate);
+            return allMoves2;
+        }
+        else{return allMoves2;}
+
+        /*
         //if DEMETER has built once
         if(actionHistory.size()!= 0 && actionHistory.get(actionHistory.size()-1).getPlayer().equals(this.getPlayer())&& actionHistory.get(actionHistory.size()-1).getClass().equals(Build.class)){
             int x = ((Build)actionHistory.get(actionHistory.size()-1)).getDestinationX();
@@ -135,10 +147,8 @@ public class DEMETER extends God{
             allMoves2.remove(toRemoveCoordinate);
             return allMoves2;
         }
-        else{
-            return allMoves2;
-        }
-
+        else{return allMoves2;}
+        */
 
         //can only build twice, second build is optional AND checks if same worker is used again
         /*//check if DEMETER has not built yet
@@ -175,6 +185,43 @@ public class DEMETER extends God{
             allMoves2.clear();
             return allMoves2;
         }*/
+    }
+
+    @Override
+    public Game findLegalActionsAtBeginning(Game game) {
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("MOVE");
+        return game;
+    }
+
+    @Override
+    public Game findLegalActionsAfterMove(Game game){
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        game.getLegalActions().add("BUILD");
+        return game;
+    }
+
+    @Override
+    public Game findLegalActionsAfterBuild(Game game){
+        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        ActionCommand lastCommand = game.findLastCommand();
+
+        if(lastCommand instanceof Build && lastCommand.getPlayer().equals(this.getPlayer())){ // if player has just built (necessary)
+            if(game.getActionHistory().size() > 1) { // is there a possibility that the player has built 2 times
+                ActionCommand beforeLastCommand = game.getActionHistory().get(game.getActionHistory().size() - 2);
+                // has player built 2 times
+                if (beforeLastCommand instanceof Build && beforeLastCommand.getPlayer().equals(this.getPlayer())) {
+                    game.addToLegalActions("FINISH");
+                }
+                else {
+                    game.addToLegalActions("BUILD");game.addToLegalActions("FINISH");
+                }
+            }
+            if(game.getActionHistory().size() <= 1) {
+                game.addToLegalActions("BUILD");game.addToLegalActions("FINISH");
+            }
+        }
+        return game;
     }
 
     public Long getId() {return id;}

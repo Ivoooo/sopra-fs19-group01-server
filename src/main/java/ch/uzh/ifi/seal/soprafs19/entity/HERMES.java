@@ -32,9 +32,9 @@ public class HERMES extends God {
         Field field = game.getField();
 
         //check if Hermes already moved once
-        if(game.getLastCommand().getClass().equals(Move.class) && game.getLastCommand().getPlayer().equals(this.getPlayer())){
-            Move lastMove = (Move) game.getLastCommand();
-            Assert.isTrue(lastMove.getOriginLevel()==lastMove.getDestinationLevel(),"Last move of Hermes was not level neutral, as it is expected!");
+        if(game.findLastCommand() instanceof Move && game.findLastCommand().getPlayer().equals(this.getPlayer()) && ((Move) game.findLastCommand()).getDestinationLevel() != ((Move) game.findLastCommand()).getOriginLevel()){
+            Move lastMove = (Move) game.findLastCommand();
+            //Assert.isTrue(lastMove.getOriginLevel()==lastMove.getDestinationLevel(),"Last move of Hermes was not level neutral, as it is expected!");
 
             // return neighbouring spaces on same level only!
 
@@ -55,6 +55,7 @@ public class HERMES extends God {
 
             //remove all Coordinates where a worker is placed
             for(Coordinate coordinate : workerCoordinates){
+                System.out.println(coordinate);
                 allMoves2.remove(coordinate);
             }
 
@@ -62,30 +63,7 @@ public class HERMES extends God {
 
         //case Hermes has not moved yet
         else {
-            ActionCommand lastAction = game.getLastCommand();
-            Assert.isTrue(!lastAction.getPlayer().equals(this.getPlayer()), "[HERMES] Last command in history was not executed by another player as expected.!");
-
-            // return neighbouring spaces 'normally' (all possible levels)!
-
-            List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
-
-            // remove all Neighbouring Buildings which are too high (more than + 1) or blocked
-            for(Coordinate coordinate : allMoves){
-                if(field.getLevelOf(coordinate.getX(), coordinate.getY())  <= 1+ field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition()) && !field.getBuilding(coordinate.getX(),coordinate.getY()).isBlocked()){
-                    allMoves2.add(coordinate);
-                }
-            }
-
-            List<Coordinate> workerCoordinates = new ArrayList<>();
-            workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
-            workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
-            workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
-            workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
-
-            //remove all Coordinates where a worker is placed
-            for(Coordinate coordinate : workerCoordinates){
-                allMoves2.remove(coordinate);
-            }
+            allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
         }
         return allMoves2;
     }

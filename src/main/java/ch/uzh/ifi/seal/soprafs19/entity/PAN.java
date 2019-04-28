@@ -24,42 +24,6 @@ public class PAN extends God {
 
     public PAN(){}
 
-    @Override
-    public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
-        /*Field field = game.getField();
-
-        List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
-
-        // remove all Neighbouring Buildings which are too high
-        System.out.println("####### size of allMoves list: " + allMoves.size());
-        List<Coordinate> allMoves2 = new ArrayList<>();
-        for(Coordinate coordinate : allMoves){
-            System.out.println("##### coordinate: "+coordinate);
-            if(field.getLevelOf(coordinate.getX(), coordinate.getY())  <= 1+ field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition())){
-                allMoves2.add(coordinate);
-            }
-        }
-
-        return allMoves2;*/
-        return null;
-    }
-
-    @Override
-    public List<Coordinate> getPossibleBuilds(Game game, Worker selectedWorker) {
-        /*Field field = game.getField();
-
-        List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
-        List<Coordinate> allMoves2 = new ArrayList<>();
-        // remove all Neighbouring Buildings which are blocked
-        for(Coordinate coordinate : allMoves){
-            if(!field.getBuilding(coordinate.getX(), coordinate.getY()).isBlocked()){
-                allMoves2.add(coordinate);
-            }
-        }
-        return allMoves2;*/
-        return null;
-    }
-
     public Long getId() {
         return id;
     }

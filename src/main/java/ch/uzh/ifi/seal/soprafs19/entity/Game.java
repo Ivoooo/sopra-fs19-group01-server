@@ -28,6 +28,9 @@ public class Game implements Serializable {
     @Column
     private Long challengedUserId;
 
+    @ElementCollection
+    private List<String> legalActions = new ArrayList<>();
+
     @ManyToMany(mappedBy = "games", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     @Fetch(FetchMode.SUBSELECT)
     private List<Player> players = new ArrayList<>();
@@ -49,6 +52,10 @@ public class Game implements Serializable {
     // all getters
     public Long getId() {
         return id;
+    }
+
+    public List<String> getLegalActions() {
+        return legalActions;
     }
 
     public Field getField() {
@@ -79,13 +86,15 @@ public class Game implements Serializable {
         return challengedUserId;
     }
 
-
     public List<ActionCommand> getActionHistory() {
         return actionHistory;
     }
 
-    public ActionCommand getLastCommand(){
-        return this.actionHistory.get(this.actionHistory.size()-1);
+    public ActionCommand findLastCommand(){
+        if(this.actionHistory.size() > 0){return this.actionHistory.get(actionHistory.size()-1);}
+        else {
+            return null;
+        }
     }
 
 
@@ -129,6 +138,14 @@ public class Game implements Serializable {
 
     public void setActionHistory(List<ActionCommand> actionHistory) {
         this.actionHistory = actionHistory;
+    }
+
+    public void addToLegalActions(String action){
+        this.legalActions.add(action);
+    }
+
+    public void setLegalActions(List<String> legalActions) {
+        this.legalActions = legalActions;
     }
 
     public void setField(Field field) {

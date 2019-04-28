@@ -54,9 +54,7 @@ public class Building implements Serializable {
         return this.y;
     }
 
-    public int getLevel() {
-        return level;
-    }
+    public int getLevel() {return level;}
 
     public boolean isBlocked() {
         return blocked;

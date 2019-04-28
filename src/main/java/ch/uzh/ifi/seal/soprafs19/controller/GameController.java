@@ -186,13 +186,13 @@ public class GameController {
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/buildings")
     @ResponseBody
     Game putLevelUp(@PathVariable Long gameId, @RequestParam Long playerId, @RequestParam("x") Integer x, @RequestParam("y") Integer y,@RequestParam("buildDome")Boolean buildDome, HttpServletResponse response){
-        Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
+        Game game = this.gameRepository.findById(gameId).get();
+        //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
 
         Optional<Player> currentPlayer = this.playerService.getPlayerById(playerId);
         if(currentPlayer.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Player could not be identified. [putLevelUp()]");}
 
-        Field field = game.get().getField();
+        Field field = game.getField();
         if(currentPlayer.get().getGod().getClass().equals(ATLAS.class)){
             if(buildDome.equals(true)&& !field.getBuilding(x,y).isBlocked()){
                 field.getBuilding(x,y).setBlocked(true);
@@ -210,7 +210,7 @@ public class GameController {
         this.gameService.addCommandToHistory(buildId, gameId);
 
         Long otherPlayerId = null;
-        for(Player player: game.get().getPlayers()){
+        for(Player player: game.getPlayers()){
             if(!player.getId().equals(playerId)){
                 otherPlayerId = player.getId();
             }
@@ -218,13 +218,17 @@ public class GameController {
         response.setStatus(HttpServletResponse.SC_OK);
         if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
         Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
+        System.out.println("##### this is the other player. Workerlist: " + otherPlayer.getWorkerList() + ", ID: " + otherPlayer.getId() + ", God:" + otherPlayer.getGod());
 
-        if(otherPlayer.getGod().getPossibleMoves(game.get(),otherPlayer.getWorkerList().get(0)).size() ==0 &&  otherPlayer.getGod().getPossibleMoves(game.get(),otherPlayer.getWorkerList().get(1)).size()==0){
+        if(otherPlayer.getGod().getPossibleMoves(game,
+                otherPlayer.getWorkerList().get(0)).size() ==0 &&
+                otherPlayer.getGod().getPossibleMoves(game,
+                        otherPlayer.getWorkerList().get(1)).size()==0){
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         }
+        game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterBuild(game);
 
-
-        this.gameRepository.save(game.get());
+        this.gameRepository.save(game);
         return this.gameRepository.findById(gameId).get();
     }
 

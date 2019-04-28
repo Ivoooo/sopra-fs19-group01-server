@@ -9,6 +9,7 @@ import javax.persistence.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Entity
 public class God implements Serializable {
@@ -66,6 +67,11 @@ public class God implements Serializable {
         return allMoves2;
     }
 
+    public Game findLegalActionsAtBeginning(Game game){return game;}
+
+    public Game findLegalActionsAfterMove(Game game){return game;}
+
+    public Game findLegalActionsAfterBuild(Game game){return game;}
 
     public List<Coordinate> getPossibleMovesMinotaurOpponent(Game game, Worker selectedWorker) {
         Field field = game.getField();

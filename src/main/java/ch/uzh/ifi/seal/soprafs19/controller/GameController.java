@@ -231,28 +231,34 @@ public class GameController {
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/workers")
     @ResponseBody
     Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestBody Worker selectedWorker, HttpServletResponse response){
-        Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
+        Game game = this.gameRepository.findById(gameId).get();
+        //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
 
-        this.gameService.moveWorker(selectedWorker.getId(),x,y);
-        int originLevel;int destinationLevel;
-        originLevel = game.get().getField().getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition());
-        destinationLevel = game.get().getField().getLevelOf(x,y);
-        Long moveId = this.gameService.createMoveObject(playerId,selectedWorker.findXPosition(),selectedWorker.findYPosition(),x,y, originLevel, destinationLevel);
-        this.gameService.addCommandToHistory(moveId,gameId);
+        this.gameService.moveWorker(selectedWorker.getId(), x, y);
+        int originLevel;
+        int destinationLevel;
+        originLevel = game.getField().getLevelOf(selectedWorker.findXPosition(), selectedWorker.findYPosition());
+        destinationLevel = game.getField().getLevelOf(x, y);
+        Long moveId = this.gameService.createMoveObject(playerId, selectedWorker.findXPosition(), selectedWorker.findYPosition(), x, y, originLevel, destinationLevel);
+        this.gameService.addCommandToHistory(moveId, gameId);
 
         // if player which moved is pan, we need to check the winning condition
-        if(this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(PAN.class) && this.gameService.panWinCheck(moveId)){
+        if (this.playerService.getPlayerById(playerId).get().getGod() instanceof PAN && this.gameService.panWinCheck(moveId)) {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         }
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
-        if(this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(APOLLO.class)){
-            this.gameService.checkAndSwap(moveId, playerId, game.get());
+        if (this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(APOLLO.class)) {
+            this.gameService.checkAndSwap(moveId, playerId, game);
         }
 
+        game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterMove(game);
+
+        this.gameRepository.save(game);
         response.setStatus(HttpServletResponse.SC_OK);
-        if(game.get().getField().getLevelOf(x,y)==3){response.setStatus(HttpServletResponse.SC_ACCEPTED);} //TODO: change for godpower mode.
+        if (game.getField().getLevelOf(x, y) == 3) {
+            response.setStatus(HttpServletResponse.SC_ACCEPTED);
+        } //TODO: change for godpower mode.
         return this.gameRepository.findById(gameId).get();
     }
 

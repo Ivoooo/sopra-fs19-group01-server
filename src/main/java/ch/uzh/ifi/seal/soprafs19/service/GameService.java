@@ -185,14 +185,14 @@ public class GameService {
         field.getField().get(3).setLevel(3);
         field.getField().get(4).setLevel(4);
 
-        field.getField().get(5).setLevel(1); // (0,1)
+        field.getField().get(5).setLevel(0); // (0,1)
         field.getField().get(6).setLevel(1); // (1,1)
         field.getField().get(7).setLevel(2);
         field.getField().get(8).setLevel(1);
         field.getField().get(9).setLevel(0);
 
-        field.getField().get(10).setLevel(2);
-        field.getField().get(11).setLevel(2);
+        field.getField().get(10).setLevel(0); // (0,2)
+        field.getField().get(11).setLevel(1); // (1,2)
         field.getField().get(12).setLevel(2);
         field.getField().get(13).setLevel(3);
         field.getField().get(14).setLevel(4);

@@ -26,15 +26,20 @@ public class HERMES extends God {
 
     public HERMES(){}
 
+
+    /**
+     * Only two possibilities: Hermes has not moved yet and therefore can move normally or Hermes has moved but only on
+     * same level and therefore is still free to move horizontally
+     */
     @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
         List<Coordinate> allMoves2 = new ArrayList<>();
         Field field = game.getField();
 
-        //check if Hermes already moved once
-        if(game.findLastCommand() instanceof Move && game.findLastCommand().getPlayer().equals(this.getPlayer()) && ((Move) game.findLastCommand()).getDestinationLevel() != ((Move) game.findLastCommand()).getOriginLevel()){
-            Move lastMove = (Move) game.findLastCommand();
-            //Assert.isTrue(lastMove.getOriginLevel()==lastMove.getDestinationLevel(),"Last move of Hermes was not level neutral, as it is expected!");
+
+        //check if Hermes already moved once on same level
+        if(game.findLastCommand() instanceof Move && game.findLastCommand().getPlayer().equals(this.getPlayer()) && ((Move) game.findLastCommand()).getDestinationLevel() == ((Move) game.findLastCommand()).getOriginLevel()){
+            System.out.println("#### HERMES CASE 'HAS ALREADY MOVED ONCE'");
 
             // return neighbouring spaces on same level only!
 
@@ -63,9 +68,37 @@ public class HERMES extends God {
 
         //case Hermes has not moved yet
         else {
+            System.out.println("#### HERMES CASE 'HAS NOT MOVED YET'");
             allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
         }
         return allMoves2;
+    }
+    @Override
+    public Game findLegalActionsAtBeginning(Game game){
+        game.getLegalActions().removeAll(game.getLegalActions());
+        game.addToLegalActions("MOVE");
+        return game;
+    }
+    @Override
+    public Game findLegalActionsAfterMove(Game game){
+        Move lastMove = (Move) game.findLastCommand();
+        game.getLegalActions().removeAll(game.getLegalActions());
+
+        if(lastMove.getOriginLevel() != lastMove.getDestinationLevel()){
+            game.addToLegalActions("BUILD");
+        }
+
+        if(lastMove.getOriginLevel() == lastMove.getDestinationLevel()){
+            game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
+        }
+        return game;
+    }
+    @Override
+    public Game findLegalActionsAfterBuild(Game game){
+        game.getLegalActions().removeAll(game.getLegalActions());
+
+        game.addToLegalActions("FINISH");
+        return game;
     }
 
 

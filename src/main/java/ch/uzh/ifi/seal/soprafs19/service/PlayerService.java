@@ -132,8 +132,6 @@ public class PlayerService {
         workerRepository.save(worker2);
         player.addToWorkerList(worker1);
         player.addToWorkerList(worker2);
-        System.out.println("check workers place. Worker 1 X:" + worker1.getX() + ", Y: " + worker1.getY());
-        System.out.println("check workers place. Worker 2 X:" + worker2.getX() + ", Y: " + worker2.getY());
 
         playerRepository.save(player);
     }

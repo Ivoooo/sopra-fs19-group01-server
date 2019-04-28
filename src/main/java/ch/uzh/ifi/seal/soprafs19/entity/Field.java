@@ -82,7 +82,7 @@ public class Field implements Serializable {
                 return building;
             }
         }
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "building with given (x,y) was not found! [getLevelOf()]");
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "building with given (x,y) was not found! [getBuilding()]");
     }
 
     public Long getIde() {

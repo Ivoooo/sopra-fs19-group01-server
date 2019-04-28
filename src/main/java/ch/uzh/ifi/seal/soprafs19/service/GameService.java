@@ -148,6 +148,33 @@ public class GameService {
         return (move.getDestinationLevel() +2 <= move.getOriginLevel());
     }
 
+    public void checkAndSwap(Long moveId, Long playerId, Game game){
+        Move move = (Move) this.actionCommandRepository.findById(moveId).get();
+        Player otherPlayer = null;
+        for(Player player : game.getPlayers()){
+            if (!player.getId().equals(playerId)){
+                otherPlayer = player;
+            }
+        }
+        if(otherPlayer == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "other Player could not be identified. [checkSwap() Apollo,GameService]");
+        }
+        int destinationX =  move.getDestinationX();
+        int destinationY = move.getDestinationY();
+
+        Coordinate toBeChecked = new Coordinate(destinationX,destinationY);
+        List<Worker> opponentsWorker = otherPlayer.getWorkerList();
+
+        //check and swap
+        for(Worker worker: opponentsWorker){
+            if(toBeChecked.equals(worker.findPosition())){
+                worker.setX(move.getOriginX());
+                worker.setY(move.getOriginY());
+                break;
+            }
+        }
+    }
+
     public void replaceField(Long gameId){
         Game game = this.gameRepository.findById(gameId).get();
         Long fieldId = game.getField().getIde();

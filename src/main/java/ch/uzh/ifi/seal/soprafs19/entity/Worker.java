@@ -49,6 +49,8 @@ public class Worker implements Serializable {
         Coordinate coordinate4 = new Coordinate(this.findXPosition()-1, this.findYPosition()-0);
         Coordinate coordinate5 = new Coordinate(this.findXPosition()-0, this.findYPosition()-1);
         Coordinate coordinate6 = new Coordinate(this.findXPosition()-1, this.findYPosition()-1);
+        Coordinate coordinate7 = new Coordinate(this.findXPosition()+1, this.findYPosition()-1);
+        Coordinate coordinate8 = new Coordinate(this.findXPosition()-1, this.findYPosition()+1);
 
         positions.add(coordinate1);
         positions.add(coordinate2);
@@ -56,9 +58,11 @@ public class Worker implements Serializable {
         positions.add(coordinate4);
         positions.add(coordinate5);
         positions.add(coordinate6);
+        positions.add(coordinate7);
+        positions.add(coordinate8);
 
         //remove Coordinates outside the field
-        for(int i=5;i>=0;i--){
+        for(int i=7;i>=0;i--){
             if(positions.get(i).getX() < 0 || positions.get(i).getX() > 4 || positions.get(i).getY() < 0 || positions.get(i).getY() > 4){
                 positions.remove(i);
             }

@@ -185,12 +185,25 @@ public class GameController {
 
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/buildings")
     @ResponseBody
-    Game putLevelUp(@PathVariable Long gameId, @RequestParam Long playerId, @RequestParam("x") Integer x, @RequestParam("y") Integer y, HttpServletResponse response){
+    Game putLevelUp(@PathVariable Long gameId, @RequestParam Long playerId, @RequestParam("x") Integer x, @RequestParam("y") Integer y,@RequestParam("buildDome")Boolean buildDome, HttpServletResponse response){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
 
+        Optional<Player> currentPlayer = this.playerService.getPlayerById(playerId);
+        if(currentPlayer.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Player could not be identified. [putLevelUp()]");}
+
         Field field = game.get().getField();
-        field.getBuilding(x, y).levelUp();
+        if(currentPlayer.get().getGod().getClass().equals(ATLAS.class)){
+            if(buildDome.equals(true)&& !field.getBuilding(x,y).isBlocked()){
+                field.getBuilding(x,y).setBlocked(true);
+            }
+            else{
+                field.getBuilding(x,y).levelUp();
+            }
+        }
+        else{
+            field.getBuilding(x, y).levelUp();
+        }
         this.gameService.saveBuildings(field.getField());
 
         Long buildId = this.gameService.createBuildObject(playerId, x,y);
@@ -231,6 +244,11 @@ public class GameController {
         // if player which moved is pan, we need to check the winning condition
         if(this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(PAN.class) && this.gameService.panWinCheck(moveId)){
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
+        }
+
+        // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
+        if(this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(APOLLO.class)){
+            this.gameService.checkAndSwap(moveId, playerId, game.get());
         }
 
         response.setStatus(HttpServletResponse.SC_OK);

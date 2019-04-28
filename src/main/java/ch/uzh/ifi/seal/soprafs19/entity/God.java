@@ -118,24 +118,42 @@ public class God implements Serializable {
         return allMoves2;
     }
 
-    public Game findLegalActionsAtBeginning(Game game){return game;}
+    public Game findLegalActionsAtBeginning(Game game){
+        game.getLegalActions().removeAll(game.getLegalActions());
+        game.addToLegalActions("MOVE");
+        return game;}
 
-    public Game findLegalActionsAfterMove(Game game){return game;}
 
-    public Game findLegalActionsAfterBuild(Game game){return game;}
+    public Game findLegalActionsAfterMove(Game game){
+        game.getLegalActions().removeAll(game.getLegalActions());
+        game.addToLegalActions("BUILD");
+        return game;
+    }
+
+    public Game findLegalActionsAfterBuild(Game game){
+        game.getLegalActions().removeAll(game.getLegalActions());
+        game.addToLegalActions("FINISH");
+        return game;
+    }
 
     public List<Coordinate> getPossibleMovesMinotaurOpponent(Game game, Worker selectedWorker) {
+        System.out.println("\n ######## getPossibleMovesMinotaurOpponent for W_ID: " + selectedWorker.getId() +"\n");
         Field field = game.getField();
 
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
+        for(Coordinate coordinate : allMoves){
+            System.out.println("### Neighbouring Spaces of Worker X: " + coordinate.getX() + ", Y: " + coordinate.getY());
+        }
 
         // Minotaur can move its opponents workers into a neighbouring space of any level
         List<Coordinate> allMoves2 = new ArrayList<>();
         for(Coordinate coordinate : allMoves){
-            if(!field.getBuilding(coordinate.getX(),coordinate.getY()).isBlocked()){
+            if(!field.getBuilding(coordinate.getX(),coordinate.getY()).isBlocked() && field.getLevelOf(coordinate.getX(),coordinate.getY()) < 3){
+                System.out.println("###### one of the Coordinates which is not blocked X: " + coordinate.getX()+ ", Y: " + coordinate.getY());
                 allMoves2.add(coordinate);
             }
         }
+        System.out.println("\n");
 
         List<Coordinate> workerCoordinates = new ArrayList<>();
         workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
@@ -145,8 +163,11 @@ public class God implements Serializable {
 
         //remove all Coordinates where a worker is placed
         for(Coordinate coordinate : workerCoordinates){
+            System.out.println("###### coordinates of workers to be removed X: " + coordinate.getX()+ ", Y: " + coordinate.getY());
             allMoves2.remove(coordinate);
         }
+
+        System.out.println("\n###### MINOTAUR getPossibleMovesMinotaurOpponent FINISHED #####");
 
         return allMoves2;
     }

@@ -237,7 +237,7 @@ public class GameController {
     Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestBody Worker selectedWorker, HttpServletResponse response){
         Game game = this.gameRepository.findById(gameId).get();
         //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
-
+        response.setStatus(HttpServletResponse.SC_OK);
         this.gameService.moveWorker(selectedWorker.getId(), x, y);
         int originLevel;
         int destinationLevel;
@@ -248,8 +248,10 @@ public class GameController {
 
         // if player which moved is pan, we need to check the winning condition
         if (this.playerService.getPlayerById(playerId).get().getGod() instanceof PAN && this.gameService.panWinCheck(moveId)) {
+            System.out.println("\n\n###### PAN WINNING CONDITION FULFILLED!");
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         }
+
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
         if (this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(APOLLO.class)) {
@@ -259,8 +261,8 @@ public class GameController {
         game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterMove(game);
 
         this.gameRepository.save(game);
-        response.setStatus(HttpServletResponse.SC_OK);
-        if (game.getField().getLevelOf(x, y) == 3) {
+
+        if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         } //TODO: change for godpower mode.
         return this.gameRepository.findById(gameId).get();
@@ -289,16 +291,16 @@ public class GameController {
     @ResponseBody
     Game changeTurn(@PathVariable Long gameId, @RequestBody Map userToken, @RequestParam("userId") Long userId){
         this.userService.authenticate(userId, userToken.get("userToken").toString());
-        Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [changeTurn()]");}
+        Game game = this.gameRepository.findById(gameId).get();
         System.out.println("####### Controller Stage 1");
 
-        for(Player player: game.get().getPlayers()){
+        for(Player player: game.getPlayers()){
             if(!player.getId().equals(userId)){
                 System.out.println("####### turn change! current: "+userId + ", new: "+player.getId());
-                game.get().setCurrentPlayer(player.getId());}
+                game.setCurrentPlayer(player.getId());}
         }
-
+        game = this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);
+        this.gameRepository.save(game);
         return this.gameRepository.findById(gameId).get();
     }
 

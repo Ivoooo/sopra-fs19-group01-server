@@ -72,8 +72,9 @@ public class Field implements Serializable {
             if (building.findXPosition() == x && building.findYPosition() == y){
                 return building.getLevel();
             }
+
         }
-        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "building with given (x,y) was not found! [getLevelOf()]");
+        return null;
     }
 
     public Building getBuilding(int x, int y){

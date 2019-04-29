@@ -63,7 +63,6 @@ public class GameController {
     Game acceptChallenge(@RequestParam Long opponentId, @PathVariable Long gameId){
 
         Optional<Game> newGame = this.gameRepository.findById(gameId);
-
         if(newGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "game with given Id not found. [acceptChallenge()]");}
 
         //create and add owner Player
@@ -264,6 +263,7 @@ public class GameController {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         }
 
+        //TODO: if Minotaur moved in opponent worker's space, change coordinate that worker accordingly: does front end or back end has to implement it?
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
         if (this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(APOLLO.class)) {
@@ -274,9 +274,14 @@ public class GameController {
 
         this.gameRepository.save(game);
 
-        if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
+        /*if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         } //TODO: change for godpower mode.
+        */
+        //also the standard winning condition for every god
+        if(game.getField().getLevelOf(x,y)==3){
+            response.setStatus(HttpServletResponse.SC_ACCEPTED);
+        }
         return this.gameRepository.findById(gameId).get();
     }
 
@@ -284,14 +289,22 @@ public class GameController {
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     Game chooseGod(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map godName){
+        /*
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
-
-        if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
+        */
+        Game game = this.gameRepository.findById(gameId).get();
+        if(game.getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
 
         //check if a god has already been selected
         if(this.playerService.getPlayerById(playerId).get().getGod() == null) {
             this.playerService.createSpecialGodAndSet(playerId, godName.get("godName").toString());
+        }
+
+        Optional<Player> currentPlayer = this.playerService.getPlayerById(game.getCurrentPlayer());
+        if(!currentPlayer.isEmpty() && !(currentPlayer.get().getGod()==null)) {
+            game = this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);
+            this.gameRepository.save(game);
         }
 
         return this.gameRepository.findById(gameId).get();

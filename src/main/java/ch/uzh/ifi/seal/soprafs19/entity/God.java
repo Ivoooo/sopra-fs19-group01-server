@@ -4,6 +4,8 @@ import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
 import ch.uzh.ifi.seal.soprafs19.entity.Worker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import javax.persistence.*;
 import java.io.Serializable;
@@ -64,6 +66,17 @@ public class God implements Serializable {
                 allMoves2.add(coordinate);
             }
         }
+
+        List<Coordinate> workerCoordinates = new ArrayList<>();
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
+
+        //remove all Coordinates where a worker is placed
+        for(Coordinate coordinate : workerCoordinates){
+            allMoves2.remove(coordinate);
+        }
         return allMoves2;
     }
 
@@ -115,6 +128,17 @@ public class God implements Serializable {
                 allMoves2.add(coordinate);
             }
         }
+
+        List<Coordinate> workerCoordinates = new ArrayList<>();
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
+
+        //remove all Coordinates where a worker is placed
+        for(Coordinate coordinate : workerCoordinates){
+            allMoves2.remove(coordinate);
+        }
         return allMoves2;
     }
 
@@ -122,7 +146,6 @@ public class God implements Serializable {
         game.getLegalActions().removeAll(game.getLegalActions());
         game.addToLegalActions("MOVE");
         return game;}
-
 
     public Game findLegalActionsAfterMove(Game game){
         game.getLegalActions().removeAll(game.getLegalActions());
@@ -170,6 +193,53 @@ public class God implements Serializable {
         System.out.println("\n###### MINOTAUR getPossibleMovesMinotaurOpponent FINISHED #####");
 
         return allMoves2;
+    }
+
+    public void checkAthenaCondition(Game game, Long godsPlayerId, Worker selectedWorker, List<Coordinate> allMoves2){
+        List<ActionCommand> actionHistory = game.getActionHistory();
+        //checking if other player's god is ATHENA and if one of his workers moved up in last move
+        Player otherPlayer = null;
+        for(Player player : game.getPlayers()){
+            if (!player.getId().equals(godsPlayerId)){
+                otherPlayer = player;
+            }
+        }
+
+        if(otherPlayer == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "other Player could not be identified. [getPossibleMoves() Artemis]");
+        }
+
+
+        if(otherPlayer.getGod().getName().equals("ATHENA")){
+            //get the last Move action
+            Move lastAthenaMove = null;
+            int i = actionHistory.size()-1;
+            for(int j=i;j>=0;j--){
+                if(actionHistory.get(j).getPlayer().equals(otherPlayer)&& actionHistory.get(j).getClass().equals(Move.class)){
+                    lastAthenaMove = (Move)actionHistory.get(j);
+                    break;
+                }
+            }
+
+            //check if the worker moved up
+            if(lastAthenaMove != null){
+                int originLevel = ((Move) lastAthenaMove).getOriginLevel();
+                int destinationLevel = ((Move) lastAthenaMove).getDestinationLevel();
+
+                //if opponent's worker moved up, currentPlayer's worker can't
+                List<Coordinate> toRemove = new ArrayList<>();
+                if(destinationLevel > originLevel) {
+                    for (Coordinate coordinate : allMoves2) {
+                        if(game.getField().getLevelOf(coordinate.getX(),coordinate.getY())>game.getField().getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition())){
+                            toRemove.add(coordinate);
+                        }
+                    }
+                    for(Coordinate coordinate: toRemove){
+                        allMoves2.remove(coordinate);
+                    }
+                }
+            }
+        }
     }
 
 }

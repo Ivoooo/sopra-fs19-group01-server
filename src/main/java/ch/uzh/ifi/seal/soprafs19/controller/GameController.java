@@ -88,8 +88,8 @@ public class GameController {
         newGame.get().setStatus(GameStatus.RUNNING);
         newGame.get().setCurrentPlayer(newGame.get().getChallengedUserId());
 
-        Game newGame2 = this.playerService.getPlayerById(newGame.get().getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(newGame.get());
-        this.gameRepository.save(newGame2);
+
+        this.gameRepository.save(newGame.get());
 
         return this.gameRepository.findById(gameId).get();
     }

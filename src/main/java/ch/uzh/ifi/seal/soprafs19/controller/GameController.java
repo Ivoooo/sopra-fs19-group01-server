@@ -87,7 +87,9 @@ public class GameController {
         //game has started
         newGame.get().setStatus(GameStatus.RUNNING);
         newGame.get().setCurrentPlayer(newGame.get().getChallengedUserId());
-        this.gameRepository.save(newGame.get());
+
+        Game newGame2 = this.playerService.getPlayerById(newGame.get().getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(newGame.get());
+        this.gameRepository.save(newGame2);
 
         return this.gameRepository.findById(gameId).get();
     }
@@ -101,22 +103,31 @@ public class GameController {
         this.userService.authenticate(userId, userToken.get("userToken").toString());
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
+        Long opponentId = game.get().getChallengedUserId();
 
         if(game.get().getStatus().equals(GameStatus.RUNNING)){
             this.gameService.abandonGame(gameId);
+            User owner = this.userService.findUserByToken(game.get().getOwnerToken());
+            Optional<User> opponent = this.userService.getUser(opponentId);
+            opponent.get().setChallengedInGame(null);
+            owner.setChallengedInGame(null);
+            this.userService.saveUser(opponent.get());
+            this.userService.saveUser(owner);
         }
 
         if(game.get().getStatus().equals(GameStatus.PENDING)) {
-            Long opponentId = game.get().getChallengedUserId();
 
             // When Game challenge is rejected, challengedUser is no longer blocked for challenges
+            User owner = this.userService.findUserByToken(game.get().getOwnerToken());
             Optional<User> opponent = this.userService.getUser(opponentId);
             if (opponent.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [abandonGame()]");
             }
             this.gameService.deleteGameChallenge(gameId);
             opponent.get().setChallengedInGame(null);
+            owner.setChallengedInGame(null);
             this.userService.saveUser(opponent.get());
+            this.userService.saveUser(owner);
         }else {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Game to be deleted neither RUNNING nor PENDING.[abandonGame()]. status" + game.get().getStatus());}
     }
 
@@ -142,10 +153,11 @@ public class GameController {
         }
 
         if(opponent.get().getChallengedInGame()!= null){throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE,"User is already challenged!. [createGame()]");}
-
+        owner.get().setChallengedInGame(newGame.getId());
         newGame.setChallengedUserId(opponent.get().getId());
         opponent.get().setChallengedInGame(newGame.getId());
         this.userService.saveUser(opponent.get());
+        this.userService.saveUser(owner.get());
         this.gameRepository.save(newGame);
         return newGame;
     }

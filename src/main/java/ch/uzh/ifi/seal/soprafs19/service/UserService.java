@@ -60,6 +60,10 @@ public class UserService {
         if(!user.get().getToken().equals(token)){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authorized.FindById doesn't match token. [authenticate()]");}
     }
 
+    public User findUserByToken(String token){
+        return this.userRepository.findByToken(token).get();
+    }
+
     public User updateUser(User user, User changedUser) {
         if (changedUser.getUsername() != null && !changedUser.getUsername().isEmpty()) {
             user.setUsername(changedUser.getUsername());

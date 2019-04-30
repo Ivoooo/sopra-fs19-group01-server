@@ -91,7 +91,11 @@ public class GameService {
     }
 
     public Worker getWorker(Long workerId){
-        return this.workerRepository.findById(workerId).get();
+        Optional<Worker> worker = this.workerRepository.findById(workerId);
+        if(worker.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Worker with following id not found [getWorker()]. ID: " +workerId);
+        }
+        return worker.get();
     }
 
     public void setWorker(Long workerId, int x, int y){

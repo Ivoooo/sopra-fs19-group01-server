@@ -246,11 +246,11 @@ public class GameController {
     @RequestMapping(method = RequestMethod.POST, value = "/games/{gameId}/workers")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Game setWorkers(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestParam("workerId") Long workerId, @RequestParam("x") int x, @RequestParam("y") int y){
+    Game setWorkers(@PathVariable("gameId") Long gameId, @RequestParam("workerId") Long workerId, @RequestParam("x") int x, @RequestParam("y") int y){
         Game game = this.gameRepository.findById(gameId).get();
         Worker worker = this.gameService.getWorker(workerId);
         if(worker.getX() != -1 || worker.getY() != -1){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Worker already set. coordinate not on (-1,-1). [setWorkers()]");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Worker already set. coordinate not on (-1,-1). [setWorkers()]. workerId: " +workerId+", X: "+worker.getX()+", Y: "+worker.getY());
         }
 
         this.gameService.setWorker(workerId, x, y);

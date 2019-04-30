@@ -29,7 +29,6 @@ public class MINOTAUR extends God {
 
     @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
-        System.out.println("#### MINOTAUR GET POSSIBLE MOVES ####");
         Field field = game.getField();
 
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
@@ -56,27 +55,14 @@ public class MINOTAUR extends God {
 
 
         List<Coordinate> possibleMovesOpp1 = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,otherPlayer.getWorkerList().get(0));
-        System.out.println("### ID of W1: " + otherPlayer.getWorkerList().get(0).getId());
-
-        for (Coordinate coordinate : possibleMovesOpp1){
-            System.out.println("### Possible Opponent Moves W1. X: " + coordinate.getX() + ", Y: " + coordinate.getY());
-        }
-
         List<Coordinate> possibleMovesOpp2 = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,otherPlayer.getWorkerList().get(1));
-        System.out.println("################ \n");
-        System.out.println("### ID of W2: " + otherPlayer.getWorkerList().get(1).getId());
-        for (Coordinate coordinate : possibleMovesOpp2){
-            System.out.println("### Possible Opponent Moves W2. X: " + coordinate.getX() + ", Y: " + coordinate.getY());
-        }
 
         if(possibleMovesOpp1.size() != 0){
             allMoves2.add(otherPlayer.getWorkerList().get(0).findPosition());
         }
-
         if(possibleMovesOpp2.size() != 0){
             allMoves2.add(otherPlayer.getWorkerList().get(1).findPosition());
         }
-
         return allMoves2;
     }
 

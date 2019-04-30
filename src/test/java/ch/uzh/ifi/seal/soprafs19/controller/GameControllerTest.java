@@ -17,6 +17,7 @@ import com.fasterxml.jackson.core.json.UTF8JsonGenerator;
 import com.sun.jdi.StringReference;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.junit.Assert;
 import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -186,6 +187,15 @@ public class GameControllerTest {
                 .param("playerId", playerId)
                 .param("buildDome",buildDome))
                 .andExpect(status().is(status));
+    }
+
+    public void setWorker(String workerId, String x, String y) throws  Exception{
+        this.mvc.perform(post("/games/3/workers")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("workerId", workerId)
+                .param("x", x)
+                .param("y", y))
+                .andExpect(status().is(200));
     }
 
     @Test
@@ -394,6 +404,7 @@ public class GameControllerTest {
         player2.getWorkerList().get(0).move(4,1);
         player2.getWorkerList().get(1).move(0,1);
 
+
         //perform build
         this.performBuild("1","2","2", "false", 200);
     }
@@ -423,7 +434,7 @@ public class GameControllerTest {
         // 1) move player1's worker and build on position (1,4) --> player 2 cannot move his workers anymore
         this.performMove("1","2","3","4","2","4", 200);
 
-        this.performBuild("1","4","1","false", 200);
+        this.performBuild("1","4","1","false", 202);
 
         // 2) move one of the worker of player 1 on level 3
         this.performMove("1","1","3","4","2","3", 202);
@@ -673,6 +684,241 @@ public class GameControllerTest {
 
         //get all possible builds
         this.getAllPossibleBuilds("1", "4");
+
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void setWorkers() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        this.setWorker("4","0","0");
+        this.setWorker("5","1","0");
+        this.setWorker("7","0","4");
+        this.setWorker("8","1","4");
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getAllPossibleMovesAndBuildsHephaestus() throws Exception {
+        Map<String, String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
+
+        //chooseGod
+        //set god for player 1
+        this.setGodForPlayer("1", map.get("ownerToken"), "HEPHAESTUS");
+
+        //set god for player 2
+        this.setGodForPlayer("2", map.get("opponentToken"), "ATHENA");
+
+        this.setWorker("4","0","0");
+        this.setWorker("5","1","0");
+        this.setWorker("6","0","4");
+        this.setWorker("7","1","4");
+
+        this.getAllPossibleMoves("1", "4");
+        this.getAllPossibleBuilds("1","4");
+
+        Optional<Game> game = this.gameRepository.findById((long)3);
+        Player player1 = game.get().getPlayers().get(0);
+
+        player1.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        //perform move
+        this.performMove("1","0","1","4","0","0", 200);
+
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
+        this.performBuild("0", "0", "1","false",200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("BUILD") && game.get().getLegalActions().get(1).equals("FINISH"));
+
+        this.performBuild("0", "0", "1","false",200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+    }
+
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getAllPossibleMovesAndBuildsHermes() throws Exception {
+        Map<String, String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
+
+        //chooseGod
+        //set god for player 1
+        this.setGodForPlayer("1", map.get("ownerToken"), "HERMES");
+
+        //set god for player 2
+        this.setGodForPlayer("2", map.get("opponentToken"), "HERMES");
+
+        this.setWorker("4", "0", "0");
+        this.setWorker("5", "0", "4");
+        this.setWorker("6", "1", "0");
+        this.setWorker("7", "1", "4");
+
+        this.getAllPossibleMoves("1", "4");
+        this.getAllPossibleBuilds("1", "4");
+
+        Optional<Game> game = this.gameRepository.findById((long) 3);
+        Player player1 = game.get().getPlayers().get(0);
+
+        player1.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        //perform move
+        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE") && game.get().getLegalActions().get(1).equals("BUILD"));
+
+        this.getAllPossibleMoves("1", "4");
+
+        this.performBuild("0", "0", "1", "false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+        // player 2
+        Player player2 = game.get().getPlayers().get(1);
+
+        this.getAllPossibleMoves("2", "6");
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        this.performMove("2","0","0","6", "1", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getAllPossibleMovesAndBuildsMinotaur() throws Exception {
+        Map<String, String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
+
+        //chooseGod
+        //set god for player 1
+        this.setGodForPlayer("1", map.get("ownerToken"), "MINOTAUR");
+
+        //set god for player 2
+        this.setGodForPlayer("2", map.get("opponentToken"), "MINOTAUR");
+
+        this.setWorker("4", "0", "0");
+        this.setWorker("5", "0", "4");
+        this.setWorker("6", "1", "0");
+        this.setWorker("7", "1", "4");
+
+        this.getAllPossibleMoves("1", "4");
+        this.getAllPossibleBuilds("1", "4");
+
+        Optional<Game> game = this.gameRepository.findById((long) 3);
+        Player player1 = game.get().getPlayers().get(0);
+
+        player1.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
+        this.performBuild("0", "0", "1", "false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getAllPossibleMovesAndBuildsPan() throws Exception {
+        Map<String, String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
+
+        //chooseGod
+        //set god for player 1
+        this.setGodForPlayer("1", map.get("ownerToken"), "PAN");
+
+        //set god for player 2
+        this.setGodForPlayer("2", map.get("opponentToken"), "PAN");
+
+        this.setWorker("4", "0", "0");
+        this.setWorker("5", "0", "4");
+        this.setWorker("6", "1", "0");
+        this.setWorker("7", "1", "4");
+
+        this.getAllPossibleMoves("1", "4");
+        this.getAllPossibleBuilds("1", "4");
+
+        Optional<Game> game = this.gameRepository.findById((long) 3);
+        Player player1 = game.get().getPlayers().get(0);
+
+        player1.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
+        this.performBuild("0", "0", "1", "false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+        game.get().getField().getBuilding(0,0).setLevel(3);
+        Player player2 = game.get().getPlayers().get(1);
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        this.performMove("2", "0", "0", "6", "1", "0", 202);
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void getAllPossibleMovesAndBuildsPrometheus() throws Exception {
+        Map<String, String> map = this.setUpTwoUsers();
+
+        //create and start a game
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
+
+        //chooseGod
+        //set god for player 1
+        this.setGodForPlayer("1", map.get("ownerToken"), "PROMETHEUS");
+
+        //set god for player 2
+        this.setGodForPlayer("2", map.get("opponentToken"), "PROMETHEUS");
+
+        this.setWorker("4", "0", "0");
+        this.setWorker("5", "0", "4");
+        this.setWorker("6", "1", "0");
+        this.setWorker("7", "1", "4");
+
+        this.getAllPossibleMoves("1", "4");
+        this.getAllPossibleBuilds("1", "4");
+
+        Optional<Game> game = this.gameRepository.findById((long) 3);
+        Player player1 = game.get().getPlayers().get(0);
+
+        player1.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE")&& game.get().getLegalActions().get(1).equals("BUILD"));
+
+        this.performBuild("0", "1", "1", "false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
+        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
+        this.performBuild("0", "2", "1", "false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+
+        game.get().getField().getBuilding(2,0).setLevel(1);
+        Player player2 = game.get().getPlayers().get(1);
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE")&& game.get().getLegalActions().get(1).equals("BUILD"));
+
+        this.performMove("2", "2", "0", "6", "1", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
 
     }
 }

@@ -36,13 +36,10 @@ public class HERMES extends God {
         List<Coordinate> allMoves2 = new ArrayList<>();
         Field field = game.getField();
 
-
         //check if Hermes already moved once on same level
         if(game.findLastCommand() instanceof Move && game.findLastCommand().getPlayer().equals(this.getPlayer()) && ((Move) game.findLastCommand()).getDestinationLevel() == ((Move) game.findLastCommand()).getOriginLevel()){
-            System.out.println("#### HERMES CASE 'HAS ALREADY MOVED ONCE'");
 
             // return neighbouring spaces on same level only!
-
             List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
 
             // remove all which are blocked or not on same level
@@ -63,12 +60,9 @@ public class HERMES extends God {
                 System.out.println(coordinate);
                 allMoves2.remove(coordinate);
             }
-
         }
-
         //case Hermes has not moved yet
         else {
-            System.out.println("#### HERMES CASE 'HAS NOT MOVED YET'");
             allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
         }
         return allMoves2;

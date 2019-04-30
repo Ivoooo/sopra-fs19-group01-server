@@ -14,6 +14,7 @@ import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import com.fasterxml.jackson.core.json.UTF8JsonGenerator;
+import com.sun.jdi.StringReference;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Ignore;
@@ -142,6 +143,50 @@ public class GameControllerTest {
                 .andExpect(status().is(202));
     }
 
+    public void setGodForPlayer(String playerId, String token, String god) throws Exception {
+        this.mvc.perform(put("/games/3/gods")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", playerId)
+                .content("{\"userToken\": \"" + token + "\", \"godName\": "+ "\"" +god+ "\"" +"}"))
+                .andExpect(status().is(200));
+
+    }
+
+    public void getAllPossibleMoves(String playerId, String workerId) throws Exception {
+        this.mvc.perform(get("/games/3/workers")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId",playerId)
+                .param("workerId",workerId))
+                .andExpect(status().is(200));
+    }
+
+    public void getAllPossibleBuilds(String playerId, String workerId) throws Exception{
+        this.mvc.perform(get("/games/3/buildings")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", playerId)
+                .param("workerId",workerId))
+                .andExpect(status().is(200));
+    }
+
+    public void performMove(String playerId, String dX, String dY, String workerId, String oX, String oY, int status) throws Exception {
+        this.mvc.perform(put("/games/3/workers")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("playerId", playerId)
+                .param("x", dX)
+                .param("y", dY)
+                .content("{\"id\": \" "+ workerId +"\", \"x\": \"" +oX +"\", \"y\": \""+oY+"\"}"))
+                .andExpect(status().is(status));
+    }
+
+    public void performBuild(String x, String y, String playerId, String buildDome, int status) throws Exception {
+        this.mvc.perform(put("/games/3/buildings")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .param("x", x)
+                .param("y", y)
+                .param("playerId", playerId)
+                .param("buildDome",buildDome))
+                .andExpect(status().is(status));
+    }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
@@ -266,7 +311,7 @@ public class GameControllerTest {
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void setGodForPlayer() throws Exception{
+    public void setGodPlayer() throws Exception{
         Map<String, String> map = this.setUpTwoUsers();
 
         //Create and start a game with godpower
@@ -294,13 +339,7 @@ public class GameControllerTest {
         //Create and start game
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("x", "1")
-                .param("y", "1")
-                .content("{\"id\": \"4\", \"x\": \"0\", \"y\": \"0\"}"))
-                .andExpect(status().is(200));
+        this.performMove("1","1","1","4","0","0", 200);
 
     }
 
@@ -355,18 +394,13 @@ public class GameControllerTest {
         player2.getWorkerList().get(0).move(4,1);
         player2.getWorkerList().get(1).move(0,1);
 
-        this.mvc.perform(put("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("x", "1")
-                .param("y", "2")
-                .param("playerId", "2")
-                .param("buildDome","false"))
-                .andExpect(status().is(200));
+        //perform build
+        this.performBuild("1","2","2", "false", 200);
     }
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
-    public void gameOver() throws Exception{
+    public void gameOver() throws Exception {
         Map<String,String> map = this.setUpTwoUsers();
 
         //create and start a game
@@ -387,30 +421,12 @@ public class GameControllerTest {
 
         //winning conditions
         // 1) move player1's worker and build on position (1,4) --> player 2 cannot move his workers anymore
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("x", "2")
-                .param("y", "3")
-                .content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"4\"}"))
-                .andExpect(status().is(200));
+        this.performMove("1","2","3","4","2","4", 200);
 
-        this.mvc.perform(put("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("x", "1")
-                .param("y", "4")
-                .param("playerId", "1")
-                .param("buildDome","false"))
-                .andExpect(status().is(202));
+        this.performBuild("1","4","1","false", 200);
 
         // 2) move one of the worker of player 1 on level 3
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("x", "1")
-                .param("y", "3")
-                .content("{\"id\": \"4\", \"x\": \"2\", \"y\": \"3\"}"))
-                .andExpect(status().is(202));
+        this.performMove("1","1","3","4","2","3", 202);
     }
 
     @Test
@@ -435,18 +451,10 @@ public class GameControllerTest {
         player2.getWorkerList().get(1).move(0,4);
 
         //get all possible moves
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1", "4");
 
         //get all possible builds
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
     }
 
     @Test
@@ -459,18 +467,10 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"ATLAS\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("1",map.get("ownerToken"),"ATLAS");
 
-        //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATHENA\"}"))
-                .andExpect(status().is(200));
+        //set god for player 2
+        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -486,28 +486,11 @@ public class GameControllerTest {
         player2.getWorkerList().get(1).move(0,4);
 
         //get all possible moves
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
-
-        /*
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("x", "1")
-                .param("y", "1")
-                .content("{\"id\": \"4\", \"x\": \"0\", \"y\": \"0\"}"))
-                .andExpect(status().is(200));
-        */
+        this.getAllPossibleMoves("1","4");
 
         //get all possible builds
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
+
     }
 
     @Test
@@ -520,18 +503,12 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"DEMETER\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("1",map.get("ownerToken"),"DEMETER");
+
 
         //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATHENA\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
+
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -547,49 +524,25 @@ public class GameControllerTest {
         player2.getWorkerList().get(1).move(1,4);
 
         //get all possible moves
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
 
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .param("x", "2")
-                .param("y", "3")
-                .content("{\"id\": \"7\", \"x\": \"1\", \"y\": \"4\"}"))
-                .andExpect(status().is(200));
+        // perform move
+        this.performMove("2","2","3","7", "1","4", 200);
+
 
         //get all possible moves after opponent with god ATHENA moved up
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
 
         //get all possible builds
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
+
 
         // perform first build
-        this.mvc.perform(put("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("x", "1")
-                .param("y", "1")
-                .param("playerId", "1")
-                .param("buildDome","false"))
-                .andExpect(status().is(200));
+        this.performBuild("1","1","1","false", 200);
 
         //get all possible builds for optional second build
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
+
     }
 
     @Test
@@ -602,18 +555,10 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"ARTEMIS\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("1",map.get("ownerToken"),"ARTEMIS");
 
         //set god for player 2
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATHENA\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -629,49 +574,24 @@ public class GameControllerTest {
         player2.getWorkerList().get(1).move(1,4);
 
         //get all possible moves
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
+
 
         //perform first move
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("x", "1")
-                .param("y", "1")
-                .content("{\"id\": \"4\", \"x\": \"1\", \"y\": \"0\"}"))
-                .andExpect(status().is(200));
+        this.performMove("1","1","1","4", "1","0", 200);
 
         //get all possible moves for optional second move
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
 
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .param("x", "2")
-                .param("y", "3")
-                .content("{\"id\": \"7\", \"x\": \"1\", \"y\": \"4\"}"))
-                .andExpect(status().is(200));
+        this.performMove("2","2","3","7", "1","4", 200);
 
         //get all possible moves after opponent with god ATHENA moved up
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
+
 
         //get all possible builds
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
+
     }
 
     @Test
@@ -684,18 +604,10 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"APOLLO\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("1",map.get("ownerToken"),"APOLLO");
 
         //set god for player 2
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATHENA\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -711,43 +623,20 @@ public class GameControllerTest {
         player2.getWorkerList().get(1).move(1,4);
 
         //get all possible moves
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
 
         //perform first move
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("x", "1")
-                .param("y", "1")
-                .content("{\"id\": \"4\", \"x\": \"1\", \"y\": \"0\"}"))
-                .andExpect(status().is(200));
+        this.performMove("1","1","1","4", "1","0", 200);
 
         //opponent performs move with Godpower ATHENA
-        this.mvc.perform(put("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .param("x", "2")
-                .param("y", "3")
-                .content("{\"id\": \"7\", \"x\": \"1\", \"y\": \"4\"}"))
-                .andExpect(status().is(200));
+        this.performMove("2","2","3","7", "1","4", 200);
 
         //get all possible moves after opponent with god ATHENA moved up
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
 
         //get all possible builds
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .param("workerId","4"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
+
     }
 
     @Test
@@ -760,18 +649,11 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"APOLLO\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("1",map.get("ownerToken"),"ATHENA");
 
         //set god for player 2
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATHENA\"}"))
-                .andExpect(status().is(200));
+        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
+
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -787,19 +669,10 @@ public class GameControllerTest {
         player2.getWorkerList().get(1).move(1,4);
 
         //get all possible moves
-        this.mvc.perform(get("/games/3/workers")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId","2")
-                .param("workerId","7"))
-                .andExpect(status().is(200));
+        this.getAllPossibleMoves("1","4");
 
         //get all possible builds
-        this.mvc.perform(get("/games/3/buildings")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .param("workerId","7"))
-                .andExpect(status().is(200));
+        this.getAllPossibleBuilds("1", "4");
+
     }
 }
-
-

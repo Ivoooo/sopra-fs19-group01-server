@@ -90,6 +90,16 @@ public class GameService {
         this.playerRepository.save(player);
     }
 
+    public Worker getWorker(Long workerId){
+        return this.workerRepository.findById(workerId).get();
+    }
+
+    public void setWorker(Long workerId, int x, int y){
+        Worker worker = this.workerRepository.findById(workerId).get();
+        worker.move(x,y);
+        this.workerRepository.save(worker);
+    }
+
     public Long createBuildObject(Long playerId, int x, int y){
         Build build = new Build(x, y);
         build.setPlayer(this.playerRepository.findById(playerId).get());

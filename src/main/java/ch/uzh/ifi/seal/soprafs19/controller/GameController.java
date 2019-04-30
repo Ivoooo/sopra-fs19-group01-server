@@ -243,6 +243,27 @@ public class GameController {
         return this.gameRepository.findById(gameId).get();
     }
 
+    @RequestMapping(method = RequestMethod.POST, value = "/games/{gameId}/workers")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    Game setWorkers(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestParam("workerId") Long workerId, @RequestParam("x") int x, @RequestParam("y") int y){
+        Game game = this.gameRepository.findById(gameId).get();
+        Worker worker = this.gameService.getWorker(workerId);
+        if(worker.getX() != -1 || worker.getY() != -1){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Worker already set. coordinate not on (-1,-1). [setWorkers()]");
+        }
+
+        this.gameService.setWorker(workerId, x, y);
+
+        if(game.getLegalActions().size() == 0){
+            this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);
+        }
+
+        this.gameRepository.save(game);
+
+        return this.gameRepository.findById(gameId).get();
+    }
+
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/workers")
     @ResponseBody
     Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestBody Worker selectedWorker, HttpServletResponse response){
@@ -339,5 +360,8 @@ public class GameController {
         this.gameService.replaceField(gameId);
         return this.gameRepository.findById(gameId).get();
     }
+
+
+
 }
 

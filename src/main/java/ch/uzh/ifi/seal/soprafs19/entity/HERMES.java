@@ -65,6 +65,8 @@ public class HERMES extends God {
         else {
             allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
         }
+        // check athena condition
+        this.checkAthenaCondition(game, this.getPlayer().getId(), selectedWorker, allMoves2);
         return allMoves2;
     }
 

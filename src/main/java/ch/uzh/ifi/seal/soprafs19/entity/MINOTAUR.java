@@ -63,6 +63,9 @@ public class MINOTAUR extends God {
         if(possibleMovesOpp2.size() != 0){
             allMoves2.add(otherPlayer.getWorkerList().get(1).findPosition());
         }
+
+        // check athena condition
+        this.checkAthenaCondition(game, this.getPlayer().getId(), selectedWorker, allMoves2);
         return allMoves2;
     }
 

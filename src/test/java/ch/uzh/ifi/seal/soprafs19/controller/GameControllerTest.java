@@ -537,19 +537,19 @@ public class GameControllerTest {
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
         //get all possible moves
-        this.getAllPossibleMoves("1","4");
+        this.getAllPossibleMoves("2","7");
 
-        this.performMove("2", "2", "0", "6", "1", "0", 200);
+        this.performMove("2", "2", "3", "7", "1", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
-        this.getAllPossibleBuilds("1", "4");
+        this.getAllPossibleBuilds("2", "7");
 
         // player with god athena moves up
         this.performMove("1","1","1","4", "0","0", 200);
 
         //get all possible moves
-        this.getAllPossibleMoves("1","4");
+        this.getAllPossibleMoves("2","7");
 
     }
 

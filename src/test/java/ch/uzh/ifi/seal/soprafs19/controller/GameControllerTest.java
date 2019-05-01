@@ -442,6 +442,42 @@ public class GameControllerTest {
 
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void gameOverGodPower() throws Exception{
+        Map<String,String> map = this.setUpTwoUsers();
+
+        this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
+
+        //set god for player 1
+        this.setGodForPlayer("1", map.get("ownerToken"), "PAN");
+
+        //set god for player 2
+        this.setGodForPlayer("2", map.get("opponentToken"), "ATHENA");
+
+        //set field
+        Optional<Game> game = this.gameRepository.findById((long)3);
+        game.get().getField().getBuilding(2,0).setLevel(2);
+        game.get().getField().getBuilding(3,0).setLevel(3);
+        game.get().getField().getBuilding(3,1).setLevel(4);
+        game.get().getField().getBuilding(2,1).setLevel(4);
+        game.get().getField().getBuilding(1,1).setLevel(1);
+        game.get().getField().getBuilding(0,1).setLevel(2);
+        game.get().getField().getBuilding(0,2).setLevel(1);
+
+        this.setWorker("4", "0", "0");
+        this.setWorker("5", "2", "0");
+        this.setWorker("6", "0", "2");
+        this.setWorker("7", "1", "4");
+
+        //special winning condition for player1: moving straight two level down
+        this.performMove("1","1","0","5","2","0", 202);
+
+        //special winning condition for player2: moving 1 level up, if player1 workers cannot move horizontal, player2 wins
+        this.performMove("2","0","1","6","0","2", 200);
+        this.performBuild("0","2","2","false",202);
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getAllPossibleMovesAndBuilds() throws Exception{
         Map<String,String> map = this.setUpTwoUsers();
 

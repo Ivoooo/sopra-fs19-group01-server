@@ -514,10 +514,10 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.setGodForPlayer("1",map.get("ownerToken"),"ATLAS");
+        this.setGodForPlayer("2",map.get("ownerToken"),"ATLAS");
 
         //set god for player 2
-        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
+        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -526,17 +526,30 @@ public class GameControllerTest {
 
         Optional<Game> game = this.gameRepository.findById((long)3);
         Player player1 = game.get().getPlayers().get(0);
-        player1.getWorkerList().get(0).move(2,4);
-        player1.getWorkerList().get(1).move(3,1);
+        player1.getWorkerList().get(0).move(0,0);
+        player1.getWorkerList().get(1).move(1,0);
+
         Player player2 = game.get().getPlayers().get(1);
-        player2.getWorkerList().get(0).move(4,1);
+        player2.getWorkerList().get(0).move(1,4);
         player2.getWorkerList().get(1).move(0,4);
+
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
         //get all possible moves
         this.getAllPossibleMoves("1","4");
 
+        this.performMove("2", "2", "0", "6", "1", "0", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
         //get all possible builds
         this.getAllPossibleBuilds("1", "4");
+
+        // player with god athena moves up
+        this.performMove("1","1","1","4", "0","0", 200);
+
+        //get all possible moves
+        this.getAllPossibleMoves("1","4");
 
     }
 
@@ -550,11 +563,11 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.setGodForPlayer("1",map.get("ownerToken"),"DEMETER");
+        this.setGodForPlayer("2",map.get("ownerToken"),"DEMETER");
 
 
         //set god for player 1
-        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
+        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
 
 
         //set field
@@ -564,32 +577,44 @@ public class GameControllerTest {
 
         Optional<Game> game = this.gameRepository.findById((long)3);
         Player player1 = game.get().getPlayers().get(0);
-        player1.getWorkerList().get(0).move(1,0);
-        player1.getWorkerList().get(1).move(3,1);
+        player1.getWorkerList().get(0).move(0,0);
+        player1.getWorkerList().get(1).move(1,0);
         Player player2 = game.get().getPlayers().get(1);
-        player2.getWorkerList().get(0).move(4,1);
+        player2.getWorkerList().get(0).move(0,4);
         player2.getWorkerList().get(1).move(1,4);
 
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
         //get all possible moves
-        this.getAllPossibleMoves("1","4");
+        this.getAllPossibleMoves("2","7");
 
         // perform move
         this.performMove("2","2","3","7", "1","4", 200);
 
-
-        //get all possible moves after opponent with god ATHENA moved up
-        this.getAllPossibleMoves("1","4");
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
-        this.getAllPossibleBuilds("1", "4");
-
+        this.getAllPossibleBuilds("2", "7");
 
         // perform first build
-        this.performBuild("1","1","1","false", 200);
+        this.performBuild("3","2","2","false", 200);
+
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("BUILD") && game.get().getLegalActions().get(1).equals("FINISH"));
 
         //get all possible builds for optional second build
         this.getAllPossibleBuilds("1", "4");
 
+        // perform second build
+        this.performBuild("2","2","2","false", 200);
+
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+        // player with god athena moves up
+        this.performMove("1","1","1","4", "0","0", 200);
+
+        //get all possible moves after athena moved up
+        this.getAllPossibleMoves("2","7");
     }
 
     @Test
@@ -602,10 +627,10 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.setGodForPlayer("1",map.get("ownerToken"),"ARTEMIS");
+        this.setGodForPlayer("2",map.get("ownerToken"),"ARTEMIS");
 
         //set god for player 2
-        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
+        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -614,31 +639,38 @@ public class GameControllerTest {
 
         Optional<Game> game = this.gameRepository.findById((long)3);
         Player player1 = game.get().getPlayers().get(0);
-        player1.getWorkerList().get(0).move(1,0);
-        player1.getWorkerList().get(1).move(3,1);
+        player1.getWorkerList().get(0).move(0,0);
+        player1.getWorkerList().get(1).move(1,0);
         Player player2 = game.get().getPlayers().get(1);
-        player2.getWorkerList().get(0).move(4,1);
+        player2.getWorkerList().get(0).move(0,4);
         player2.getWorkerList().get(1).move(1,4);
 
-        //get all possible moves
-        this.getAllPossibleMoves("1","4");
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
+        //get all possible moves
+        this.getAllPossibleMoves("2","7");
 
         //perform first move
-        this.performMove("1","1","1","4", "1","0", 200);
+        this.performMove("2","2","3","7", "1","4", 200);
+
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE") && game.get().getLegalActions().get(1).equals("BUILD"));
 
         //get all possible moves for optional second move
         this.getAllPossibleMoves("1","4");
 
-        this.performMove("2","2","3","7", "1","4", 200);
+        this.performMove("2","2","2","7", "2","3", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
+
+        // perform first build
+        this.performBuild("3","2","2","false",200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+        // player with god athena moves up
+        this.performMove("1","1","1","4", "0","0", 200);
 
         //get all possible moves after opponent with god ATHENA moved up
-        this.getAllPossibleMoves("1","4");
-
-
-        //get all possible builds
-        this.getAllPossibleBuilds("1", "4");
-
+        this.getAllPossibleMoves("2","7");
     }
 
     @Test
@@ -651,10 +683,10 @@ public class GameControllerTest {
 
         //chooseGod
         //set god for player 1
-        this.setGodForPlayer("1",map.get("ownerToken"),"APOLLO");
+        this.setGodForPlayer("2",map.get("ownerToken"),"APOLLO");
 
         //set god for player 2
-        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
+        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -663,27 +695,34 @@ public class GameControllerTest {
 
         Optional<Game> game = this.gameRepository.findById((long)3);
         Player player1 = game.get().getPlayers().get(0);
-        player1.getWorkerList().get(0).move(1,0);
-        player1.getWorkerList().get(1).move(3,1);
+        player1.getWorkerList().get(0).move(0,0);
+        player1.getWorkerList().get(1).move(2,3);
+
         Player player2 = game.get().getPlayers().get(1);
-        player2.getWorkerList().get(0).move(1,1);
+        player2.getWorkerList().get(0).move(0,4);
         player2.getWorkerList().get(1).move(1,4);
 
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
         //get all possible moves
-        this.getAllPossibleMoves("1","4");
+        this.getAllPossibleMoves("2","7");
 
         //perform first move
-        this.performMove("1","1","1","4", "1","0", 200);
-
-        //opponent performs move with Godpower ATHENA
         this.performMove("2","2","3","7", "1","4", 200);
-
-        //get all possible moves after opponent with god ATHENA moved up
-        this.getAllPossibleMoves("1","4");
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
-        this.getAllPossibleBuilds("1", "4");
+        this.getAllPossibleBuilds("2", "7");
 
+        this.performBuild("3","3","2","false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+        //opponent performs move with Godpower ATHENA
+        this.performMove("1","1","1","4", "0","0", 200);
+
+        //get all possible moves after opponent with god ATHENA moved up
+        this.getAllPossibleMoves("2","7");
     }
 
     @Test
@@ -715,11 +754,26 @@ public class GameControllerTest {
         player2.getWorkerList().get(0).move(1,1);
         player2.getWorkerList().get(1).move(1,4);
 
+        player2.getGod().findLegalActionsAtBeginning(game.get());
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+
         //get all possible moves
-        this.getAllPossibleMoves("1","4");
+        this.getAllPossibleMoves("2","7");
+
+        //perform first move
+        this.performMove("2","2","3","7", "1","4", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
-        this.getAllPossibleBuilds("1", "4");
+        this.getAllPossibleBuilds("2", "7");
+
+        //perform build
+        this.performBuild("3","3","2","false", 200);
+        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
+
+
+        //get all possible moves after opponent with god ATHENA moved up
+        this.getAllPossibleMoves("1","4");
 
     }
 

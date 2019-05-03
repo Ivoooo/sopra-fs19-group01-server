@@ -334,6 +334,11 @@ public class GameControllerTest {
         //Create and start game
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
+        Optional<Game> game = this.gameRepository.findById((long)3);
+        Player player1 = game.get().getPlayers().get(0);
+        player1.getWorkerList().get(0).move(0,0);
+
+
         this.performMove("1","1","1","4", 200);
 
     }
@@ -945,6 +950,8 @@ public class GameControllerTest {
         player2.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
+        game.get().getField().getBuilding(1,0).setLevel(2);
+        game.get().getField().getBuilding(0,0).setLevel(0);
         this.performMove("2", "0", "0", "6", 202);
     }
 

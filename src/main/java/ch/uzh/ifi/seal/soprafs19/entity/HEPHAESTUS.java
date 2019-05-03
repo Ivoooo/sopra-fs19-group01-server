@@ -51,18 +51,6 @@ public class HEPHAESTUS extends God{
     }
 
     @Override
-    public Game findLegalActionsAtBeginning(Game game){
-        game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("MOVE");
-        return game;
-    }
-    @Override
-    public Game findLegalActionsAfterMove(Game game){
-        game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("BUILD");
-        return game;
-    }
-    @Override
     public Game findLegalActionsAfterBuild(Game game){
         game.getLegalActions().removeAll(game.getLegalActions());
         ActionCommand lastCommand = game.findLastCommand();
@@ -87,13 +75,5 @@ public class HEPHAESTUS extends God{
             }
         }
         return game;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
     }
 }

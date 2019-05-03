@@ -26,27 +26,19 @@ public class PROMETHEUS extends God{
 
     @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
-        System.out.println("\n ######## PROMETHEUS getPossibleMoves HERE ######");
         List<Coordinate> allMoves2;
         Field field = game.getField();
 
         if( game.findLastCommand() instanceof Build && game.findLastCommand().getPlayer().equals(this.getPlayer())){
-            System.out.println("\n ######## CASE 'Player did a Build before' ######\n");
             allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
-            for (Coordinate coordinate : allMoves2){
-                System.out.println("############ getPossibleMovesBasic X: " + coordinate.getX() + ", Y: " + coordinate.getY());
-            }
-            System.out.println("\n\n");
             List<Coordinate> allMoves1 = List.copyOf(allMoves2);
 
             //remove all which are upwards
             for (Coordinate coordinate : allMoves1){
                 if(field.getLevelOf(coordinate.getX(),coordinate.getY()) > field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition())){
-                    System.out.println("##### Coordinates to be removed because upwards. X: " + coordinate.getX() + ", Y: " + coordinate.getY());
                     allMoves2.remove(coordinate);
                 }
             }
-
         }
         else {
             allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
@@ -61,14 +53,10 @@ public class PROMETHEUS extends God{
         game.getLegalActions().removeAll(game.getLegalActions());
         game.addToLegalActions("MOVE");
         game.addToLegalActions("BUILD");
-        return game;}
-
-    @Override
-    public Game findLegalActionsAfterMove(Game game){
-        game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("BUILD");
         return game;
     }
+
+
     @Override
     public Game findLegalActionsAfterBuild(Game game){
         game.getLegalActions().removeAll(game.getLegalActions());
@@ -90,11 +78,4 @@ public class PROMETHEUS extends God{
         return game;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
 }

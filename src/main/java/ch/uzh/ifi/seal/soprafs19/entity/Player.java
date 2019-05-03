@@ -74,10 +74,6 @@ public class Player implements Serializable {
         this.god = god;
     }
 
-    /*public void setSelectedWorker(Worker selectedWorker) {
-        this.selectedWorker = selectedWorker;
-    }*/
-
     public void setGames(List<Game> games) {
         this.games = games;
     }

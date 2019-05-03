@@ -994,6 +994,8 @@ public class GameControllerTest {
         this.performBuild("0", "1", "1", "false", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
+        this.getAllPossibleMoves("1", "4");
+
         this.performMove("1", "0", "1", "4", "0", "0", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
@@ -1008,7 +1010,5 @@ public class GameControllerTest {
 
         this.performMove("2", "2", "0", "6", "1", "0", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
-
-
     }
 }

@@ -28,6 +28,11 @@ public class God implements Serializable {
     @JsonIgnore
     private Player player;
 
+    public Long getId() {
+        return id;
+    }
+
+
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker){
         Field field = game.getField();
 

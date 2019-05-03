@@ -35,30 +35,4 @@ public class PAN extends God {
         return allMoves2;
     }
 
-    @Override
-    public Game findLegalActionsAtBeginning(Game game){
-        game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("MOVE");
-        return game;
-    }
-    @Override
-    public Game findLegalActionsAfterMove(Game game){
-        game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("BUILD");
-        return game;
-    }
-    @Override
-    public Game findLegalActionsAfterBuild(Game game){
-        game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("FINISH");
-        return game;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
 }

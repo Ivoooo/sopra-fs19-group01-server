@@ -144,8 +144,13 @@ public class DEMETER extends God{
         return game;
     }
 
-    public Long getId() {return id;}
-
-    public String getName() {return name;}
+    @Override
+    public Long getId(){
+        return this.id;
+    }
+    @Override
+    public String getName(){
+        return this.name;
+    }
 
 }

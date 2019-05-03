@@ -26,6 +26,15 @@ public class HEPHAESTUS extends God{
     public HEPHAESTUS(){}
 
     @Override
+    public Long getId(){
+        return this.id;
+    }
+    @Override
+    public String getName(){
+        return this.name;
+    }
+
+    @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
         //basic possible moves
         List<Coordinate> allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);

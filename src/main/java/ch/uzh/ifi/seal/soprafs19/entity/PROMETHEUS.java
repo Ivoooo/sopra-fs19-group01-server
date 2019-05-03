@@ -56,6 +56,14 @@ public class PROMETHEUS extends God{
         return game;
     }
 
+    @Override
+    public Long getId(){
+        return this.id;
+    }
+    @Override
+    public String getName(){
+        return this.name;
+    }
 
     @Override
     public Game findLegalActionsAfterBuild(Game game){

@@ -229,7 +229,7 @@ public class GameController {
         response.setStatus(HttpServletResponse.SC_OK);
         if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
         Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
-        System.out.println("##### this is the other player. Workerlist: " + otherPlayer.getWorkerList() + ", ID: " + otherPlayer.getId() + ", God:" + otherPlayer.getGod());
+
 
         if(otherPlayer.getGod().getPossibleMoves(game,
                 otherPlayer.getWorkerList().get(0)).size() ==0 &&
@@ -266,10 +266,40 @@ public class GameController {
 
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/workers")
     @ResponseBody
-    Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestBody Worker selectedWorker, HttpServletResponse response){
+    Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestParam Long selectedWorkerId, HttpServletResponse response){
         Game game = this.gameRepository.findById(gameId).get();
+        Player currentPlayer = this.playerService.getPlayerById(playerId).get();
+
         //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
         response.setStatus(HttpServletResponse.SC_OK);
+
+        // Minotaur moves opponent
+        Coordinate destination = new Coordinate(x,y);
+        if(currentPlayer.getGod() instanceof MINOTAUR && this.gameService.getWorkerPlaces(gameId).contains(destination)){
+            Long otherPlayerId = null;
+            for(Player player: game.getPlayers()){
+                if(!player.getId().equals(playerId)){
+                    otherPlayerId = player.getId();
+                }
+            }
+            response.setStatus(HttpServletResponse.SC_OK);
+            if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
+            Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
+
+            Worker opponentWorker2Move = game.findWorkerByXY(x,y);
+            List<Coordinate> possibleNewSPaces = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,opponentWorker2Move);
+            Coordinate newSpace = null;
+            if(possibleNewSPaces.size() > 0){
+                Random rand = new Random();
+                newSpace = possibleNewSPaces.get(rand.nextInt(possibleNewSPaces.size()));
+            }
+            else {throw new ResponseStatusException(HttpStatus.CONFLICT,"Seems like opponent cannot move. [putMove()]");}
+
+            opponentWorker2Move.move(newSpace.getX(), newSpace.getY());
+            this.gameService.saveWorker(opponentWorker2Move);
+        }
+
+        Worker selectedWorker = this.gameService.getWorker(selectedWorkerId);
         this.gameService.moveWorker(selectedWorker.getId(), x, y);
         int originLevel;
         int destinationLevel;
@@ -279,26 +309,27 @@ public class GameController {
         this.gameService.addCommandToHistory(moveId, gameId);
 
         // if player which moved is pan, we need to check the winning condition
-        if (this.playerService.getPlayerById(playerId).get().getGod() instanceof PAN && this.gameService.panWinCheck(moveId)) {
+        if (currentPlayer.getGod() instanceof PAN && this.gameService.panWinCheck(moveId)) {
             System.out.println("\n\n###### PAN WINNING CONDITION FULFILLED!");
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         }
 
-        //TODO: if Minotaur moved in opponent worker's space, change coordinate that worker accordingly: does front end or back end has to implement it?
+
+
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
-        if (this.playerService.getPlayerById(playerId).get().getGod().getClass().equals(APOLLO.class)) {
+        if (currentPlayer.getGod().getClass().equals(APOLLO.class)) {
             this.gameService.checkAndSwap(moveId, playerId, game);
         }
 
-        game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterMove(game);
+        game = currentPlayer.getGod().findLegalActionsAfterMove(game);
 
         this.gameRepository.save(game);
 
-        /*if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
+        if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         } //TODO: change for godpower mode.
-        */
+
         //also the standard winning condition for every god
         if(game.getField().getLevelOf(x,y)==3){
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
@@ -332,11 +363,9 @@ public class GameController {
     Game changeTurn(@PathVariable Long gameId, @RequestBody Map userToken, @RequestParam("userId") Long userId){
         this.userService.authenticate(userId, userToken.get("userToken").toString());
         Game game = this.gameRepository.findById(gameId).get();
-        System.out.println("####### Controller Stage 1");
 
         for(Player player: game.getPlayers()){
             if(!player.getId().equals(userId)){
-                System.out.println("####### turn change! current: "+userId + ", new: "+player.getId());
                 game.setCurrentPlayer(player.getId());}
         }
         game = this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);

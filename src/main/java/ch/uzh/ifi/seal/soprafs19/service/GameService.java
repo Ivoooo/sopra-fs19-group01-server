@@ -98,6 +98,17 @@ public class GameService {
         return worker.get();
     }
 
+    public List<Coordinate> getWorkerPlaces(Long gameId){
+        Game game = this.gameRepository.findById(gameId).get();
+        List<Coordinate> workerPositions = new ArrayList<>();
+
+        workerPositions.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
+        workerPositions.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
+        workerPositions.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
+        workerPositions.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
+        return workerPositions;
+    }
+
     public void setWorker(Long workerId, int x, int y){
         Worker worker = this.workerRepository.findById(workerId).get();
         worker.move(x,y);

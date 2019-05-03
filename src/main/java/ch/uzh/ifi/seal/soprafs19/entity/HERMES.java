@@ -25,7 +25,14 @@ public class HERMES extends God {
     }
 
     public HERMES(){}
-
+    @Override
+    public Long getId(){
+        return this.id;
+    }
+    @Override
+    public String getName(){
+        return this.name;
+    }
 
     /**
      * Only two possibilities: Hermes has not moved yet and therefore can move normally or Hermes has moved but only on

@@ -195,6 +195,10 @@ public class God implements Serializable {
             allMoves2.remove(coordinate);
         }
 
+        for(Coordinate coordinate : allMoves2){
+            System.out.println("###### allMoves element - X: "+coordinate.getX() + ", Y: " + coordinate.getY());
+        }
+
         System.out.println("\n###### MINOTAUR getPossibleMovesMinotaurOpponent FINISHED #####");
 
         return allMoves2;

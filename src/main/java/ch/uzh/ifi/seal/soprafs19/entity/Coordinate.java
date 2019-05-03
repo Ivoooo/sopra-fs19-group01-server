@@ -37,5 +37,7 @@ public class Coordinate {
         Coordinate coordinate = (Coordinate) o;
         return (this.getX() == coordinate.getX() && this.getY() == coordinate.getY());
     }
+    @Override
+    public native int hashCode();
 
 }

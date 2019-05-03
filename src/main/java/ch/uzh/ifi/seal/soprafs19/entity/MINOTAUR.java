@@ -28,6 +28,16 @@ public class MINOTAUR extends God {
     public MINOTAUR(){}
 
     @Override
+    public Long getId(){
+        return this.id;
+    }
+    @Override
+    public String getName(){
+        return this.name;
+    }
+
+
+    @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
         Field field = game.getField();
 
@@ -63,6 +73,7 @@ public class MINOTAUR extends God {
         if(possibleMovesOpp2.size() != 0){
             allMoves2.add(otherPlayer.getWorkerList().get(1).findPosition());
         }
+
 
         // check athena condition
         this.checkAthenaCondition(game, this.getPlayer().getId(), selectedWorker, allMoves2);

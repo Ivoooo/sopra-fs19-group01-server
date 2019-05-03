@@ -46,11 +46,12 @@ public class ATHENA extends God{
         return game;
     }
 
-    public Long getId() {
-        return id;
+    @Override
+    public Long getId(){
+        return this.id;
     }
-
-    public String getName() {
-        return name;
+    @Override
+    public String getName(){
+        return this.name;
     }
 }

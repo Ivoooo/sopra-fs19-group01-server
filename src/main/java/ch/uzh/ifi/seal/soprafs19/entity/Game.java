@@ -75,6 +75,19 @@ public class Game implements Serializable {
         return status;
     }
 
+    public Worker findWorkerByXY(int x, int y){
+        List<Worker> workerList = new ArrayList<>();
+        workerList.addAll(this.players.get(0).getWorkerList());
+        workerList.addAll(this.players.get(1).getWorkerList());
+
+        for(Worker worker : workerList){
+            if(worker.getX() == x && worker.getY() == y){
+                return worker;
+            }
+        }
+        return  null;
+    }
+
     public GameType getGameType() {
         return gameType;
     }

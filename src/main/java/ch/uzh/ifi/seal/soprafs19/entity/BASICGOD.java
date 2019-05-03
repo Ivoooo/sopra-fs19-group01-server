@@ -62,11 +62,24 @@ public class BASICGOD extends God{
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
         List<Coordinate> allMoves2 = new ArrayList<>();
         // remove all Neighbouring Buildings which are blocked
+
         for(Coordinate coordinate : allMoves){
             if(!field.getBuilding(coordinate.getX(), coordinate.getY()).isBlocked()){
                 allMoves2.add(coordinate);
             }
         }
+
+        List<Coordinate> workerCoordinates = new ArrayList<>();
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
+        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
+
+        //remove all Coordinates where a worker is placed
+        for(Coordinate coordinate : workerCoordinates){
+            allMoves2.remove(coordinate);
+        }
+
         return allMoves2;
     }
 

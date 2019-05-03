@@ -64,9 +64,10 @@ public class HERMES extends God {
 
             //remove all Coordinates where a worker is placed
             for(Coordinate coordinate : workerCoordinates){
-                System.out.println(coordinate);
                 allMoves2.remove(coordinate);
             }
+            // Hermes can also stay in his place
+            allMoves2.add(selectedWorker.findPosition());
         }
         //case Hermes has not moved yet
         else {

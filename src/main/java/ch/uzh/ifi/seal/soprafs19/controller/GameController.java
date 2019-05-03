@@ -300,12 +300,12 @@ public class GameController {
         }
 
         Worker selectedWorker = this.gameService.getWorker(selectedWorkerId);
-        this.gameService.moveWorker(selectedWorker.getId(), x, y);
         int originLevel;
         int destinationLevel;
         originLevel = game.getField().getLevelOf(selectedWorker.findXPosition(), selectedWorker.findYPosition());
         destinationLevel = game.getField().getLevelOf(x, y);
         Long moveId = this.gameService.createMoveObject(playerId, selectedWorker.findXPosition(), selectedWorker.findYPosition(), x, y, originLevel, destinationLevel);
+        this.gameService.moveWorker(selectedWorker.getId(), x, y);
         this.gameService.addCommandToHistory(moveId, gameId);
 
         // if player which moved is pan, we need to check the winning condition
@@ -313,8 +313,6 @@ public class GameController {
             System.out.println("\n\n###### PAN WINNING CONDITION FULFILLED!");
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         }
-
-
 
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
@@ -330,10 +328,7 @@ public class GameController {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
         } //TODO: change for godpower mode.
 
-        //also the standard winning condition for every god
-        if(game.getField().getLevelOf(x,y)==3){
-            response.setStatus(HttpServletResponse.SC_ACCEPTED);
-        }
+
         return this.gameRepository.findById(gameId).get();
     }
 

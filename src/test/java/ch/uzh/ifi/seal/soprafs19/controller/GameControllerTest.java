@@ -2,40 +2,25 @@ package ch.uzh.ifi.seal.soprafs19.controller;
 
 
 import ch.uzh.ifi.seal.soprafs19.Application;
-import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
-import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
-import ch.uzh.ifi.seal.soprafs19.controller.UserController;
-import ch.uzh.ifi.seal.soprafs19.entity.Field;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
-import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
-import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
-import ch.uzh.ifi.seal.soprafs19.service.UserService;
-import com.fasterxml.jackson.core.json.UTF8JsonGenerator;
-import com.sun.jdi.StringReference;
-import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assert;
-import org.junit.Ignore;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.ResultActions;
 
 import javax.transaction.Transactional;
 
-import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -169,13 +154,13 @@ public class GameControllerTest {
                 .andExpect(status().is(200));
     }
 
-    public void performMove(String playerId, String dX, String dY, String workerId, String oX, String oY, int status) throws Exception {
+    public void performMove(String playerId, String dX, String dY, String workerId, int status) throws Exception {
         this.mvc.perform(put("/games/3/workers")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", playerId)
                 .param("x", dX)
                 .param("y", dY)
-                .content("{\"id\": \" "+ workerId +"\", \"x\": \"" +oX +"\", \"y\": \""+oY+"\"}"))
+                .param("selectedWorkerId", workerId))
                 .andExpect(status().is(status));
     }
 
@@ -349,7 +334,7 @@ public class GameControllerTest {
         //Create and start game
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        this.performMove("1","1","1","4","0","0", 200);
+        this.performMove("1","1","1","4", 200);
 
     }
 
@@ -432,12 +417,12 @@ public class GameControllerTest {
 
         //winning conditions
         // 1) move player1's worker and build on position (1,4) --> player 2 cannot move his workers anymore
-        this.performMove("1","2","3","4","2","4", 200);
+        this.performMove("1","2","3","4", 200);
 
         this.performBuild("1","4","1","false", 202);
 
         // 2) move one of the worker of player 1 on level 3
-        this.performMove("1","1","3","4","2","3", 202);
+        this.performMove("1","1","3","4", 202);
     }
 
     @Test
@@ -469,10 +454,10 @@ public class GameControllerTest {
         this.setWorker("7", "1", "4");
 
         //special winning condition for player1: moving straight two level down
-        this.performMove("1","1","0","5","2","0", 202);
+        this.performMove("1","1","0","5", 202);
 
         //special winning condition for player2: moving 1 level up, if player1 workers cannot move horizontal, player2 wins
-        this.performMove("2","0","1","6","0","2", 200);
+        this.performMove("2","0","1","6", 200);
         this.performBuild("0","2","2","false",202);
     }
 
@@ -539,14 +524,14 @@ public class GameControllerTest {
         //get all possible moves
         this.getAllPossibleMoves("2","7");
 
-        this.performMove("2", "2", "3", "7", "1", "4", 200);
+        this.performMove("2", "2", "3", "7", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
         this.getAllPossibleBuilds("2", "7");
 
         // player with god athena moves up
-        this.performMove("1","1","1","4", "0","0", 200);
+        this.performMove("1","1","1","4", 200);
 
         //get all possible moves
         this.getAllPossibleMoves("2","7");
@@ -590,7 +575,7 @@ public class GameControllerTest {
         this.getAllPossibleMoves("2","7");
 
         // perform move
-        this.performMove("2","2","3","7", "1","4", 200);
+        this.performMove("2","2","3","7", 200);
 
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
@@ -611,7 +596,7 @@ public class GameControllerTest {
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
 
         // player with god athena moves up
-        this.performMove("1","1","1","4", "0","0", 200);
+        this.performMove("1","1","1","4", 200);
 
         //get all possible moves after athena moved up
         this.getAllPossibleMoves("2","7");
@@ -652,14 +637,14 @@ public class GameControllerTest {
         this.getAllPossibleMoves("2","7");
 
         //perform first move
-        this.performMove("2","2","3","7", "1","4", 200);
+        this.performMove("2","2","3","7", 200);
 
         Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE") && game.get().getLegalActions().get(1).equals("BUILD"));
 
         //get all possible moves for optional second move
         this.getAllPossibleMoves("1","4");
 
-        this.performMove("2","2","2","7", "2","3", 200);
+        this.performMove("2","2","2","7", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         // perform first build
@@ -667,7 +652,7 @@ public class GameControllerTest {
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
 
         // player with god athena moves up
-        this.performMove("1","1","1","4", "0","0", 200);
+        this.performMove("1","1","1","4", 200);
 
         //get all possible moves after opponent with god ATHENA moved up
         this.getAllPossibleMoves("2","7");
@@ -709,7 +694,7 @@ public class GameControllerTest {
         this.getAllPossibleMoves("2","7");
 
         //perform first move
-        this.performMove("2","2","3","7", "1","4", 200);
+        this.performMove("2","2","3","7", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
@@ -719,7 +704,7 @@ public class GameControllerTest {
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
 
         //opponent performs move with Godpower ATHENA
-        this.performMove("1","1","1","4", "0","0", 200);
+        this.performMove("1","1","1","4", 200);
 
         //get all possible moves after opponent with god ATHENA moved up
         this.getAllPossibleMoves("2","7");
@@ -761,7 +746,7 @@ public class GameControllerTest {
         this.getAllPossibleMoves("2","7");
 
         //perform first move
-        this.performMove("2","2","3","7", "1","4", 200);
+        this.performMove("2","2","3","7", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         //get all possible builds
@@ -821,7 +806,7 @@ public class GameControllerTest {
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
         //perform move
-        this.performMove("1","0","1","4","0","0", 200);
+        this.performMove("1","0","1","4", 200);
 
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
@@ -863,7 +848,7 @@ public class GameControllerTest {
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
         //perform move
-        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        this.performMove("1", "0", "1", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE") && game.get().getLegalActions().get(1).equals("BUILD"));
 
         this.getAllPossibleMoves("1", "4");
@@ -873,12 +858,13 @@ public class GameControllerTest {
 
         // player 2
         Player player2 = game.get().getPlayers().get(1);
+        game.get().getField().getBuilding(4,4).setLevel(1);
 
         this.getAllPossibleMoves("2", "6");
         player2.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
-        this.performMove("2","0","0","6", "1", "0", 200);
+        this.performMove("2","0","0","6", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
     }
 
@@ -911,7 +897,7 @@ public class GameControllerTest {
         player1.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
-        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        this.performMove("1", "0", "1", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         this.performBuild("0", "0", "1", "false", 200);
@@ -948,7 +934,7 @@ public class GameControllerTest {
         player1.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
-        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        this.performMove("1", "0", "1", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         this.performBuild("0", "0", "1", "false", 200);
@@ -959,7 +945,7 @@ public class GameControllerTest {
         player2.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
 
-        this.performMove("2", "0", "0", "6", "1", "0", 202);
+        this.performMove("2", "0", "0", "6", 202);
     }
 
     @Test
@@ -996,7 +982,7 @@ public class GameControllerTest {
 
         this.getAllPossibleMoves("1", "4");
 
-        this.performMove("1", "0", "1", "4", "0", "0", 200);
+        this.performMove("1", "0", "1", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
         this.performBuild("0", "2", "1", "false", 200);
@@ -1008,7 +994,7 @@ public class GameControllerTest {
         player2.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE")&& game.get().getLegalActions().get(1).equals("BUILD"));
 
-        this.performMove("2", "2", "0", "6", "1", "0", 200);
+        this.performMove("2", "2", "0", "6", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
     }
 }

@@ -44,6 +44,11 @@ public class UserService {
 
     public boolean hasUsername(String username) {return this.userRepository.existsByUsername(username);}
 
+    public void freeUserFromGame(User user){
+        user.setChallengedInGame(null);
+        this.userRepository.save(user);
+    }
+
     public User createUser(User newUser) {
         newUser.setToken(UUID.randomUUID().toString());
         newUser.setStatus(UserStatus.ONLINE);

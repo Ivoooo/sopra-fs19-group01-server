@@ -49,12 +49,10 @@ public class GameController {
         else{return askedGame.get();}
     }
 
-
     @RequestMapping(method = RequestMethod.GET, value = "/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     Iterable<Game> getAllGames(){return this.gameRepository.findAll();}
-
 
 
     @RequestMapping(method = RequestMethod.POST, value = "/games/{gameId}")
@@ -108,10 +106,8 @@ public class GameController {
             this.gameService.abandonGame(gameId);
             User owner = this.userService.findUserByToken(game.get().getOwnerToken());
             Optional<User> opponent = this.userService.getUser(opponentId);
-            opponent.get().setChallengedInGame(null);
-            owner.setChallengedInGame(null);
-            this.userService.saveUser(opponent.get());
-            this.userService.saveUser(owner);
+            this.userService.freeUserFromGame(opponent.get());
+            this.userService.freeUserFromGame(owner);
         }
 
         if(game.get().getStatus().equals(GameStatus.PENDING)) {
@@ -123,10 +119,8 @@ public class GameController {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent with given Id not found. [abandonGame()]");
             }
             this.gameService.deleteGameChallenge(gameId);
-            opponent.get().setChallengedInGame(null);
-            owner.setChallengedInGame(null);
-            this.userService.saveUser(opponent.get());
-            this.userService.saveUser(owner);
+            this.userService.freeUserFromGame(opponent.get());
+            this.userService.freeUserFromGame(owner);
         }
     }
 
@@ -237,6 +231,8 @@ public class GameController {
                         otherPlayer.getWorkerList().get(1)).size()==0){
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
             game.setStatus(GameStatus.FINISHED);
+            this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
+            this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
         }
         game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterBuild(game);
 
@@ -275,14 +271,15 @@ public class GameController {
         response.setStatus(HttpServletResponse.SC_OK);
 
         // Minotaur moves opponent
+        Long otherPlayerId = null;
+        for(Player player: game.getPlayers()){
+            if(!player.getId().equals(playerId)){
+                otherPlayerId = player.getId();
+            }
+        }
         Coordinate destination = new Coordinate(x,y);
         if(currentPlayer.getGod() instanceof MINOTAUR && this.gameService.getWorkerPlaces(gameId).contains(destination)){
-            Long otherPlayerId = null;
-            for(Player player: game.getPlayers()){
-                if(!player.getId().equals(playerId)){
-                    otherPlayerId = player.getId();
-                }
-            }
+
             response.setStatus(HttpServletResponse.SC_OK);
             if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
             Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
@@ -314,8 +311,9 @@ public class GameController {
             System.out.println("\n\n###### PAN WINNING CONDITION FULFILLED!");
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
             game.setStatus(GameStatus.FINISHED);
+            this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
+            this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
         }
-
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
         if (currentPlayer.getGod().getClass().equals(APOLLO.class)) {
@@ -324,11 +322,11 @@ public class GameController {
 
         game = currentPlayer.getGod().findLegalActionsAfterMove(game);
 
-
-
-        if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
+        if (game.getField().getLevelOf(x, y) == 3) {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
             game.setStatus(GameStatus.FINISHED);
+            this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
+            this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
         } //TODO: change for godpower mode.
 
         this.gameRepository.save(game);
@@ -404,10 +402,20 @@ public class GameController {
     @ResponseBody
     public Game quickGame(@PathVariable("gameId") Long gameId){
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [quickGame()]");}
 
         this.gameService.replaceField(gameId);
         return this.gameRepository.findById(gameId).get();
+    }
+
+    @RequestMapping(method = RequestMethod.DELETE, value = "/games/{gameId}/players")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public void deletePlayers(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId){
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [deletePlayers()]");}
+        this.playerService.deletePlayer(playerId);
+        this.gameRepository.save(game.get());
     }
 
 }

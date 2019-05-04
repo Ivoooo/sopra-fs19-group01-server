@@ -112,6 +112,10 @@ public class PlayerService {
 
     }
 
+    public void deletePlayer(Long playerId){
+        this.playerRepository.deleteById(playerId);
+    }
+
     public void savePlayer(Player player){
         this.playerRepository.save(player);
     }

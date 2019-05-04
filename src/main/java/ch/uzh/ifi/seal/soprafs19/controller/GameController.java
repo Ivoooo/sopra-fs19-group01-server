@@ -415,7 +415,6 @@ public class GameController {
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [deletePlayers()]");}
         this.playerService.deletePlayer(playerId);
-        this.gameRepository.save(game.get());
     }
 
 }

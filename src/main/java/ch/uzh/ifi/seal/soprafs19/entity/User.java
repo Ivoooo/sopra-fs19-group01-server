@@ -41,7 +41,6 @@ public class User implements Serializable {
 	private Long challengedInGame = null;
 
 
-
 	public void setChallengedInGame(Long gameId){
 		this.challengedInGame = gameId;
 	}

@@ -28,10 +28,6 @@ public class Player implements Serializable {
     @OneToMany(mappedBy = "player", cascade = CascadeType.REMOVE)
     private List<ActionCommand> commandHistory;
 
-
-    /*@OneToOne(mappedBy = "players")
-    public Worker selectedWorker;*/
-
     @ManyToMany(mappedBy = "players", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     @Fetch(value = FetchMode.SELECT)
     private List<Worker> workerList = new ArrayList<>();

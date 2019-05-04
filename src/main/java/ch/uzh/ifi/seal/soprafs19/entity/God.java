@@ -32,6 +32,7 @@ public class God implements Serializable {
         return id;
     }
 
+    public String getName() {return name;}
 
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker){
         Field field = game.getField();
@@ -56,7 +57,8 @@ public class God implements Serializable {
         for(Coordinate coordinate : workerCoordinates){
             allMoves2.remove(coordinate);
         }
-
+        // check athena condition
+        this.checkAthenaCondition(game, this.getPlayer().getId(), selectedWorker, allMoves2);
         return allMoves2;
     }
 
@@ -93,8 +95,6 @@ public class God implements Serializable {
         this.player = player;
     }
 
-    public String getName() {return name;}
-
     public List<Coordinate> getPossibleMovesBasic(Game game, Worker selectedWorker) {
         Field field = game.getField();
 
@@ -118,7 +118,8 @@ public class God implements Serializable {
         for(Coordinate coordinate : workerCoordinates){
             allMoves2.remove(coordinate);
         }
-
+        // check athena condition
+        this.checkAthenaCondition(game, this.getPlayer().getId(), selectedWorker, allMoves2);
         return allMoves2;
     }
 

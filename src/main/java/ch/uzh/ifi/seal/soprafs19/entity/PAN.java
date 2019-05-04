@@ -28,20 +28,10 @@ public class PAN extends God {
     public Long getId(){
         return this.id;
     }
-    @Override
-    public String getName(){
-        return this.name;
-    }
 
     @Override
-    public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
-        //basic possible moves
-        List<Coordinate> allMoves2 = this.getPossibleMovesBasic(game,selectedWorker);
+    public String getName() {return name;}
 
-        //check Athena condition
-        this.checkAthenaCondition(game,this.getPlayer().getId(),selectedWorker,allMoves2);
 
-        return allMoves2;
-    }
 
 }

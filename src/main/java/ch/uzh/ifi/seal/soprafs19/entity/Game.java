@@ -38,6 +38,9 @@ public class Game implements Serializable {
     @Column
     private GameStatus status;
 
+   @ElementCollection
+   private List<String> gods;
+
     @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     @Fetch(FetchMode.SUBSELECT)
     //@JsonIgnore
@@ -69,6 +72,14 @@ public class Game implements Serializable {
 
     public Long getCurrentPlayer() {
         return currentPlayer;
+    }
+
+    public List<String> getGods() {
+        return gods;
+    }
+
+    public void setGods(List<String> gods) {
+        this.gods = gods;
     }
 
     public GameStatus getStatus() {

@@ -127,7 +127,7 @@ public class GameController {
             owner.setChallengedInGame(null);
             this.userService.saveUser(opponent.get());
             this.userService.saveUser(owner);
-        }else {throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Game to be deleted neither RUNNING nor PENDING.[abandonGame()]. status" + game.get().getStatus());}
+        }
     }
 
 
@@ -236,6 +236,7 @@ public class GameController {
                 otherPlayer.getGod().getPossibleMoves(game,
                         otherPlayer.getWorkerList().get(1)).size()==0){
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
+            game.setStatus(GameStatus.FINISHED);
         }
         game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterBuild(game);
 
@@ -312,6 +313,7 @@ public class GameController {
         if (currentPlayer.getGod() instanceof PAN && this.gameService.panWinCheck(moveId)) {
             System.out.println("\n\n###### PAN WINNING CONDITION FULFILLED!");
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
+            game.setStatus(GameStatus.FINISHED);
         }
 
 
@@ -322,13 +324,14 @@ public class GameController {
 
         game = currentPlayer.getGod().findLegalActionsAfterMove(game);
 
-        this.gameRepository.save(game);
+
 
         if (game.getGameType().equals(GameType.BASIC) && game.getField().getLevelOf(x, y) == 3) {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
+            game.setStatus(GameStatus.FINISHED);
         } //TODO: change for godpower mode.
 
-
+        this.gameRepository.save(game);
         return this.gameRepository.findById(gameId).get();
     }
 
@@ -339,15 +342,43 @@ public class GameController {
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
-
-
         if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
+
+        Player otherPlayer = null;
+        for(Player player : game.get().getPlayers()){
+            if(!player.getId().equals(playerId)){
+                otherPlayer = player;
+            }
+        }
+        String otherGod = null;
+        for (String god1 : game.get().getGods()){
+            if(!god1.equals(godName.get("godName"))){
+                otherGod = god1;
+            }
+        }
+        this.playerService.createSpecialGodAndSet(otherPlayer.getId(),otherGod);
 
         //check if a god has already been selected
         if(this.playerService.getPlayerById(playerId).get().getGod() == null) {
             this.playerService.createSpecialGodAndSet(playerId, godName.get("godName").toString());
         }
 
+        return this.gameRepository.findById(gameId).get();
+    }
+
+    @RequestMapping(method = RequestMethod.POST, value = "/games/{gameId}/gods")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    Game setGods(@PathVariable("gameId") Long gameId, @RequestBody Map godNames){
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
+        if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
+
+        List<String> gods = new ArrayList<>();
+        gods.add(godNames.get("godName1").toString());
+        gods.add(godNames.get("godName2").toString());
+        game.get().setGods(gods);
+        this.gameRepository.save(game.get());
         return this.gameRepository.findById(gameId).get();
     }
 
@@ -378,8 +409,6 @@ public class GameController {
         this.gameService.replaceField(gameId);
         return this.gameRepository.findById(gameId).get();
     }
-
-
 
 }
 

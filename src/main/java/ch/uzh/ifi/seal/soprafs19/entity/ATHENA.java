@@ -26,27 +26,6 @@ public class ATHENA extends God{
     public ATHENA(){}
 
     @Override
-    public Game findLegalActionsAtBeginning(Game game) {
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("MOVE");
-        return game;
-    }
-
-    @Override
-    public Game findLegalActionsAfterMove(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("BUILD");
-        return game;
-    }
-
-    @Override
-    public Game findLegalActionsAfterBuild(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("FINISH");
-        return game;
-    }
-
-    @Override
     public Long getId(){
         return this.id;
     }

@@ -183,6 +183,16 @@ public class GameControllerTest {
                 .andExpect(status().is(200));
     }
 
+    public void setGods(String godName1, String godName2) throws  Exception{
+        /*Map<String, String> map = new HashMap<String, String>();
+        map.put("godName1", godName1);
+        map.put("godName2", godName2);*/
+        this.mvc.perform(post("/games/3/gods")
+                .contentType(MediaType.APPLICATION_JSON_UTF8)
+                .content("{\"godName1\": \"" + godName1 + "\", \"godName2\": \"" + godName2 + "\" " + "}"))
+                .andExpect(status().is(200));
+    }
+
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void getGames() throws Exception {
@@ -296,12 +306,13 @@ public class GameControllerTest {
                 .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
                 .andExpect(status().is(200));
 
-        //abandon abandoned game
-        this.mvc.perform(delete("/games/3")
+        //TODO: removed this check from abandonGame() endpoint. Why?
+        /*//abandon abandoned game
+        this.mvc.perform(delete("/games/4")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("userId","2")
                 .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
-                .andExpect(status().is(400));
+                .andExpect(status().is(400));*/
     }
 
     @Test
@@ -312,18 +323,14 @@ public class GameControllerTest {
         //Create and start a game with godpower
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
-        //set god for player 1
+        // set gods
+        this.setGods("ATLAS", "ATHENA");
+
+        //setting god for player1 automatically setts god for player2
         this.mvc.perform(put("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("playerId", "1")
-                .content("{\"userToken\": \"" + map.get("ownerToken") + "\", \"godName\": \"ATLAS\"}"))
-                .andExpect(status().is(200));
-
-        //set god for player 2
-        this.mvc.perform(put("/games/3/gods")
-                .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("playerId", "2")
-                .content("{\"userToken\": \"" + map.get("opponentToken") + "\", \"godName\": \"ATLAS\"}"))
+                .content("{\"godName\": \"ATLAS\"}"))
                 .andExpect(status().is(200));
     }
 
@@ -437,11 +444,12 @@ public class GameControllerTest {
 
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
-        //set god for player 1
+        // set gods
+        setGods("PAN", "ATHENA");
+
+        //set god for player 1 and 2
         this.setGodForPlayer("1", map.get("ownerToken"), "PAN");
 
-        //set god for player 2
-        this.setGodForPlayer("2", map.get("opponentToken"), "ATHENA");
 
         //set field
         Optional<Game> game = this.gameRepository.findById((long)3);
@@ -502,12 +510,12 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
-        //chooseGod
-        //set god for player 1
-        this.setGodForPlayer("2",map.get("ownerToken"),"ATLAS");
+        // set gods
+        setGods("ATLAS", "ATHENA");
 
-        //set god for player 2
-        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
+        //chooseGod
+        //set god for player 1 and player 2
+        this.setGodForPlayer("2",map.get("ownerToken"),"ATLAS");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -551,13 +559,12 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
+        // set gods
+        setGods("DEMETER", "ATHENA");
+
         //chooseGod
-        //set god for player 1
+        //set god for player 1 and 2
         this.setGodForPlayer("2",map.get("ownerToken"),"DEMETER");
-
-
-        //set god for player 1
-        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
 
 
         //set field
@@ -615,12 +622,12 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
-        //chooseGod
-        //set god for player 1
-        this.setGodForPlayer("2",map.get("ownerToken"),"ARTEMIS");
+        // set gods
+        setGods("ARTEMIS", "ATHENA");
 
-        //set god for player 2
-        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
+        //chooseGod
+        //set god for player 1 & 2
+        this.setGodForPlayer("2",map.get("ownerToken"),"ARTEMIS");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -671,12 +678,12 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
-        //chooseGod
-        //set god for player 1
-        this.setGodForPlayer("2",map.get("ownerToken"),"APOLLO");
+        // set gods
+        setGods("APOLLO", "ATHENA");
 
-        //set god for player 2
-        this.setGodForPlayer("1",map.get("opponentToken"),"ATHENA");
+        //chooseGod
+        //set god for player 1 & 2
+        this.setGodForPlayer("2",map.get("ownerToken"),"APOLLO");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -723,13 +730,12 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
+        // set gods
+        setGods("ATHENA", "ATLAS");
+
         //chooseGod
         //set god for player 1
-        this.setGodForPlayer("1",map.get("ownerToken"),"ATHENA");
-
-        //set god for player 2
-        this.setGodForPlayer("2",map.get("opponentToken"),"ATHENA");
-
+        this.setGodForPlayer("2",map.get("ownerToken"),"ATHENA");
 
         //set field
         this.mvc.perform(get("/quickgame/3")
@@ -760,11 +766,6 @@ public class GameControllerTest {
         //perform build
         this.performBuild("3","3","2","false", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
-
-
-        //get all possible moves after opponent with god ATHENA moved up
-        this.getAllPossibleMoves("1","4");
-
     }
 
     @Test
@@ -789,12 +790,11 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
+        // set gods
+        setGods("HEPHAESTUS", "ATHENA");
         //chooseGod
         //set god for player 1
         this.setGodForPlayer("1", map.get("ownerToken"), "HEPHAESTUS");
-
-        //set god for player 2
-        this.setGodForPlayer("2", map.get("opponentToken"), "ATHENA");
 
         this.setWorker("4","0","0");
         this.setWorker("5","1","0");
@@ -831,12 +831,12 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
+        // set gods
+        setGods("HERMES", "ATHENA");
+
         //chooseGod
         //set god for player 1
         this.setGodForPlayer("1", map.get("ownerToken"), "HERMES");
-
-        //set god for player 2
-        this.setGodForPlayer("2", map.get("opponentToken"), "HERMES");
 
         this.setWorker("4", "0", "0");
         this.setWorker("5", "0", "4");
@@ -881,12 +881,13 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
+        // set gods
+        setGods("MINOTAUR", "ATHENA");
+
         //chooseGod
         //set god for player 1
         this.setGodForPlayer("1", map.get("ownerToken"), "MINOTAUR");
 
-        //set god for player 2
-        this.setGodForPlayer("2", map.get("opponentToken"), "MINOTAUR");
 
         this.setWorker("4", "0", "0");
         this.setWorker("5", "0", "4");
@@ -918,12 +919,13 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
-        //chooseGod
-        //set god for player 1
-        this.setGodForPlayer("1", map.get("ownerToken"), "PAN");
+        // set gods
+        setGods("PAN", "ATHENA");
 
-        //set god for player 2
-        this.setGodForPlayer("2", map.get("opponentToken"), "PAN");
+        //chooseGod
+        //set god for player 1 & 2
+        this.setGodForPlayer("2", map.get("ownerToken"), "PAN");
+
 
         this.setWorker("4", "0", "0");
         this.setWorker("5", "0", "4");
@@ -963,16 +965,16 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGameWithGods(map.get("ownerToken"), map.get("opponentToken"));
 
+        // set gods
+        setGods("PROMETHEUS", "ATHENA");
+
         //chooseGod
-        //set god for player 1
+        //set god for player 1 & 2
         this.setGodForPlayer("1", map.get("ownerToken"), "PROMETHEUS");
 
-        //set god for player 2
-        this.setGodForPlayer("2", map.get("opponentToken"), "PROMETHEUS");
-
-        this.setWorker("4", "0", "0");
+        this.setWorker("4", "1", "0");
         this.setWorker("5", "0", "4");
-        this.setWorker("6", "1", "0");
+        this.setWorker("6", "0", "0");
         this.setWorker("7", "1", "4");
 
         this.getAllPossibleMoves("1", "4");
@@ -989,19 +991,19 @@ public class GameControllerTest {
 
         this.getAllPossibleMoves("1", "4");
 
-        this.performMove("1", "0", "1", "4", 200);
+        this.performMove("1", "2", "0", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
 
-        this.performBuild("0", "2", "1", "false", 200);
+        this.performBuild("2", "1", "1", "false", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("FINISH"));
 
 
-        game.get().getField().getBuilding(2,0).setLevel(1);
-        Player player2 = game.get().getPlayers().get(1);
-        player2.getGod().findLegalActionsAtBeginning(game.get());
+        game.get().getField().getBuilding(3,0).setLevel(1);
+        /*Player player2 = game.get().getPlayers().get(1);*/
+        player1.getGod().findLegalActionsAtBeginning(game.get());
         Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE")&& game.get().getLegalActions().get(1).equals("BUILD"));
 
-        this.performMove("2", "2", "0", "6", 200);
+        this.performMove("1", "3", "0", "4", 200);
         Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("BUILD"));
     }
 }

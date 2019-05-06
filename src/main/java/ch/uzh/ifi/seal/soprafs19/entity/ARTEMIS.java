@@ -91,14 +91,7 @@ public class ARTEMIS extends God {
         //else{return allMoves2;}
 
     }
-
-    @Override
-    public Game findLegalActionsAtBeginning(Game game) {
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("MOVE");
-        return game;
-    }
-
+    
     @Override
     public Game findLegalActionsAfterMove(Game game){
         if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
@@ -119,13 +112,6 @@ public class ARTEMIS extends God {
                 game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
             }
         }
-        return game;
-    }
-
-    @Override
-    public Game findLegalActionsAfterBuild(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("FINISH");
         return game;
     }
 

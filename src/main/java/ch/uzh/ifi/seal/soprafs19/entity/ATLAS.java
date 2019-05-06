@@ -29,37 +29,6 @@ public class ATLAS extends God{
     public ATLAS(){}
 
     @Override
-    public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
-        //basic possible moves
-        List<Coordinate> allMoves2 = this.getPossibleMovesBasic(game, selectedWorker);
-
-        //check athena condition
-        this.checkAthenaCondition(game,this.getPlayer().getId(),selectedWorker,allMoves2);
-
-        return allMoves2;
-    }
-
-    @Override
-    public Game findLegalActionsAtBeginning(Game game) {
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("MOVE");
-        return game;
-    }
-
-    @Override
-    public Game findLegalActionsAfterMove(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("BUILD");
-        return game;
-    }
-
-    @Override
-    public Game findLegalActionsAfterBuild(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
-        game.getLegalActions().add("FINISH");
-        return game;
-    }
-    @Override
     public Long getId(){
         return this.id;
     }

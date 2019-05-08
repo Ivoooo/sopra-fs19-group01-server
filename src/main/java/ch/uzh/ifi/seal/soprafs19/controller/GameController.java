@@ -397,7 +397,7 @@ public class GameController {
         return this.gameRepository.findById(gameId).get();
     }
 
-    @RequestMapping(method = RequestMethod.GET, value = "/quickgame/{gameId}")
+    @RequestMapping(method = RequestMethod.PUT, value = "/quickgame/{gameId}")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     public Game quickGame(@PathVariable("gameId") Long gameId){
@@ -405,6 +405,8 @@ public class GameController {
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [quickGame()]");}
 
         this.gameService.replaceField(gameId);
+        this.playerService.getPlayerById(game.get().getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game.get());
+        this.gameService.wipeActionHistory(gameId);
         return this.gameRepository.findById(gameId).get();
     }
 

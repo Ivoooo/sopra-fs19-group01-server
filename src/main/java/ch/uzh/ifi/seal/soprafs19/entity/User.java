@@ -5,6 +5,7 @@ import java.io.Serializable;
 import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.Objects;
 import java.util.Optional;
 
 @Entity
@@ -126,5 +127,7 @@ public class User implements Serializable {
 	}
 
 	@Override
-	public native int hashCode();
+	public int hashCode() {
+		return Objects.hash(id);
+	}
 }

@@ -98,6 +98,10 @@ public class GameService {
         return worker.get();
     }
 
+    public void wipeActionHistory(Long gameId){
+        this.actionCommandRepository.deleteAll(this.gameRepository.findById(gameId).get().getActionHistory());
+    }
+
     public List<Coordinate> getWorkerPlaces(Long gameId){
         Game game = this.gameRepository.findById(gameId).get();
         List<Coordinate> workerPositions = new ArrayList<>();

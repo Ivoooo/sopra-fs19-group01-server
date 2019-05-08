@@ -1,17 +1,11 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-import ch.uzh.ifi.seal.soprafs19.entity.Coordinate;
-import ch.uzh.ifi.seal.soprafs19.entity.Game;
-import ch.uzh.ifi.seal.soprafs19.entity.Player;
-import ch.uzh.ifi.seal.soprafs19.entity.Worker;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
 import javax.persistence.*;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Entity
 public class God implements Serializable {
@@ -19,7 +13,6 @@ public class God implements Serializable {
     @Id
     @GeneratedValue
     private Long id;
-
 
     @Column
     private String name = "GOD";
@@ -35,56 +28,11 @@ public class God implements Serializable {
     public String getName() {return name;}
 
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker){
-        Field field = game.getField();
-
-        List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
-
-        // remove all Neighbouring Buildings which are too high (more than + 1) or blocked
-        List<Coordinate> allMoves2 = new ArrayList<>();
-        for(Coordinate coordinate : allMoves){
-            if(field.getLevelOf(coordinate.getX(), coordinate.getY())  <= 1+ field.getLevelOf(selectedWorker.findXPosition(),selectedWorker.findYPosition()) && !field.getBuilding(coordinate.getX(),coordinate.getY()).isBlocked()){
-                allMoves2.add(coordinate);
-            }
-        }
-
-        List<Coordinate> workerCoordinates = new ArrayList<>();
-        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
-        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
-        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
-        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
-
-        //remove all Coordinates where a worker is placed
-        for(Coordinate coordinate : workerCoordinates){
-            allMoves2.remove(coordinate);
-        }
-        // check athena condition
-        this.checkAthenaCondition(game, this.getPlayer().getId(), selectedWorker, allMoves2);
-        return allMoves2;
+        return getPossibleMovesBasic(game,selectedWorker);
     }
 
     public List<Coordinate> getPossibleBuilds(Game game, Worker selectedWorker){
-        Field field = game.getField();
-
-        List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
-        List<Coordinate> allMoves2 = new ArrayList<>();
-        // remove all Neighbouring Buildings which are blocked
-        for(Coordinate coordinate : allMoves){
-            if(!field.getBuilding(coordinate.getX(), coordinate.getY()).isBlocked()){
-                allMoves2.add(coordinate);
-            }
-        }
-
-        List<Coordinate> workerCoordinates = new ArrayList<>();
-        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
-        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
-        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
-        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
-
-        //remove all Coordinates where a worker is placed
-        for(Coordinate coordinate : workerCoordinates){
-            allMoves2.remove(coordinate);
-        }
-        return allMoves2;
+        return getPossibleBuildsBasic(game,selectedWorker);
     }
 
     public Player getPlayer() {
@@ -165,44 +113,19 @@ public class God implements Serializable {
         return game;
     }
 
-    public List<Coordinate> getPossibleMovesMinotaurOpponent(Game game, Worker selectedWorker) {
-        System.out.println("\n ######## getPossibleMovesMinotaurOpponent for W_ID: " + selectedWorker.getId() +"\n");
+    public Coordinate getPossibleMovesMinotaurOpponent(Game game, Worker minotaurWorker, Worker opponentWorker) {
         Field field = game.getField();
 
-        List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
-        for(Coordinate coordinate : allMoves){
-            System.out.println("### Neighbouring Spaces of Worker X: " + coordinate.getX() + ", Y: " + coordinate.getY());
+        Coordinate space2check = new Coordinate(opponentWorker.getX() + (opponentWorker.getX() - minotaurWorker.getX()), opponentWorker.getY() + (opponentWorker.getY() - minotaurWorker.getY()));
+        if(space2check.getX() > 4 || space2check.getX() < 0 || space2check.getY() > 4 || space2check.getY() < 0){
+            return null;
         }
-
-        // Minotaur can move its opponents workers into a neighbouring space of any level
-        List<Coordinate> allMoves2 = new ArrayList<>();
-        for(Coordinate coordinate : allMoves){
-            if(!field.getBuilding(coordinate.getX(),coordinate.getY()).isBlocked() && field.getLevelOf(coordinate.getX(),coordinate.getY()) < 3){
-                System.out.println("###### one of the Coordinates which is not blocked X: " + coordinate.getX()+ ", Y: " + coordinate.getY());
-                allMoves2.add(coordinate);
-            }
+        if(!field.getBuilding(space2check.getX(),space2check.getY()).isBlocked() && field.getLevelOf(space2check.getX(),space2check.getY()) < 3){
+            return space2check;
         }
-        System.out.println("\n");
-
-        List<Coordinate> workerCoordinates = new ArrayList<>();
-        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(0).findPosition());
-        workerCoordinates.add(game.getPlayers().get(0).getWorkerList().get(1).findPosition());
-        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(0).findPosition());
-        workerCoordinates.add(game.getPlayers().get(1).getWorkerList().get(1).findPosition());
-
-        //remove all Coordinates where a worker is placed
-        for(Coordinate coordinate : workerCoordinates){
-            System.out.println("###### coordinates of workers to be removed X: " + coordinate.getX()+ ", Y: " + coordinate.getY());
-            allMoves2.remove(coordinate);
+        else {
+        return null;
         }
-
-        for(Coordinate coordinate : allMoves2){
-            System.out.println("###### allMoves element - X: "+coordinate.getX() + ", Y: " + coordinate.getY());
-        }
-
-        System.out.println("\n###### MINOTAUR getPossibleMovesMinotaurOpponent FINISHED #####");
-
-        return allMoves2;
     }
 
     public void checkAthenaCondition(Game game, Long godsPlayerId, Worker selectedWorker, List<Coordinate> allMoves2){

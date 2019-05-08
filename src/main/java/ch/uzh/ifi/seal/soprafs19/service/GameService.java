@@ -173,9 +173,7 @@ public class GameService {
     }
 
     public boolean panWinCheck(Long moveId){
-        System.out.println("\n ##### PAN WIN CHECK HERE: ");
         Move move = (Move) this.actionCommandRepository.findById(moveId).get();
-        System.out.println("\n ##### MOVE ORIGIN LEVEL: " + move.getOriginLevel()+ ", DESTINATION LEVEL: " + move.getDestinationLevel());
         return (move.getDestinationLevel() +2 <= move.getOriginLevel());
     }
 

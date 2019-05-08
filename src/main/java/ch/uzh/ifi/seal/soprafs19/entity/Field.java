@@ -83,6 +83,7 @@ public class Field implements Serializable {
                 return building;
             }
         }
+        System.out.println("#### Building not found - X: " + x + ", Y: " + y);
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "building with given (x,y) was not found! [getBuilding()]");
     }
 

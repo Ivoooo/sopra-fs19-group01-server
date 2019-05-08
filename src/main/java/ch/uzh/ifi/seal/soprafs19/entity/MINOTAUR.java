@@ -40,7 +40,6 @@ public class MINOTAUR extends God {
     @Override
     public List<Coordinate> getPossibleMoves(Game game, Worker selectedWorker) {
         Field field = game.getField();
-
         List<Coordinate> allMoves = selectedWorker.findNeighbouringSpaces();
 
         // remove all Neighbouring Buildings which are too high (more than + 1) or blocked
@@ -50,7 +49,6 @@ public class MINOTAUR extends God {
                 allMoves2.add(coordinate);
             }
         }
-
 
         Player otherPlayer = null;
 
@@ -64,14 +62,17 @@ public class MINOTAUR extends God {
         }
 
 
-        List<Coordinate> possibleMovesOpp1 = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,otherPlayer.getWorkerList().get(0));
-        List<Coordinate> possibleMovesOpp2 = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,otherPlayer.getWorkerList().get(1));
-
-        if(possibleMovesOpp1.size() != 0){
-            allMoves2.add(otherPlayer.getWorkerList().get(0).findPosition());
+        if(allMoves2.contains(otherPlayer.getWorkerList().get(0).findPosition())){
+            Coordinate possibleMoveOpp1 = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,selectedWorker,otherPlayer.getWorkerList().get(0));
+            if(possibleMoveOpp1 == null){
+            allMoves2.remove(otherPlayer.getWorkerList().get(0).findPosition());
+            }
         }
-        if(possibleMovesOpp2.size() != 0){
-            allMoves2.add(otherPlayer.getWorkerList().get(1).findPosition());
+        if(allMoves2.contains(otherPlayer.getWorkerList().get(1).findPosition())){
+            Coordinate possibleMoveOpp2 = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,selectedWorker,otherPlayer.getWorkerList().get(1));
+            if(possibleMoveOpp2 == null){
+            allMoves2.remove(otherPlayer.getWorkerList().get(1).findPosition());
+            }
         }
 
 

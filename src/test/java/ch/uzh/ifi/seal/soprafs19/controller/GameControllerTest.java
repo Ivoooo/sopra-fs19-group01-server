@@ -358,7 +358,7 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
     }
@@ -389,7 +389,7 @@ public class GameControllerTest {
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -415,7 +415,7 @@ public class GameControllerTest {
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -483,7 +483,7 @@ public class GameControllerTest {
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -518,7 +518,7 @@ public class GameControllerTest {
         this.setGodForPlayer("2",map.get("ownerToken"),"ATLAS");
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -568,7 +568,7 @@ public class GameControllerTest {
 
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -630,7 +630,7 @@ public class GameControllerTest {
         this.setGodForPlayer("2",map.get("ownerToken"),"ARTEMIS");
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -686,7 +686,7 @@ public class GameControllerTest {
         this.setGodForPlayer("2",map.get("ownerToken"),"APOLLO");
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 
@@ -738,7 +738,7 @@ public class GameControllerTest {
         this.setGodForPlayer("2",map.get("ownerToken"),"ATHENA");
 
         //set field
-        this.mvc.perform(get("/quickgame/3")
+        this.mvc.perform(put("/quickgame/3")
                 .contentType(MediaType.APPLICATION_JSON_UTF8))
                 .andExpect(status().is(200));
 

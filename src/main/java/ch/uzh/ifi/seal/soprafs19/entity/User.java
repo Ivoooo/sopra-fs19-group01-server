@@ -41,7 +41,6 @@ public class User implements Serializable {
 	@Column
 	private Long challengedInGame = null;
 
-
 	public void setChallengedInGame(Long gameId){
 		this.challengedInGame = gameId;
 	}
@@ -49,7 +48,6 @@ public class User implements Serializable {
 	public Long getChallengedInGame(){
 		return challengedInGame;
 	}
-
 
 	public Long getId() {
 		return id;

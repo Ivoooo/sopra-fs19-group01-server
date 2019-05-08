@@ -85,8 +85,6 @@ public class AuxiliaryController {
     @ResponseBody
     public Field getField(@PathVariable Long gameId){
         Field field = this.gameRepository.findById(gameId).get().getField();
-        System.out.println("Field Object: " + field);
-        System.out.println("field FIELD: "+ field.getField() );
         return field;
 
     }

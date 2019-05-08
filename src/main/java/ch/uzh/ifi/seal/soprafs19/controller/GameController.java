@@ -195,10 +195,12 @@ public class GameController {
         //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
 
         Optional<Player> currentPlayer = this.playerService.getPlayerById(playerId);
-        if(currentPlayer.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Player could not be identified. [putLevelUp()]");}
+        if(currentPlayer.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Player could not be identified. [putLevelUp()]");
+        }
 
         Field field = game.getField();
-        if(currentPlayer.get().getGod().getClass().equals(ATLAS.class)){
+        if(currentPlayer.get().getGod() instanceof ATLAS){
             if(buildDome.equals(true)&& !field.getBuilding(x,y).isBlocked()){
                 field.getBuilding(x,y).setBlocked(true);
             }
@@ -213,15 +215,16 @@ public class GameController {
 
         Long buildId = this.gameService.createBuildObject(playerId, x,y);
         this.gameService.addCommandToHistory(buildId, gameId);
-
+        response.setStatus(HttpServletResponse.SC_OK);
         Long otherPlayerId = null;
         for(Player player: game.getPlayers()){
             if(!player.getId().equals(playerId)){
                 otherPlayerId = player.getId();
             }
         }
-        response.setStatus(HttpServletResponse.SC_OK);
-        if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
+
+        if(otherPlayerId==null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
         Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
 
 
@@ -263,12 +266,13 @@ public class GameController {
 
     @RequestMapping(method = RequestMethod.PUT, value = "/games/{gameId}/workers")
     @ResponseBody
-    Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestParam Long selectedWorkerId, HttpServletResponse response){
+    Game putMove(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("x") int x, @RequestParam("y") int y, @RequestParam("selectedWorkerId") Long selectedWorkerId, HttpServletResponse response){
         Game game = this.gameRepository.findById(gameId).get();
         Player currentPlayer = this.playerService.getPlayerById(playerId).get();
 
         //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
         response.setStatus(HttpServletResponse.SC_OK);
+        Worker selectedWorker = this.gameService.getWorker(selectedWorkerId);
 
         // Minotaur moves opponent
         Long otherPlayerId = null;
@@ -277,27 +281,18 @@ public class GameController {
                 otherPlayerId = player.getId();
             }
         }
+
         Coordinate destination = new Coordinate(x,y);
         if(currentPlayer.getGod() instanceof MINOTAUR && this.gameService.getWorkerPlaces(gameId).contains(destination)){
 
             response.setStatus(HttpServletResponse.SC_OK);
             if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
-            Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
 
             Worker opponentWorker2Move = game.findWorkerByXY(x,y);
-            List<Coordinate> possibleNewSPaces = otherPlayer.getGod().getPossibleMovesMinotaurOpponent(game,opponentWorker2Move);
-            Coordinate newSpace = null;
-            if(possibleNewSPaces.size() > 0){
-                Random rand = new Random();
-                newSpace = possibleNewSPaces.get(rand.nextInt(possibleNewSPaces.size()));
-            }
-            else {throw new ResponseStatusException(HttpStatus.CONFLICT,"Seems like opponent cannot move. [putMove()]");}
-
-            opponentWorker2Move.move(newSpace.getX(), newSpace.getY());
+            opponentWorker2Move.move(opponentWorker2Move.getX() + (opponentWorker2Move.getX() - selectedWorker.getX()), opponentWorker2Move.getY() + (opponentWorker2Move.getY() - selectedWorker.getY()));
             this.gameService.saveWorker(opponentWorker2Move);
         }
 
-        Worker selectedWorker = this.gameService.getWorker(selectedWorkerId);
         int originLevel;
         int destinationLevel;
         originLevel = game.getField().getLevelOf(selectedWorker.findXPosition(), selectedWorker.findYPosition());
@@ -308,7 +303,6 @@ public class GameController {
 
         // if player which moved is pan, we need to check the winning condition
         if (currentPlayer.getGod() instanceof PAN && this.gameService.panWinCheck(moveId)) {
-            System.out.println("\n\n###### PAN WINNING CONDITION FULFILLED!");
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
             game.setStatus(GameStatus.FINISHED);
             this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
@@ -354,7 +348,8 @@ public class GameController {
                 otherGod = god1;
             }
         }
-        this.playerService.createSpecialGodAndSet(otherPlayer.getId(),otherGod);
+        if(otherGod!=null){
+        this.playerService.createSpecialGodAndSet(otherPlayer.getId(),otherGod);}
 
         //check if a god has already been selected
         if(this.playerService.getPlayerById(playerId).get().getGod() == null) {

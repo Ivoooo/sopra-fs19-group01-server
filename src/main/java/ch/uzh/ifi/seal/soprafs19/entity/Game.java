@@ -28,8 +28,8 @@ public class Game implements Serializable {
     @ElementCollection
     private List<String> legalActions = new ArrayList<>();
 
-    @ManyToMany(mappedBy = "games", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
-    @Fetch(FetchMode.SUBSELECT)
+    @ManyToMany(mappedBy = "games", fetch = FetchType.EAGER)
+    //@Fetch(FetchMode.SUBSELECT)
     private List<Player> players = new ArrayList<>();
 
     @Column
@@ -42,9 +42,8 @@ public class Game implements Serializable {
    private List<String> gods;
 
    
-    @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
+    @ManyToMany(mappedBy = "ofGame", fetch = FetchType.EAGER)
     @Fetch(FetchMode.SUBSELECT)
-    //@JsonIgnore
     private List<ActionCommand> actionHistory = new ArrayList<>();
 
     @OneToOne(mappedBy = "game", cascade = CascadeType.ALL)

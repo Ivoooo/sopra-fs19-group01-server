@@ -35,7 +35,6 @@ public class Worker implements Serializable {
         return this.y;
     }
 
-
     public Coordinate findPosition(){
         return new Coordinate(this.x, this.y);
     }

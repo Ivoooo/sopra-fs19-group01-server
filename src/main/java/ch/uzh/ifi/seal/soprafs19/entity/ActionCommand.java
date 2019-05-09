@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class ActionCommand implements Serializable {
@@ -15,12 +17,12 @@ public class ActionCommand implements Serializable {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name="USER_ID")
     public Player player;
 
-    @ManyToOne
-    @JoinColumn(name = "GAME_ID")
+    @ManyToMany
     @JsonIgnore
-    private Game ofGame;
+    private List<Game> ofGame = new ArrayList<>();
 
 
     public Player getPlayer() {
@@ -35,11 +37,14 @@ public class ActionCommand implements Serializable {
         return id;
     }
 
-    public Game getOfGame() {
+    public List<Game> getOfGame() {
         return ofGame;
     }
 
-    public void setOfGame(Game ofGame) {
+    public void addToGame(Game game){
+        ofGame.add(game);
+    }
+    public void setOfGame(List<Game> ofGame) {
         this.ofGame = ofGame;
     }
 }

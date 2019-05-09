@@ -18,7 +18,7 @@ public class Player implements Serializable {
     @Column
     private String token;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany
     @JsonIgnore
     private List<Game> games = new ArrayList<>();
 
@@ -29,7 +29,7 @@ public class Player implements Serializable {
     private List<ActionCommand> commandHistory;
 
     @ManyToMany(mappedBy = "players", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
-    @Fetch(value = FetchMode.SELECT)
+    @Fetch(value = FetchMode.SUBSELECT)
     private List<Worker> workerList = new ArrayList<>();
 
     //default constructor

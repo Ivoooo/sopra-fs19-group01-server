@@ -334,13 +334,13 @@ public class GameController {
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
         if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
 
-        Player otherPlayer = null;
+        Player otherPlayer = new Player();
         for(Player player : game.get().getPlayers()){
             if(!player.getId().equals(playerId)){
                 otherPlayer = player;
             }
         }
-        String otherGod = "";
+        String otherGod = null;
         for (String god1 : game.get().getGods()){
             if(!god1.equals(godName.get("godName"))){
                 otherGod = god1;

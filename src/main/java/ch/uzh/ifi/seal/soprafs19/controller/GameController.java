@@ -340,14 +340,14 @@ public class GameController {
                 otherPlayer = player;
             }
         }
-        String otherGod = null;
+        String otherGod = "";
         for (String god1 : game.get().getGods()){
             if(!god1.equals(godName.get("godName"))){
                 otherGod = god1;
             }
         }
-        if(otherGod!=null){
-        this.playerService.createSpecialGodAndSet(otherPlayer.getId(),otherGod);}
+
+        this.playerService.createSpecialGodAndSet(otherPlayer.getId(),otherGod);
 
         //check if a god has already been selected
         if(this.playerService.getPlayerById(playerId).get().getGod() == null) {

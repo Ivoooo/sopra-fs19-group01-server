@@ -120,7 +120,17 @@ public class God implements Serializable {
         if(space2check.getX() > 4 || space2check.getX() < 0 || space2check.getY() > 4 || space2check.getY() < 0){
             return null;
         }
-        if(!field.getBuilding(space2check.getX(),space2check.getY()).isBlocked() && field.getLevelOf(space2check.getX(),space2check.getY()) < 3){
+        List<Coordinate> workerPositions = new ArrayList<>();
+        
+        Player player1 = game.getPlayers().get(0);
+        Player player2 = game.getPlayers().get(1);
+
+        workerPositions.add(player1.getWorkerList().get(0).findPosition());
+        workerPositions.add(player1.getWorkerList().get(1).findPosition());
+        workerPositions.add(player2.getWorkerList().get(0).findPosition());
+        workerPositions.add(player2.getWorkerList().get(1).findPosition());
+
+        if(!field.getBuilding(space2check.getX(),space2check.getY()).isBlocked() && !workerPositions.contains(space2check) &&field.getLevelOf(space2check.getX(),space2check.getY()) < 3){
             return space2check;
         }
         else {

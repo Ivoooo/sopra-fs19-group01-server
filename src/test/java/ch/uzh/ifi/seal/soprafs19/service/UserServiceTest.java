@@ -1,8 +1,11 @@
 package ch.uzh.ifi.seal.soprafs19.service;
 
 import ch.uzh.ifi.seal.soprafs19.Application;
+import ch.uzh.ifi.seal.soprafs19.constant.GameStatus;
 import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
+import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
+import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import net.bytebuddy.build.Plugin;
@@ -43,8 +46,14 @@ public class UserServiceTest {
     @Autowired
     private UserService userService;
 
+    @Autowired
+    private GameRepository gameRepository;
 
-    public User setupTestUser(){
+    @Autowired
+    private GameService gameService;
+
+
+    public User setupTestUser1(){
         User testUser = new User();
         testUser.setName("testName");
         testUser.setUsername("testUsername");
@@ -54,12 +63,22 @@ public class UserServiceTest {
         return testUser;
     }
 
+    public User setupTestUser2(){
+        User testUser = new User();
+        testUser.setName("testName2");
+        testUser.setUsername("testUsername2");
+        testUser.setPassword("testPassword");
+        testUser.setToken("b");
+        testUser.setStatus(UserStatus.ONLINE);
+        return testUser;
+    }
+
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void createUserTest() {
         //System.out.println(userRepository.findByUsername("testUsername"));
         Assert.assertEquals(Optional.empty(), userRepository.findByUsername("testUsername"));
-        User testUser = setupTestUser();
+        User testUser = setupTestUser1();
         try {
             User createdUser = userService.createUser(testUser);
             Assert.assertNotNull(createdUser.getToken());
@@ -76,7 +95,7 @@ public class UserServiceTest {
     @Test
     @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
     public void updateUserTest(){
-        User testUser = setupTestUser();
+        User testUser = setupTestUser1();
 
         User updateUser = new User();
         updateUser.setName("newName");
@@ -97,12 +116,19 @@ public class UserServiceTest {
         }
     }
 
-    /*@Test // TODO: Ask Alex about happy-path vs. sad-path testing & tryNcatch methods
-    public void loginLogout(){
-        User testUser = setupTestUser();
-        Assert.assertEquals(UserStatus.ONLINE,testUser.getStatus());
-        userService.logoutUser(testUser);
-        Assert.assertEquals(UserStatus.OFFLINE,testUser.getStatus());
-        Assert.assertEquals(UserStatus.ONLINE,userService.authenticateUser(testUser).getStatus());
-    }*/
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void freeUserTest(){
+        User user1 = this.userService.createUser(setupTestUser1());
+        User user2 = this.userService.createUser(setupTestUser2());
+
+        // create a game
+        Game game = this.gameService.createGame(user1.getToken(), GameStatus.PENDING);
+        game.setChallengedUserId(user2.getId());
+        //Assert.assertTrue(gameRepository.findById(game.getId()).get().getActionHistory().isEmpty());
+
+        this.userService.freeUserFromGame(user2);
+        Assert.assertNull(user2.getChallengedInGame());
+
+    }
 }

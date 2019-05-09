@@ -41,6 +41,7 @@ public class Game implements Serializable {
    @ElementCollection
    private List<String> gods;
 
+   
     @OneToMany(mappedBy = "ofGame", fetch = FetchType.EAGER, cascade = CascadeType.REMOVE)
     @Fetch(FetchMode.SUBSELECT)
     //@JsonIgnore

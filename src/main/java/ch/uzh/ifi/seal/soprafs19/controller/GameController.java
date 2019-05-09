@@ -106,8 +106,6 @@ public class GameController {
             this.gameService.abandonGame(gameId);
             User owner = this.userService.findUserByToken(game.get().getOwnerToken());
             Optional<User> opponent = this.userService.getUser(opponentId);
-            this.userService.freeUserFromGame(opponent.get());
-            this.userService.freeUserFromGame(owner);
         }
 
         if(game.get().getStatus().equals(GameStatus.PENDING)) {
@@ -411,6 +409,7 @@ public class GameController {
     public void deletePlayers(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [deletePlayers()]");}
+        this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
         this.playerService.deletePlayer(playerId);
     }
 

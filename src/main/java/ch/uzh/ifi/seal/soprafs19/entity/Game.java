@@ -25,6 +25,7 @@ public class Game implements Serializable {
     @Column
     private Long challengedUserId;
 
+    
     @ElementCollection
     private List<String> legalActions = new ArrayList<>();
 

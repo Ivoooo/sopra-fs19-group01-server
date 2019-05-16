@@ -44,9 +44,10 @@ public class PlayerService {
 
     public void createSpecialGodAndSet(Long playerId, String godName){
         Player player = this.playerRepository.findById(playerId).get();
-        God god = new God();
+        God god;
         switch (godName) {
-            default: throw new ResponseStatusException(HttpStatus.NOT_FOUND, "None of the gods could be matched. [createSpecialGodAndSet()]");
+            default:
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "None of the gods could be matched. [createSpecialGodAndSet()]");
             case "ATLAS":
                 god = new ATLAS();
                 god.setPlayer(player);
@@ -114,11 +115,13 @@ public class PlayerService {
     public void initiateWorkers(Long playerId){
         Player player = this.playerRepository.findById(playerId).get();
         Worker worker1 = new Worker();
-        worker1.setX(-1);worker1.setY(-1);
+        worker1.setX(-1);
+        worker1.setY(-1);
         worker1.addToPlayers(player);
         workerRepository.save(worker1);
         Worker worker2 = new Worker();
-        worker2.setY(-1);worker2.setX(-1);
+        worker2.setY(-1);
+        worker2.setX(-1);
         worker2.addToPlayers(player);
         workerRepository.save(worker2);
         player.addToWorkerList(worker1);

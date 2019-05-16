@@ -19,43 +19,36 @@ public class GameService {
 
     private final GameRepository gameRepository;
     private final PlayerRepository playerRepository;
-    private final UserRepository userRepository;
     private final FieldRepository fieldRepository;
     private final WorkerRepository workerRepository;
     private final BuildingRepository buildingRepository;
     private final ActionCommandRepository actionCommandRepository;
 
     @Autowired
-    protected GameService(GameRepository gameRepository,ActionCommandRepository actionCommandRepository,BuildingRepository buildingRepository, PlayerRepository playerRepository, UserRepository userRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
+    protected GameService(GameRepository gameRepository,ActionCommandRepository actionCommandRepository,BuildingRepository buildingRepository, PlayerRepository playerRepository, FieldRepository fieldRepository, WorkerRepository workerRepository){
         this.gameRepository = gameRepository;
         this.playerRepository = playerRepository;
-        this.userRepository = userRepository;
         this.fieldRepository = fieldRepository;
         this.workerRepository = workerRepository;
         this.buildingRepository= buildingRepository;
         this.actionCommandRepository = actionCommandRepository;
     }
 
-    public Game createGame(String GameOwnerToken,  GameStatus status) {
+    public Game createGame(String gameOwnerToken,  GameStatus status) {
         Game newGame = new Game();
-        newGame.setOwner(GameOwnerToken);
+        newGame.setOwner(gameOwnerToken);
         newGame.setStatus(status);
         gameRepository.save(newGame);
         return newGame;
     }
 
-    public void deleteGameChallenge(Long GameId) {
-        Optional<Game> game = this.gameRepository.findById(GameId);
-
-        //if (this.userRepository.findByToken(token).isEmpty()){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"user with given token not found");}
-        if (game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given ID not found.");}
-
-        //TODO: you have to accept first in order to create players. Here we decline the challenge request, so we don't have any players yet
-        //this.playerRepository.deleteAll(game.get().getPlayers());  // TODO-Note: if Game is deleted Player get deleted too.
+    public void deleteGameChallenge(Long gameId) {
+        Optional<Game> game = this.gameRepository.findById(gameId);
+        if (game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given ID not found.");
+        }
         game.get().setStatus(GameStatus.DELETED);
-
         this.gameRepository.save(game.get());
-
     }
 
     public void abandonGame(Long gameId){
@@ -231,43 +224,6 @@ public class GameService {
         field.getField().get(22).setLevel(2);
         field.getField().get(23).setLevel(3);
         field.getField().get(24).setLevel(4);
-/*
-        field.getField().get(0).setLevel(1);
-        field.getField().get(1).setLevel(4);
-        field.getField().get(2).setLevel(3);
-        field.getField().get(3).setLevel(4);
-        field.getField().get(4).setLevel(2);
-
-        field.getField().get(5).setLevel(1);
-        field.getField().get(6).setLevel(1);
-        field.getField().get(7).setLevel(3);
-        field.getField().get(8).setLevel(2);
-        field.getField().get(9).setLevel(4);
-
-        field.getField().get(10).setLevel(2);
-        field.getField().get(11).setLevel(2);
-        field.getField().get(12).setLevel(4);
-        field.getField().get(13).setLevel(1);
-        field.getField().get(14).setLevel(1);
-
-        field.getField().get(15).setLevel(0);
-        field.getField().get(16).setLevel(4);
-        field.getField().get(17).setLevel(0);
-        field.getField().get(18).setLevel(2);
-        field.getField().get(19).setLevel(3);
-
-        field.getField().get(20).setLevel(2);
-        field.getField().get(21).setLevel(3);
-        field.getField().get(22).setLevel(2);
-        field.getField().get(23).setLevel(1);
-        field.getField().get(24).setLevel(0);
-
-        player1.getWorkerList().get(0).move(1,1);
-        player1.getWorkerList().get(1).move(3,1);
-
-        player2.getWorkerList().get(0).move(0,3);
-        player2.getWorkerList().get(1).move(3,3);
-        */
 
         this.buildingRepository.saveAll(field.getField());
         Player player1 = game.getPlayers().get(0);
@@ -282,9 +238,5 @@ public class GameService {
 
 
         this.gameRepository.save(game);
-
-
-
-        //this.fieldRepository.save(field);
     }
 }

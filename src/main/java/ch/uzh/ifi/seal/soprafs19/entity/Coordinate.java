@@ -10,7 +10,8 @@ public class Coordinate {
     private List<Coordinate> directNeighbours;
 
     public Coordinate(int x, int y){
-        this.setX(x); this.setY(y);
+        this.setX(x);
+        this.setY(y);
     }
 
     public int getX() {
@@ -30,7 +31,9 @@ public class Coordinate {
 
     @Override
     public boolean equals(Object o){
-        if (o == this) return true;
+        if (o == this){
+            return true;
+        }
         if (!(o instanceof Coordinate)) {
             return false;
         }

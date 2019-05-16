@@ -5,10 +5,6 @@ import ch.uzh.ifi.seal.soprafs19.service.PlayerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 public class AuxiliaryController {
@@ -84,8 +80,7 @@ public class AuxiliaryController {
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     public Field getField(@PathVariable Long gameId){
-        Field field = this.gameRepository.findById(gameId).get().getField();
-        return field;
+        return this.gameRepository.findById(gameId).get().getField();
 
     }
 }

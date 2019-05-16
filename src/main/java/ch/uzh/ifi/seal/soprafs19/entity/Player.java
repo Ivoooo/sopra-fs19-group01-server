@@ -32,11 +32,6 @@ public class Player implements Serializable {
     @Fetch(value = FetchMode.SUBSELECT)
     private List<Worker> workerList = new ArrayList<>();
 
-    //default constructor
-    public Player(){}
-
-    //public Player(String token){this.token = token;}
-
     public String getToken() {
         return token;
     }
@@ -57,10 +52,6 @@ public class Player implements Serializable {
     public God getGod() {
         return god;
     }
-
-    /*public Worker getSelectedWorker() {
-        return selectedWorker;
-    }*/
 
     public void setId(long id) {
         this.id = id;

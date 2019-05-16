@@ -8,10 +8,8 @@ import ch.uzh.ifi.seal.soprafs19.service.PlayerService;
 import ch.uzh.ifi.seal.soprafs19.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Repository;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
 import java.lang.*;
@@ -28,15 +26,11 @@ public class GameController {
     @Autowired
     private final PlayerService playerService;
 
-    @Autowired
-    private final GodRepository godRepository;
-
-    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService, GodRepository godRepository){
+    GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService){
         this.gameService = gameService;
         this.userService = userService;
         this.gameRepository = gameRepository;
         this.playerService = playerService;
-        this.godRepository = godRepository;
     }
 
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}")
@@ -45,14 +39,18 @@ public class GameController {
     Game getGame(@PathVariable("gameId") Long gameId){
         Optional<Game> askedGame = this.gameRepository.findById(gameId);
 
-        if(askedGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find the game with gameId "+gameId+" [getGame()]");}
+        if(askedGame.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find the game with gameId "+gameId+" [getGame()]");
+        }
         else{return askedGame.get();}
     }
 
     @RequestMapping(method = RequestMethod.GET, value = "/games")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Iterable<Game> getAllGames(){return this.gameRepository.findAll();}
+    Iterable<Game> getAllGames(){
+        return this.gameRepository.findAll();
+    }
 
 
     @RequestMapping(method = RequestMethod.POST, value = "/games/{gameId}")
@@ -61,22 +59,30 @@ public class GameController {
     Game acceptChallenge(@RequestParam Long opponentId, @PathVariable Long gameId){
 
         Optional<Game> newGame = this.gameRepository.findById(gameId);
-        if(newGame.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "game with given Id not found. [acceptChallenge()]");}
+        if(newGame.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "game with given Id not found. [acceptChallenge()]");
+        }
 
         //create and add owner Player
         Optional<User> owner = this.userService.getUserByToken(newGame.get().getOwnerToken());
-        if(owner.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");}
+        if(owner.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "owner via newGame token not found. [acceptChallenge()]");
+        }
 
         this.playerService.createPlayer(owner.get());
         this.gameService.addPlayerToGame(gameId, owner.get().getId());
         this.playerService.initiateWorkers(owner.get().getId());
-        if(newGame.get().getGameType().equals(GameType.BASIC)){this.playerService.createGodAndSet(owner.get().getId());}
+        if(newGame.get().getGameType().equals(GameType.BASIC)){
+            this.playerService.createGodAndSet(owner.get().getId());
+        }
 
         // create and add opponent Player
         this.playerService.createPlayer(this.userService.getUser(opponentId).get());
         this.gameService.addPlayerToGame(gameId,opponentId);
         this.playerService.initiateWorkers(opponentId);
-        if(newGame.get().getGameType().equals(GameType.BASIC)){this.playerService.createGodAndSet(opponentId);}
+        if(newGame.get().getGameType().equals(GameType.BASIC)){
+            this.playerService.createGodAndSet(opponentId);
+        }
 
         // create field
         this.gameService.createField(newGame.get());
@@ -99,7 +105,9 @@ public class GameController {
     void abandonGame(@PathVariable("gameId") Long gameId, @RequestParam("userId") Long userId, @RequestBody Map userToken){
         this.userService.authenticate(userId, userToken.get("userToken").toString());
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [abandonGame()]");
+        }
         Long opponentId = game.get().getChallengedUserId();
 
         if(game.get().getStatus().equals(GameStatus.RUNNING)){
@@ -139,10 +147,13 @@ public class GameController {
 
         Optional<User> owner = this.userService.getUser(ownerId);
         Optional<User> opponent = this.userService.getUser(opponentId);
-        if (opponent.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
+        if (opponent.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
         }
 
-        if(opponent.get().getChallengedInGame()!= null){throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE,"User is already challenged!. [createGame()]");}
+        if(opponent.get().getChallengedInGame()!= null){
+            throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE,"User is already challenged!. [createGame()]");
+        }
         owner.get().setChallengedInGame(newGame.getId());
         newGame.setChallengedUserId(opponent.get().getId());
         opponent.get().setChallengedInGame(newGame.getId());
@@ -159,7 +170,9 @@ public class GameController {
     List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestParam("workerId") Long workerId){
         //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");
+        }
 
         Worker selectedWorker = this.gameService.findWorker(workerId);
         Player player = this.playerService.getPlayerById(playerId).get();
@@ -175,7 +188,9 @@ public class GameController {
         //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");
+        }
 
         Worker selectedWorker = this.gameService.findWorker(workerId);
         Player player = this.playerService.getPlayerById(playerId).get();
@@ -219,7 +234,8 @@ public class GameController {
         }
 
         if(otherPlayerId==null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");
+        }
         Player otherPlayer = this.playerService.getPlayerById(otherPlayerId).get();
 
 
@@ -266,7 +282,6 @@ public class GameController {
         Game game = this.gameRepository.findById(gameId).get();
         Player currentPlayer = this.playerService.getPlayerById(playerId).get();
 
-        //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putMove()]. ID:" + gameId);}
         response.setStatus(HttpServletResponse.SC_OK);
         Worker selectedWorker = this.gameService.getWorker(selectedWorkerId);
 
@@ -282,7 +297,9 @@ public class GameController {
         if(currentPlayer.getGod() instanceof MINOTAUR && this.gameService.getWorkerPlaces(gameId).contains(destination)){
 
             response.setStatus(HttpServletResponse.SC_OK);
-            if(otherPlayerId==null){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");}
+            if(otherPlayerId==null){
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,"other Player not identified. [putLevelUp()]");
+            }
 
             Worker opponentWorker2Move = game.findWorkerByXY(x,y);
             opponentWorker2Move.move(opponentWorker2Move.getX() + (opponentWorker2Move.getX() - selectedWorker.getX()), opponentWorker2Move.getY() + (opponentWorker2Move.getY() - selectedWorker.getY()));
@@ -330,8 +347,12 @@ public class GameController {
     Game chooseGod(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestBody Map godName){
 
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
-        if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");
+        }
+        if(game.get().getGameType().equals(GameType.BASIC)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");
+        }
 
         Player otherPlayer = new Player();
         for(Player player : game.get().getPlayers()){
@@ -361,8 +382,12 @@ public class GameController {
     @ResponseBody
     Game setGods(@PathVariable("gameId") Long gameId, @RequestBody Map godNames){
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");}
-        if(game.get().getGameType().equals(GameType.BASIC)){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Cannot find game with id"+gameId+" [chooseGod()]");
+        }
+        if(game.get().getGameType().equals(GameType.BASIC)){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");
+        }
 
         List<String> gods = new ArrayList<>();
         gods.add(godNames.get("godName1").toString());
@@ -394,7 +419,9 @@ public class GameController {
     @ResponseBody
     public Game quickGame(@PathVariable("gameId") Long gameId){
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [quickGame()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [quickGame()]");
+        }
 
         this.gameService.replaceField(gameId);
         this.playerService.getPlayerById(game.get().getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game.get());
@@ -407,7 +434,9 @@ public class GameController {
     @ResponseBody
     public void deletePlayers(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId){
         Optional<Game> game = this.gameRepository.findById(gameId);
-        if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [deletePlayers()]");}
+        if(game.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [deletePlayers()]");
+        }
         this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
         this.playerService.deletePlayer(playerId);
     }

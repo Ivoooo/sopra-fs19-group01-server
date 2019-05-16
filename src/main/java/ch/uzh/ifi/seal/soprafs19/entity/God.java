@@ -10,6 +10,9 @@ import java.util.List;
 @Entity
 public class God implements Serializable {
 
+    String constBuild = "BUILD";
+    String constMove = "MOVE";
+    String constFinish = "FINISH";
     @Id
     @GeneratedValue
     private Long id;
@@ -98,18 +101,18 @@ public class God implements Serializable {
 
     public Game findLegalActionsAtBeginning(Game game){
         game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("MOVE");
+        game.addToLegalActions(constMove);
         return game;}
 
     public Game findLegalActionsAfterMove(Game game){
         game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("BUILD");
+        game.addToLegalActions(constBuild);
         return game;
     }
 
     public Game findLegalActionsAfterBuild(Game game){
         game.getLegalActions().removeAll(game.getLegalActions());
-        game.addToLegalActions("FINISH");
+        game.addToLegalActions(constFinish);
         return game;
     }
 
@@ -165,8 +168,8 @@ public class God implements Serializable {
 
             //check if the worker moved up
             if(lastAthenaMove != null){
-                int originLevel = ((Move) lastAthenaMove).getOriginLevel();
-                int destinationLevel = ((Move) lastAthenaMove).getDestinationLevel();
+                int originLevel = lastAthenaMove.getOriginLevel();
+                int destinationLevel = lastAthenaMove.getDestinationLevel();
 
                 //if opponent's worker moved up, currentPlayer's worker can't
                 List<Coordinate> toRemove = new ArrayList<>();

@@ -24,6 +24,7 @@ public class   UserController {
     UserController(UserService service) {
         this.service = service;
     }
+    private String constUsers = "users";
 
     @GetMapping("/users")
     Resources<Resource<User>> getAllUsers() {
@@ -31,7 +32,7 @@ public class   UserController {
         List<Resource<User>> users = StreamSupport.stream(this.service.getUsers().spliterator(), false)
                 .map(user -> new Resource<>(user,
                         linkTo(methodOn(UserController.class).getOneUser(user.getId())).withSelfRel(),
-                        linkTo(methodOn(UserController.class).getAllUsers()).withRel("users")))
+                        linkTo(methodOn(UserController.class).getAllUsers()).withRel(constUsers)))
                 .collect(Collectors.toList());
 
         return new Resources<>(users,
@@ -51,7 +52,7 @@ public class   UserController {
 
         return new Resource<>(user,
                 linkTo(methodOn(UserController.class).getOneUser(user.getId())).withSelfRel(),
-                linkTo(methodOn(UserController.class).getAllUsers()).withRel("users"));
+                linkTo(methodOn(UserController.class).getAllUsers()).withRel(constUsers));
     }
 
 
@@ -59,10 +60,12 @@ public class   UserController {
     Resource<User> getOneUser(@PathVariable Long id) {
 
         Optional<User> user = this.service.getUser(id);
-        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUser()]");}
+        if(user.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUser()]");
+        }
         return new Resource<>(user.get(),
                 linkTo(methodOn(UserController.class).getOneUser(id)).withSelfRel(),
-                linkTo(methodOn(UserController.class).getAllUsers()).withRel("users"));
+                linkTo(methodOn(UserController.class).getAllUsers()).withRel(constUsers));
     }
 
 
@@ -70,11 +73,13 @@ public class   UserController {
     @GetMapping("/users/token/{token}")
     Resource<User> getOneUserbyToken(@PathVariable String token) {
         Optional<User> user = this.service.getUserByToken(token);
-        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUserbyToken()]");}
+        if(user.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUserbyToken()]");
+        }
 
         return new Resource<>(user.get(),
                 linkTo(methodOn(UserController.class).getOneUserbyToken(token)).withSelfRel(),
-                linkTo(methodOn(UserController.class).getAllUsers()).withRel("users"));
+                linkTo(methodOn(UserController.class).getAllUsers()).withRel(constUsers));
     }
 
 
@@ -82,7 +87,9 @@ public class   UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     User updateUser(@PathVariable Long id, @RequestBody User changedUser) {
         Optional<User> currentUser = this.service.getUser(id);
-        if(currentUser.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [updateUser()] with ID" + id);}
+        if(currentUser.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [updateUser()] with ID" + id);
+        }
         if (! currentUser.get().getToken().equals(changedUser.getToken())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only edit your own profile [updateUser()]");
         }
@@ -99,7 +106,9 @@ public class   UserController {
     @ResponseBody
     User changeStatus(@RequestBody Map credentials){
         Optional<User> user = this.service.getUserByusername(credentials.get("username").toString());
-        if(user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username "+credentials.get("username").toString()+" cannot be found [changeStatus()]");}
+        if(user.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username "+credentials.get("username").toString()+" cannot be found [changeStatus()]");
+        }
         if(user.get().getStatus().equals(UserStatus.OFFLINE)){
             //check if username and password match
             if(user.get().getPassword().equals(credentials.get("password").toString())){
@@ -108,7 +117,9 @@ public class   UserController {
                 this.service.saveUser(user.get());
                 return user.get();
             }
-            else {throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Username or Password is wrong. [changeStatus()]");}
+            else {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Username or Password is wrong. [changeStatus()]");
+            }
         }
         else if(user.get().getStatus().equals(UserStatus.ONLINE)){
             user.get().setStatus(UserStatus.OFFLINE);

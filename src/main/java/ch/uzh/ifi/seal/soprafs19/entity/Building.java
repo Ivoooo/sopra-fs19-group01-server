@@ -3,7 +3,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-
 import javax.persistence.*;
 import java.io.Serializable;
 
@@ -28,6 +27,14 @@ public class Building implements Serializable {
     @JsonIgnore
     private Field field;
 
+    // method to use when a building is created and set
+    public Building(int x, int y){
+        this.x = x;
+        this.y = y;
+    }
+
+    public Building(){} // dummy constructor needed! DO NOT DELETE!
+
 
     public void levelUp(){
         if (blocked){
@@ -38,13 +45,6 @@ public class Building implements Serializable {
             blocked = true;
         }
     }
-
-    // method to use when a building is created and set
-    public Building(int x, int y){
-        this.x = x; this.y = y;
-    }
-
-    public Building(){} // dummy constructor needed! DO NOT DELETE!
 
     public int findXPosition(){
         return this.x;

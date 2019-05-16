@@ -1,14 +1,9 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -45,56 +40,6 @@ public class DEMETER extends God{
             return allMoves2;
         }
         else{return allMoves2;}
-
-        /*
-        //if DEMETER has built once
-        if(actionHistory.size()!= 0 && actionHistory.get(actionHistory.size()-1).getPlayer().equals(this.getPlayer())&& actionHistory.get(actionHistory.size()-1).getClass().equals(Build.class)){
-            int x = ((Build)actionHistory.get(actionHistory.size()-1)).getDestinationX();
-            int y = ((Build) actionHistory.get(actionHistory.size()-1)).getDestinationY();
-
-            //remove coordinate of last field build on
-            Coordinate toRemoveCoordinate = new Coordinate(x, y);
-            allMoves2.remove(toRemoveCoordinate);
-            return allMoves2;
-        }
-        else{return allMoves2;}
-        */
-
-        //can only build twice, second build is optional AND checks if same worker is used again
-        /*//check if DEMETER has not built yet
-        if(actionHistory.size()==0 || !actionHistory.get(actionHistory.size()-1).getClass().equals(Build.class)){
-            return allMoves2;
-        }
-
-        if(actionHistory.get(actionHistory.size()-1).getPlayer().equals(this.getPlayer())&& actionHistory.get(actionHistory.size()-2).getPlayer().equals(this.getPlayer())&& actionHistory.get(actionHistory.size()-1).getClass().equals(Build.class) && actionHistory.get(actionHistory.size()-2).getClass().equals(Move.class)){
-            Long lastUsedWorker=null;
-            int destinationX =  ((Move) actionHistory.get(actionHistory.size()-2)).getDestinationX();
-            int destinationY = ((Move) actionHistory.get(actionHistory.size()-2)).getDestinationY();
-            for (Worker sameWorker: this.getPlayer().getWorkerList()) {
-                if(sameWorker.findXPosition()==destinationX && sameWorker.findYPosition()==destinationY){
-                    lastUsedWorker = sameWorker.getId();
-                }
-            }
-
-            //validate that currentPlayer uses the same worker
-            if(lastUsedWorker == selectedWorker.getId()){
-                int x = ((Build)actionHistory.get(actionHistory.size()-1)).getDestinationX();
-                int y = ((Build) actionHistory.get(actionHistory.size()-1)).getDestinationY();
-
-                //remove coordinate of last field build on
-                Coordinate toRemoveCoordinate = new Coordinate(x, y);
-                allMoves2.remove(toRemoveCoordinate);
-                return allMoves2;
-            }
-            else{//not same worker
-                allMoves2.clear();
-                return allMoves2;}
-        }
-        //building more than 2x not allowed
-        else {
-            allMoves2.clear();
-            return allMoves2;
-        }*/
     }
 
 
@@ -108,14 +53,16 @@ public class DEMETER extends God{
                 ActionCommand beforeLastCommand = game.getActionHistory().get(game.getActionHistory().size() - 2);
                 // has player built 2 times
                 if (beforeLastCommand instanceof Build && beforeLastCommand.getPlayer().equals(this.getPlayer())) {
-                    game.addToLegalActions("FINISH");
+                    game.addToLegalActions(constFinish);
                 }
                 else {
-                    game.addToLegalActions("BUILD");game.addToLegalActions("FINISH");
+                    game.addToLegalActions(constBuild);
+                    game.addToLegalActions(constFinish);
                 }
             }
             if(game.getActionHistory().size() <= 1) {
-                game.addToLegalActions("BUILD");game.addToLegalActions("FINISH");
+                game.addToLegalActions(constBuild);
+                game.addToLegalActions(constFinish);
             }
         }
         return game;

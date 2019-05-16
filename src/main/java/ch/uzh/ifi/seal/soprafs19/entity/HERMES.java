@@ -1,8 +1,5 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.springframework.util.Assert;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -84,11 +81,12 @@ public class HERMES extends God {
         game.getLegalActions().removeAll(game.getLegalActions());
 
         if(lastMove.getOriginLevel() != lastMove.getDestinationLevel()){
-            game.addToLegalActions("BUILD");
+            game.addToLegalActions(constBuild);
         }
 
         if(lastMove.getOriginLevel() == lastMove.getDestinationLevel()){
-            game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
+            game.addToLegalActions(constMove);
+            game.addToLegalActions(constBuild);
         }
         return game;
     }

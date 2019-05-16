@@ -24,7 +24,8 @@ public class Worker implements Serializable {
     private List<Player> players = new ArrayList<>();
 
     public void move(int x, int y){
-        this.setX(x); this.setY(y);
+        this.setX(x);
+        this.setY(y);
     }
 
     public int findXPosition(){

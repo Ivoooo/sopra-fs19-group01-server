@@ -113,7 +113,9 @@ public class Game implements Serializable {
     }
 
     public ActionCommand findLastCommand(){
-        if(!this.actionHistory.isEmpty()){return this.actionHistory.get(actionHistory.size()-1);}
+        if(!this.actionHistory.isEmpty()){
+            return this.actionHistory.get(actionHistory.size()-1);
+        }
         else {
             return null;
         }

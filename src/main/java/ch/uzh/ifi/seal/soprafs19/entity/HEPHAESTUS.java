@@ -58,18 +58,20 @@ public class HEPHAESTUS extends God{
                 ActionCommand beforeLastCommand = game.getActionHistory().get(game.getActionHistory().size() - 2);
                 // has player built 2 times
                 if (beforeLastCommand instanceof Build && beforeLastCommand.getPlayer().equals(this.getPlayer())) {
-                    game.addToLegalActions("FINISH");
+                    game.addToLegalActions(constFinish);
                 }
                 //case player could build a second time but he cannot build a dome or cannot build onto blocked
                 else if(game.getField().getLevelOf(((Build) lastCommand).getDestinationX(),((Build) lastCommand).getDestinationY()) > 2 || game.getField().getBuilding(((Build) lastCommand).getDestinationX(),((Build) lastCommand).getDestinationY()).isBlocked()) {
-                    game.addToLegalActions("FINISH");
+                    game.addToLegalActions(constFinish);
                 }
                 else {
-                    game.addToLegalActions("BUILD");game.addToLegalActions("FINISH");
+                    game.addToLegalActions(constBuild);
+                    game.addToLegalActions(constFinish);
                 }
             }
             if(game.getActionHistory().size() <= 1) {
-                game.addToLegalActions("BUILD");game.addToLegalActions("FINISH");
+                game.addToLegalActions(constBuild);
+                game.addToLegalActions(constFinish);
             }
         }
         return game;

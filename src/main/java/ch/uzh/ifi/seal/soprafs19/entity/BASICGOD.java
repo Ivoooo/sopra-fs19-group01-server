@@ -1,14 +1,9 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-import ch.uzh.ifi.seal.soprafs19.entity.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 @Entity
 public class BASICGOD extends God{

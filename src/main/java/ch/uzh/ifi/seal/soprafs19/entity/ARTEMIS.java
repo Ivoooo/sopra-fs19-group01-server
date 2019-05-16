@@ -1,14 +1,9 @@
 package ch.uzh.ifi.seal.soprafs19.entity;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
-import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -50,46 +45,9 @@ public class ARTEMIS extends God {
             return allMoves2;
         }
         //if player hasn't moved yet
-        else{return allMoves2;}
-
-        /*
-        //if last action was a move from current player
-        if(actionHistory.size()!= 0 && actionHistory.get(actionHistory.size()-1).getClass().equals(Move.class) && actionHistory.get(actionHistory.size()-1).getPlayer().equals(this.getPlayer())){
-            int originX = ((Move)actionHistory.get(actionHistory.size()-1)).getOriginX();
-            int originY = ((Move)actionHistory.get(actionHistory.size()-1)).getOriginY();
-
-            //remove Coordinate of the initial field
-            Coordinate coordinate = new Coordinate(originX,originY);
-            allMoves2.remove(coordinate);
+        else{
             return allMoves2;
-
-            /* variation which checks whether same worker is used for the optional move
-            Long lastUsedWorker=null;
-            int destinationX =  ((Move) actionHistory.get(actionHistory.size()-1)).getDestinationX();
-            int destinationY = ((Move) actionHistory.get(actionHistory.size()-1)).getDestinationY();
-            for (Worker sameWorker: this.getPlayer().getWorkerList()) {
-                if(sameWorker.findXPosition()==destinationX && sameWorker.findYPosition()==destinationY){
-                    lastUsedWorker = sameWorker.getId();
-                }
-            }
-
-            //validate that currentPlayer uses the same worker
-            if(lastUsedWorker == selectedWorker.getId()){
-                 int originX = ((Move)actionHistory.get(actionHistory.size()-1)).getOriginX();
-                 int originY = ((Move)actionHistory.get(actionHistory.size()-1)).getOriginY();
-
-                 //remove Coordinate of the initial field
-                 Coordinate coordinate = new Coordinate(originX,originY);
-                 allMoves2.remove(coordinate);
-                 return allMoves2;
-            }
-            else{//not same worker
-                allMoves2.clear();
-                return allMoves2;}*/
-        //}
-        // if player hasn't moved yet
-        //else{return allMoves2;}
-
+        }
     }
     
     @Override
@@ -102,14 +60,16 @@ public class ARTEMIS extends God {
                 ActionCommand beforeLastCommand = game.getActionHistory().get(game.getActionHistory().size() - 2);
                 // has player moved 2 times
                 if (beforeLastCommand instanceof Move && beforeLastCommand.getPlayer().equals(this.getPlayer())) {
-                    game.addToLegalActions("BUILD");
+                    game.addToLegalActions(constBuild);
                 }
                 else {
-                    game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
+                    game.addToLegalActions(constMove);
+                    game.addToLegalActions(constBuild);
                 }
             }
             if(game.getActionHistory().size() <= 1) {
-                game.addToLegalActions("MOVE");game.addToLegalActions("BUILD");
+                game.addToLegalActions(constMove);
+                game.addToLegalActions(constBuild);
             }
         }
         return game;

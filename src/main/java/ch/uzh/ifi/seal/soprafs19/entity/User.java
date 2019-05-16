@@ -36,6 +36,9 @@ public class User implements Serializable {
 	private LocalDateTime creationDate;
 
 	@Column
+	private int score = 0;
+
+	@Column
 	private Date birthdayDate;
 
 	@Column
@@ -51,6 +54,18 @@ public class User implements Serializable {
 
 	public Long getId() {
 		return id;
+	}
+
+	public int getScore() {
+		return score;
+	}
+
+	public void increaseScore(){
+		this.score += 1;
+	}
+
+	public void setScore(int score) {
+		this.score = score;
 	}
 
 	public void setId(Long id) {

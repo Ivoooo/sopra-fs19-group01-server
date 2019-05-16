@@ -10,7 +10,7 @@ public class Coordinate {
     private List<Coordinate> directNeighbours;
 
     public Coordinate(int x, int y){
-        this.x =x; this.y=y;
+        this.setX(x); this.setY(y);
     }
 
     public int getX() {

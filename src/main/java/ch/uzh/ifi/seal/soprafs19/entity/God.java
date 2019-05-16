@@ -149,11 +149,10 @@ public class God implements Serializable {
         }
 
         if(otherPlayer == null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "other Player could not be identified. [getPossibleMoves() Artemis]");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "other Player could not be identified. [checkAthenaCondition()]");
         }
 
-
-        if(otherPlayer.getGod().getName().equals("ATHENA")){
+        if(("ATHENA").equals(otherPlayer.getGod().getName())){
             //get the last Move action
             Move lastAthenaMove = null;
             int i = actionHistory.size()-1;
@@ -177,9 +176,7 @@ public class God implements Serializable {
                             toRemove.add(coordinate);
                         }
                     }
-                    for(Coordinate coordinate: toRemove){
-                        allMoves2.remove(coordinate);
-                    }
+                    allMoves2.removeAll(toRemove);
                 }
             }
         }

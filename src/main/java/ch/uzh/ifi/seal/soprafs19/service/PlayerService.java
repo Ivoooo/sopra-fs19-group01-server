@@ -4,7 +4,9 @@ import ch.uzh.ifi.seal.soprafs19.repository.GodRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
 import ch.uzh.ifi.seal.soprafs19.repository.WorkerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import javax.transaction.Transactional;
 import java.util.Optional;
 
@@ -44,6 +46,7 @@ public class PlayerService {
         Player player = this.playerRepository.findById(playerId).get();
         God god = new God();
         switch (godName) {
+            default: throw new ResponseStatusException(HttpStatus.NOT_FOUND, "None of the gods could be matched. [createSpecialGodAndSet()]");
             case "ATLAS":
                 god = new ATLAS();
                 god.setPlayer(player);
@@ -104,24 +107,8 @@ public class PlayerService {
         return this.playerRepository.findById(id);
     }
 
-    public Optional<Player> getPlayerByToken(String token){
-        return this.playerRepository.findByToken(token);
-    }
-
-    public void setGod(String playerToken, String hero){
-
-    }
-
     public void deletePlayer(Long playerId){
         this.playerRepository.deleteById(playerId);
-    }
-
-    public void savePlayer(Player player){
-        this.playerRepository.save(player);
-    }
-
-    public void saveGod(God god){
-        this.godRepository.save(god);
     }
 
     public void initiateWorkers(Long playerId){
@@ -136,7 +123,6 @@ public class PlayerService {
         workerRepository.save(worker2);
         player.addToWorkerList(worker1);
         player.addToWorkerList(worker2);
-
         playerRepository.save(player);
     }
 

@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -58,6 +59,12 @@ public class UserService {
         return newUser;
     }
 
+    public void increaseUserScoreByPlayerId(Long playerId){
+        User user = this.userRepository.findById(playerId).get();
+        user.increaseScore();
+        this.userRepository.save(user);
+    }
+
     public void authenticate(Long id, String token){
         Optional<User> user = this.userRepository.findById(id);
         if (user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "user with given id not found!");}
@@ -67,6 +74,10 @@ public class UserService {
 
     public User findUserByToken(String token){
         return this.userRepository.findByToken(token).get();
+    }
+
+    public List<User> getScoreBoard(){
+        return this.userRepository.findTop5OrderByScore();
     }
 
     public User updateUser(User user, User changedUser) {

@@ -1,10 +1,14 @@
 package ch.uzh.ifi.seal.soprafs19.controller;
-
-
 import ch.uzh.ifi.seal.soprafs19.Application;
+import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
 import ch.uzh.ifi.seal.soprafs19.entity.Game;
 import ch.uzh.ifi.seal.soprafs19.entity.Player;
+import ch.uzh.ifi.seal.soprafs19.entity.User;
+import ch.uzh.ifi.seal.soprafs19.entity.Worker;
 import ch.uzh.ifi.seal.soprafs19.repository.GameRepository;
+import ch.uzh.ifi.seal.soprafs19.repository.PlayerRepository;
+import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
+import ch.uzh.ifi.seal.soprafs19.repository.WorkerRepository;
 import ch.uzh.ifi.seal.soprafs19.service.GameService;
 import org.json.JSONObject;
 import org.junit.Assert;
@@ -21,9 +25,11 @@ import org.springframework.test.web.servlet.MvcResult;
 
 import javax.transaction.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.hamcrest.core.IsNull.notNullValue;
 import static org.hamcrest.core.IsEqual.equalTo;
@@ -41,51 +47,37 @@ public class GameControllerTest {
 
     @Autowired
     private MockMvc mvc;
-
     @Autowired
     private GameService gameService;
     @Autowired
     private GameRepository gameRepository;
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private PlayerRepository playerRepository;
+    @Autowired
+    private WorkerRepository workerRepository;
 
     //auxiliary method to slimify our tests
     public Map<String, String> setUpTwoUsers() throws Exception{
-        //create 2 users
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser\", \"password\": \"testPassword\"}"));
-
-        this.mvc.perform(post("/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\": \"testUser2\", \"password\": \"testPassword\"}"));
-
-        //get user
-        MvcResult result =
-                this.mvc.perform(get("/users/1"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser")))
-                        .andReturn();
-
-        String jsonAsString = result.getResponse().getContentAsString();
-
-        JSONObject jsonObj1 = new JSONObject(jsonAsString);
-        String ownerToken = jsonObj1.getString("token");
-
-        MvcResult result2 =
-                this.mvc.perform(get("/users/2"))
-                        .andExpect(status().is(200))
-                        .andExpect(jsonPath("$._links", notNullValue()))
-                        .andExpect(jsonPath("$.username", equalTo("testUser2")))
-                        .andReturn();
-
-        String jsonAsString2 = result2.getResponse().getContentAsString();
-
-        JSONObject jsonObjSecond = new JSONObject(jsonAsString2);
-        String opponentToken = jsonObjSecond.getString("token");
+        User user1 = new User();
+        user1.setUsername("testUser");
+        user1.setPassword("testPassword");
+        user1.setToken(UUID.randomUUID().toString());
+        user1.setStatus(UserStatus.ONLINE);
+        user1.setCreationDate(LocalDateTime.now());
+        userRepository.save(user1);
+        User user2 = new User();
+        user2.setUsername("testUser2");
+        user2.setPassword("testPassword2");
+        user2.setToken(UUID.randomUUID().toString());
+        user2.setStatus(UserStatus.ONLINE);
+        user2.setCreationDate(LocalDateTime.now());
+        userRepository.save(user2);
 
         Map<String, String> map = new HashMap<String, String>();
-        map.put("opponentToken", opponentToken);
-        map.put("ownerToken", ownerToken);
+        map.put("opponentToken", user2.getToken());
+        map.put("ownerToken", user1.getToken());
         return map;
     }
     //auxiliary method to slimify our tests
@@ -174,19 +166,19 @@ public class GameControllerTest {
                 .andExpect(status().is(status));
     }
 
-    public void setWorker(String workerId, String x, String y) throws  Exception{
-        this.mvc.perform(post("/games/3/workers")
+    public void setWorker(Long workerId, int x, int y) throws  Exception{
+        Worker worker = workerRepository.findById(workerId).get();
+        worker.move(x,y);
+        workerRepository.save(worker);
+        /*this.mvc.perform(post("/games/3/workers")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .param("workerId", workerId)
                 .param("x", x)
                 .param("y", y))
-                .andExpect(status().is(200));
+                .andExpect(status().is(200));*/
     }
 
     public void setGods(String godName1, String godName2) throws  Exception{
-        /*Map<String, String> map = new HashMap<String, String>();
-        map.put("godName1", godName1);
-        map.put("godName2", godName2);*/
         this.mvc.perform(post("/games/3/gods")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .content("{\"godName1\": \"" + godName1 + "\", \"godName2\": \"" + godName2 + "\" " + "}"))
@@ -307,12 +299,23 @@ public class GameControllerTest {
                 .andExpect(status().is(200));
 
         //TODO: removed this check from abandonGame() endpoint. Why?
-        /*//abandon abandoned game
-        this.mvc.perform(delete("/games/4")
+    }
+
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void deletePlayers() throws Exception{
+        Map<String, String> map = this.setUpTwoUsers();
+
+        createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
+
+        Assert.assertTrue(playerRepository.findById((long)1).isPresent());
+
+        this.mvc.perform(delete("/games/3/players")
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
-                .param("userId","2")
-                .content("{\"userToken\": \""+map.get("opponentToken") +"\"}"))
-                .andExpect(status().is(400));*/
+                .param("playerId","1"))
+                .andExpect(status().is(200));
+
+        Assert.assertTrue(playerRepository.findById((long)1).isEmpty());
     }
 
     @Test
@@ -461,10 +464,10 @@ public class GameControllerTest {
         game.get().getField().getBuilding(0,1).setLevel(2);
         game.get().getField().getBuilding(0,2).setLevel(1);
 
-        this.setWorker("4", "0", "0");
-        this.setWorker("5", "2", "0");
-        this.setWorker("6", "0", "2");
-        this.setWorker("7", "1", "4");
+        this.setWorker((long)4, 0, 0);
+        this.setWorker((long)5, 2,0);
+        this.setWorker((long)6, 0,2 );
+        this.setWorker((long)7, 1, 4);
 
         //special winning condition for player1: moving straight two level down
         this.performMove("1","1","0","5", 202);
@@ -776,10 +779,10 @@ public class GameControllerTest {
         //create and start a game
         this.createAndStartAGame(map.get("ownerToken"), map.get("opponentToken"));
 
-        this.setWorker("4","0","0");
-        this.setWorker("5","1","0");
-        this.setWorker("7","0","4");
-        this.setWorker("8","1","4");
+        this.setWorker((long)4,0,0);
+        this.setWorker((long)5,1,0);
+        this.setWorker((long)7,0,4);
+        this.setWorker((long)8,1,4);
     }
 
     @Test
@@ -796,10 +799,10 @@ public class GameControllerTest {
         //set god for player 1
         this.setGodForPlayer("1", map.get("ownerToken"), "HEPHAESTUS");
 
-        this.setWorker("4","0","0");
-        this.setWorker("5","1","0");
-        this.setWorker("6","0","4");
-        this.setWorker("7","1","4");
+        this.setWorker((long)4,0,0);
+        this.setWorker((long)5,1,0);
+        this.setWorker((long)6,0,4);
+        this.setWorker((long)7,1,4);
 
         this.getAllPossibleMoves("1", "4");
         this.getAllPossibleBuilds("1","4");
@@ -838,10 +841,10 @@ public class GameControllerTest {
         //set god for player 1
         this.setGodForPlayer("1", map.get("ownerToken"), "HERMES");
 
-        this.setWorker("4", "0", "0");
-        this.setWorker("5", "0", "4");
-        this.setWorker("6", "1", "0");
-        this.setWorker("7", "1", "4");
+        this.setWorker((long)4, 0, 0);
+        this.setWorker((long)5, 0, 4);
+        this.setWorker((long)6, 1, 0);
+        this.setWorker((long)7, 1, 4);
 
         this.getAllPossibleMoves("1", "4");
         this.getAllPossibleBuilds("1", "4");
@@ -889,10 +892,10 @@ public class GameControllerTest {
         this.setGodForPlayer("1", map.get("ownerToken"), "MINOTAUR");
 
 
-        this.setWorker("4", "0", "0");
-        this.setWorker("5", "0", "4");
-        this.setWorker("6", "1", "0");
-        this.setWorker("7", "1", "4");
+        this.setWorker((long)4, 0, 0);
+        this.setWorker((long)5, 0, 4);
+        this.setWorker((long)6, 1, 0);
+        this.setWorker((long)7, 1, 4);
 
         this.getAllPossibleMoves("1", "4");
         this.getAllPossibleBuilds("1", "4");
@@ -927,10 +930,10 @@ public class GameControllerTest {
         this.setGodForPlayer("2", map.get("ownerToken"), "PAN");
 
 
-        this.setWorker("4", "0", "0");
-        this.setWorker("5", "0", "4");
-        this.setWorker("6", "1", "0");
-        this.setWorker("7", "1", "4");
+        this.setWorker((long)4, 0, 0);
+        this.setWorker((long)5, 0, 4);
+        this.setWorker((long)6, 1, 0);
+        this.setWorker((long)7, 1, 4);
 
         this.getAllPossibleMoves("1", "4");
         this.getAllPossibleBuilds("1", "4");
@@ -972,10 +975,10 @@ public class GameControllerTest {
         //set god for player 1 & 2
         this.setGodForPlayer("1", map.get("ownerToken"), "PROMETHEUS");
 
-        this.setWorker("4", "1", "0");
-        this.setWorker("5", "0", "4");
-        this.setWorker("6", "0", "0");
-        this.setWorker("7", "1", "4");
+        this.setWorker((long)4, 1, 0);
+        this.setWorker((long)5, 0, 4);
+        this.setWorker((long)6, 0, 0);
+        this.setWorker((long)7, 1, 4);
 
         this.getAllPossibleMoves("1", "4");
         this.getAllPossibleBuilds("1", "4");

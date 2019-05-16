@@ -104,8 +104,7 @@ public class GameController {
 
         if(game.get().getStatus().equals(GameStatus.RUNNING)){
             this.gameService.abandonGame(gameId);
-            User owner = this.userService.findUserByToken(game.get().getOwnerToken());
-            Optional<User> opponent = this.userService.getUser(opponentId);
+
         }
 
         if(game.get().getStatus().equals(GameStatus.PENDING)) {
@@ -134,7 +133,7 @@ public class GameController {
         this.userService.authenticate(ownerId, gameInfos.get("ownerToken").toString());
 
         Game newGame = this.gameService.createGame(gameInfos.get("ownerToken").toString(), GameStatus.PENDING);
-        if(gameInfos.get("gameType").equals("BASIC")){
+        if(("BASIC").equals(gameInfos.get("gameType"))){
             newGame.setGameType(GameType.BASIC);
         }else {newGame.setGameType(GameType.GODPOWER);}
 
@@ -159,7 +158,6 @@ public class GameController {
     @ResponseBody
     List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId, @RequestParam("workerId") Long workerId){
         //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
-
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");}
 
@@ -191,7 +189,6 @@ public class GameController {
     Game putLevelUp(@PathVariable Long gameId, @RequestParam Long playerId, @RequestParam("x") Integer x, @RequestParam("y") Integer y,@RequestParam("buildDome")Boolean buildDome, HttpServletResponse response){
         Game game = this.gameRepository.findById(gameId).get();
         //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
-
         Optional<Player> currentPlayer = this.playerService.getPlayerById(playerId);
         if(currentPlayer.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Player could not be identified. [putLevelUp()]");
@@ -227,13 +224,14 @@ public class GameController {
 
 
         if(otherPlayer.getGod().getPossibleMoves(game,
-                otherPlayer.getWorkerList().get(0)).size() ==0 &&
+                otherPlayer.getWorkerList().get(0)).isEmpty() &&
                 otherPlayer.getGod().getPossibleMoves(game,
-                        otherPlayer.getWorkerList().get(1)).size()==0){
+                        otherPlayer.getWorkerList().get(1)).isEmpty()){
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
             game.setStatus(GameStatus.FINISHED);
             this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
             this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
+            this.userService.increaseUserScoreByPlayerId(currentPlayer.get().getId());
         }
         game = this.playerService.getPlayerById(playerId).get().getGod().findLegalActionsAfterBuild(game);
 
@@ -253,7 +251,7 @@ public class GameController {
 
         this.gameService.setWorker(workerId, x, y);
 
-        if(game.getLegalActions().size() == 0){
+        if(game.getLegalActions().isEmpty()){
             this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);
         }
 
@@ -305,6 +303,7 @@ public class GameController {
             game.setStatus(GameStatus.FINISHED);
             this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
             this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
+            this.userService.increaseUserScoreByPlayerId(currentPlayer.getId());
         }
 
         // if player which moved is apollo, we need to check if he moved on one of the opponent worker's place and swap accordingly
@@ -318,7 +317,7 @@ public class GameController {
             response.setStatus(HttpServletResponse.SC_ACCEPTED);
             game.setStatus(GameStatus.FINISHED);
             this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
-            this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
+            this.userService.increaseUserScoreByPlayerId(currentPlayer.getId());
         } //TODO: change for godpower mode.
 
         this.gameRepository.save(game);
@@ -413,5 +412,11 @@ public class GameController {
         this.playerService.deletePlayer(playerId);
     }
 
+    @RequestMapping(method = RequestMethod.GET, value = "/games/scoreBoard")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public List<User> getScoreBoard(){
+        return this.userService.getScoreBoard();
+    }
 }
 

@@ -29,7 +29,7 @@ public class Field implements Serializable {
 
 
     public void fieldConstructor(){
-        List<Building> temporary = new ArrayList<Building>();
+        List<Building> temporary = new ArrayList<>();
         temporary.add(new Building(0,0));
         temporary.add(new Building(1,0));
         temporary.add(new Building(2,0));
@@ -83,7 +83,6 @@ public class Field implements Serializable {
                 return building;
             }
         }
-        System.out.println("#### Building not found - X: " + x + ", Y: " + y);
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "building with given (x,y) was not found! [getBuilding()]");
     }
 

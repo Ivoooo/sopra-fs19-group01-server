@@ -38,7 +38,6 @@ public class HEPHAESTUS extends God{
     @Override
     public List<Coordinate> getPossibleBuilds(Game game, Worker worker){
         List<Coordinate> allMoves2 = new ArrayList<>();
-        Field field = game.getField();
         ActionCommand lastCommand = game.findLastCommand();
 
         if(lastCommand instanceof Build && lastCommand.getPlayer().equals(this.getPlayer())){

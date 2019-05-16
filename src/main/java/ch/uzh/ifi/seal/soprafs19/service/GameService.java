@@ -61,12 +61,6 @@ public class GameService {
     public void abandonGame(Long gameId){
         Game game = this.gameRepository.findById(gameId).get();
         game.setStatus(GameStatus.DELETED);
-
-        Player player1 = this.playerRepository.findById(game.getPlayers().get(0).getId()).get();
-        Player player2 = this.playerRepository.findById(game.getPlayers().get(1).getId()).get();
-
-        //this.playerRepository.delete(player1);
-        //this.playerRepository.delete(player2);
         this.gameRepository.save(game);
     }
 

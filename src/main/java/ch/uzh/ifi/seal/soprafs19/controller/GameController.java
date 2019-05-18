@@ -182,9 +182,8 @@ public class GameController {
 
 
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/buildings")
-    @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    List<Coordinate> getAllPossibleBuilds(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("workerId") Long workerId){
+    List<Coordinate> getAllPossibleBuilds(@PathVariable("gameId") Long gameId, @RequestParam("playerId") Long playerId,@RequestParam("workerId") Long workerId, HttpServletResponse response){
         //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
@@ -195,7 +194,28 @@ public class GameController {
         Worker selectedWorker = this.gameService.findWorker(workerId);
         Player player = this.playerService.getPlayerById(playerId).get();
 
-        return player.getGod().getPossibleBuilds(game.get(), selectedWorker);
+        List<Coordinate> allBuilds = player.getGod().getPossibleBuilds(game.get(), selectedWorker);
+        Long otherPlayerId = null;
+        for(Player otherOne: game.get().getPlayers()){
+            if(!otherOne.getId().equals(playerId)){
+                otherPlayerId = otherOne.getId();
+            }
+        }
+
+        if(otherPlayerId==null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "other Player not identified. [putLevelUp()]");
+        }
+
+        response.setStatus(HttpServletResponse.SC_OK);
+        if(allBuilds.isEmpty()){
+            game.get().setCurrentPlayer(otherPlayerId);
+            response.setStatus(HttpServletResponse.SC_ACCEPTED);
+            game.get().setStatus(GameStatus.FINISHED);
+            this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
+            this.userService.freeUserFromGame(this.userService.getUser(playerId).get());
+            this.userService.increaseUserScoreByPlayerId(game.get().getCurrentPlayer());
+        }
+        return allBuilds;
     }
 
 

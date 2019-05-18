@@ -76,6 +76,13 @@ public class HERMES extends God {
     }
 
     @Override
+    public Game findLegalActionsAtBeginning(Game game){
+        game.getLegalActions().removeAll(game.getLegalActions());
+        game.addToLegalActions(constMove);
+        game.addToLegalActions(constBuild);
+        return game;}
+
+    @Override
     public Game findLegalActionsAfterMove(Game game){
         Move lastMove = (Move) game.findLastCommand();
         game.getLegalActions().removeAll(game.getLegalActions());
@@ -90,6 +97,5 @@ public class HERMES extends God {
         }
         return game;
     }
-
 
 }

@@ -853,7 +853,7 @@ public class GameControllerTest {
         Player player1 = game.get().getPlayers().get(0);
 
         player1.getGod().findLegalActionsAtBeginning(game.get());
-        Assert.assertTrue(game.get().getLegalActions().size() == 1 && game.get().getLegalActions().get(0).equals("MOVE"));
+        Assert.assertTrue(game.get().getLegalActions().size() == 2 && game.get().getLegalActions().get(0).equals("MOVE") && game.get().getLegalActions().get(1).equals("BUILD"));
 
         //perform move
         this.performMove("1", "0", "1", "4", 200);

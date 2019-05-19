@@ -52,6 +52,9 @@ public class UserServiceTest {
     @Autowired
     private GameService gameService;
 
+    @Autowired
+    private PlayerService playerService;
+
 
     public User setupTestUser1(){
         User testUser = new User();
@@ -129,6 +132,16 @@ public class UserServiceTest {
 
         this.userService.freeUserFromGame(user2);
         Assert.assertNull(user2.getChallengedInGame());
+    }
 
+    @Test
+    @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+    public void increaseUserScoreByPlayerIdTest(){
+        User user = this.userService.createUser(setupTestUser1());
+        Assert.assertEquals(0,user.getScore());
+
+        //player has same id as user
+        this.userService.increaseUserScoreByPlayerId(user.getId());
+        Assert.assertEquals(1,this.userRepository.findById(user.getId()).get().getScore());
     }
 }

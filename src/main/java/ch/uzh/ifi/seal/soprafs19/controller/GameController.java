@@ -225,10 +225,23 @@ public class GameController {
     }
 
 
+    /**
+     * @param gameInfos Map with keys "playerId", "workerId", "token", "x", "y"
+     * @return created Game
+     */
     @RequestMapping(method = RequestMethod.POST, value = "/games/{gameId}/workers")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    Game setWorkers(@PathVariable("gameId") Long gameId, @RequestParam("workerId") Long workerId, @RequestParam("x") int x, @RequestParam("y") int y){
+    Game setWorkers(@PathVariable("gameId") Long gameId,@RequestBody Map gameInfos){
+
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get("playerId")), gameInfos.get("token").toString());
+
+        Long playerId = Long.valueOf((String)gameInfos.get("playerId"));
+        Long workerId = Long.valueOf((String)gameInfos.get("workerId"));
+        int x = Integer.valueOf((String)gameInfos.get("x"));
+        int y = Integer.valueOf((String)gameInfos.get("y"));
+
+
         Game game = this.gameRepository.findById(gameId).get();
         Worker worker = this.gameService.getWorker(workerId);
         if(worker.getX() != -1 || worker.getY() != -1){

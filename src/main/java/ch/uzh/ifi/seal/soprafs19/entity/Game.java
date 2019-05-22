@@ -41,9 +41,9 @@ public class Game implements Serializable {
 
    @ElementCollection
    private List<String> gods;
-
    
     @ManyToMany(mappedBy = "ofGame", fetch = FetchType.EAGER)
+
     @Fetch(FetchMode.SUBSELECT)
     private List<ActionCommand> actionHistory = new ArrayList<>();
 

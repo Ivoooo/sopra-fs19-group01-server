@@ -238,8 +238,8 @@ public class GameController {
 
         Long playerId = Long.valueOf((String)gameInfos.get("playerId"));
         Long workerId = Long.valueOf((String)gameInfos.get("workerId"));
-        int x = Integer.valueOf((String)gameInfos.get("x"));
-        int y = Integer.valueOf((String)gameInfos.get("y"));
+        int x = Integer.parseInt(gameInfos.get("x").toString());
+        int y = Integer.parseInt(gameInfos.get("y").toString());
 
 
         Game game = this.gameRepository.findById(gameId).get();
@@ -270,11 +270,11 @@ public class GameController {
         this.userService.authenticate(Long.valueOf((String)gameInfos.get("playerId")), gameInfos.get("token").toString());
 
         Long playerId = Long.valueOf((String)gameInfos.get("playerId"));
-        int x = Integer.valueOf((String)gameInfos.get("x"));
-        int y = Integer.valueOf((String)gameInfos.get("y"));
+        int x = Integer.parseInt(gameInfos.get("x").toString());
+        int y = Integer.parseInt(gameInfos.get("y").toString());
 
         Game game = this.gameRepository.findById(gameId).get();
-        //if(game.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given id not found. [putGame()]. ID:" + gameId);}
+
         Optional<Player> currentPlayer = this.playerService.getPlayerById(playerId);
         if(currentPlayer.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Player could not be identified. [putLevelUp()]");
@@ -282,7 +282,7 @@ public class GameController {
 
         Field field = game.getField();
         if(currentPlayer.get().getGod() instanceof ATLAS){
-            if(Boolean.valueOf((String) gameInfos.get("buildDome")).equals(true)&& !field.getBuilding(x,y).isBlocked()){
+            if(Boolean.valueOf((String) gameInfos.get("buildDome")).equals(true) && !field.getBuilding(x,y).isBlocked()){
                 field.getBuilding(x,y).setBlocked(true);
             }
             else{
@@ -337,8 +337,8 @@ public class GameController {
         this.userService.authenticate(Long.valueOf((String)gameInfos.get("playerId")), gameInfos.get("token").toString());
 
         Long playerId = Long.valueOf((String)gameInfos.get("playerId"));
-        int x = Integer.valueOf((String)gameInfos.get("x"));
-        int y = Integer.valueOf((String)gameInfos.get("y"));
+        int x = Integer.parseInt(gameInfos.get("x").toString());
+        int y = Integer.parseInt(gameInfos.get("y").toString());
 
         Game game = this.gameRepository.findById(gameId).get();
         Player currentPlayer = this.playerService.getPlayerById(playerId).get();
@@ -396,7 +396,7 @@ public class GameController {
             game.setStatus(GameStatus.FINISHED);
             this.userService.freeUserFromGame(this.userService.getUser(otherPlayerId).get());
             this.userService.increaseUserScoreByPlayerId(currentPlayer.getId());
-        } //TODO: change for godpower mode.
+        }
 
         this.gameRepository.save(game);
         return this.gameRepository.findById(gameId).get();
@@ -420,7 +420,7 @@ public class GameController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"No useage of gods in basic game [chooseGod()]");
         }
 
-        //check if a god has already been selected //TODO: doesn't check whether godName is in array gods[].
+
         if(this.playerService.getPlayerById(Long.valueOf((String)gameInfos.get("playerId"))).get().getGod() == null) {
             this.playerService.createSpecialGodAndSet(Long.valueOf((String)gameInfos.get("playerId")), gameInfos.get("godName").toString());
         }
@@ -485,12 +485,25 @@ public class GameController {
 
         Game game = this.gameRepository.findById(gameId).get();
 
+        ArrayList<Worker> workerList = new ArrayList<>();
+        Boolean workerSettingMode = false;
+        workerList.addAll(game.getPlayers().get(0).getWorkerList());
+        workerList.addAll(game.getPlayers().get(1).getWorkerList());
+        for(Worker worker : workerList){
+            if(worker.getY() == -1 || worker.getX() == -1){
+                workerSettingMode = true;
+                break;
+            }
+        }
+
+        if(game.getLegalActions().contains("FINISH") || workerSettingMode){
         for(Player player: game.getPlayers()){
             if(!player.getId().equals(Long.valueOf((String)gameInfos.get("playerId")))){
                 game.setCurrentPlayer(player.getId());}
         }
         game = this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);
         this.gameRepository.save(game);
+        }
         return this.gameRepository.findById(gameId).get();
     }
 

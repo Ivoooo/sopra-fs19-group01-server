@@ -21,13 +21,12 @@ public class DEMETER extends God{
     public DEMETER(){}
 
 
-    @Override //TODO: check if second build is with same worker
+    @Override
     public List<Coordinate> getPossibleBuilds(Game game, Worker selectedWorker) {
 
         //basic possible moves
         List<Coordinate> allMoves2 = this.getPossibleBuildsBasic(game,selectedWorker);
 
-        List<ActionCommand> actionHistory = game.getActionHistory();
         ActionCommand lastCommand = game.findLastCommand();
 
         if(lastCommand.getPlayer().equals(this.getPlayer()) && lastCommand instanceof Build){

@@ -85,7 +85,7 @@ public class GameControllerTest {
                 .content("{\"ownerId\": \"1\", \"opponentId\": \"2\",\"ownerToken\": \"" + ownerToken + "\", \"gameType\": \"BASIC\"}"))
                 .andExpect(status().is(201));
     }
-    //TODO: delete opponentToken if not needed in controller
+
     public void createAndStartAGame(String ownerToken, String opponentToken) throws Exception{
         //creating a game
         this.mvc.perform(post("/games/")
@@ -290,8 +290,6 @@ public class GameControllerTest {
                 .contentType(MediaType.APPLICATION_JSON_UTF8)
                 .content("{\"userId\": \"2\",\"userToken\": \"" + map.get("opponentToken")+ "\"}"))
                 .andExpect(status().is(200));
-
-        //TODO: removed this check from abandonGame() endpoint. Why?
     }
 
     @Test

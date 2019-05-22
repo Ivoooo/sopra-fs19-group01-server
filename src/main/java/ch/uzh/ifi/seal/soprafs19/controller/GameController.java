@@ -282,7 +282,7 @@ public class GameController {
 
         Field field = game.getField();
         if(currentPlayer.get().getGod() instanceof ATLAS){
-            if(Boolean.valueOf((String) gameInfos.get("buildDome")).equals(true)&& !field.getBuilding(x,y).isBlocked()){
+            if(Boolean.valueOf(gameInfos.get("buildDome").toString()).equals(true)&& !field.getBuilding(x,y).isBlocked()){
                 field.getBuilding(x,y).setBlocked(true);
             }
             else{

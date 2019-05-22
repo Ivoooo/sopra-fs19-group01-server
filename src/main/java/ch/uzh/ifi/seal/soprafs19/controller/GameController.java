@@ -482,21 +482,9 @@ public class GameController {
     Game changeTurn(@PathVariable Long gameId, @RequestBody Map gameInfos){
 
         this.userService.authenticate(Long.valueOf((String)gameInfos.get("playerId")), gameInfos.get("token").toString());
-
         Game game = this.gameRepository.findById(gameId).get();
 
-        ArrayList<Worker> workerList = new ArrayList<>();
-        Boolean workerSettingMode = false;
-        workerList.addAll(game.getPlayers().get(0).getWorkerList());
-        workerList.addAll(game.getPlayers().get(1).getWorkerList());
-        for(Worker worker : workerList){
-            if(worker.getY() == -1 || worker.getX() == -1){
-                workerSettingMode = true;
-                break;
-            }
-        }
-
-        if(game.getLegalActions().contains("FINISH") || workerSettingMode){
+        if(game.getLegalActions().contains("FINISH") || game.getActionHistory().isEmpty()){
         for(Player player: game.getPlayers()){
             if(!player.getId().equals(Long.valueOf((String)gameInfos.get("playerId")))){
                 game.setCurrentPlayer(player.getId());}

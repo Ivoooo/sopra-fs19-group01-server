@@ -195,6 +195,13 @@ public class GameService {
         Game game = this.gameRepository.findById(gameId).get();
         Long fieldId = game.getField().getIde();
         Field field = this.fieldRepository.findById(fieldId).get();
+
+        for(int i=24; i>=0; i--){
+            if(field.getField().get(i).isBlocked()){
+                field.getField().get(i).setBlocked(false);
+            }
+        }
+
         field.getField().get(0).setLevel(0);
         field.getField().get(1).setLevel(0);// (1,0)
         field.getField().get(2).setLevel(2);// (2,0)

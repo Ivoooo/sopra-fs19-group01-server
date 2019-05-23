@@ -11,8 +11,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import javax.servlet.http.HttpServletResponse;
 import java.util.*;
-import java.lang.*;
-
 
 @RestController
 public class GameController {
@@ -25,9 +23,9 @@ public class GameController {
     @Autowired
     private final PlayerService playerService;
 
-    private static final String constToken = "token";
-    private static final String constPlayerId = "playerId";
-    private static final String constoppId = "opponentId";
+    private static final String CONST_TOKEN = "token";
+    private static final String CONST_PLAYER_ID = "playerId";
+    private static final String CONST_OPP_ID = "opponentId";
 
     GameController(GameService gameService, UserService userService, GameRepository gameRepository, PlayerService playerService){
         this.gameService = gameService;
@@ -63,7 +61,7 @@ public class GameController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     @ResponseBody
     Game acceptChallenge(@RequestBody Map opponentInfo, @PathVariable Long gameId){
-        this.userService.authenticate(Long.valueOf((String)opponentInfo.get(constoppId)), opponentInfo.get("opponentToken").toString());
+        this.userService.authenticate(Long.valueOf((String)opponentInfo.get(CONST_OPP_ID)), opponentInfo.get("opponentToken").toString());
 
         Optional<Game> newGame = this.gameRepository.findById(gameId);
         if(newGame.isEmpty()){
@@ -84,11 +82,11 @@ public class GameController {
         }
 
         // create and add opponent Player
-        this.playerService.createPlayer(this.userService.getUser(Long.valueOf((String)opponentInfo.get(constoppId))).get());
-        this.gameService.addPlayerToGame(gameId,Long.valueOf((String)opponentInfo.get(constoppId)));
-        this.playerService.initiateWorkers(Long.valueOf((String)opponentInfo.get(constoppId)));
+        this.playerService.createPlayer(this.userService.getUser(Long.valueOf((String)opponentInfo.get(CONST_OPP_ID))).get());
+        this.gameService.addPlayerToGame(gameId,Long.valueOf((String)opponentInfo.get(CONST_OPP_ID)));
+        this.playerService.initiateWorkers(Long.valueOf((String)opponentInfo.get(CONST_OPP_ID)));
         if(newGame.get().getGameType().equals(GameType.BASIC)){
-            this.playerService.createGodAndSet(Long.valueOf((String)opponentInfo.get(constoppId)));
+            this.playerService.createGodAndSet(Long.valueOf((String)opponentInfo.get(CONST_OPP_ID)));
         }
 
         // create field
@@ -155,7 +153,7 @@ public class GameController {
         }else {newGame.setGameType(GameType.GODPOWER);}
 
         Optional<User> owner = this.userService.getUser(Long.valueOf((String) gameInfos.get("ownerId")));
-        Optional<User> opponent = this.userService.getUser(Long.valueOf((String) gameInfos.get(constoppId)));
+        Optional<User> opponent = this.userService.getUser(Long.valueOf((String) gameInfos.get(CONST_OPP_ID)));
         if (opponent.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Opponent not found with given ID.");
         }
@@ -176,8 +174,7 @@ public class GameController {
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/workers")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam(constPlayerId) Long playerId, @RequestParam("workerId") Long workerId){
-        //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
+    List<Coordinate> getAllPossibleMoves(@PathVariable("gameId") Long gameId, @RequestParam(CONST_PLAYER_ID) Long playerId, @RequestParam("workerId") Long workerId){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");
@@ -192,9 +189,7 @@ public class GameController {
 
     @RequestMapping(method = RequestMethod.GET, value = "/games/{gameId}/buildings")
     @ResponseBody
-    List<Coordinate> getAllPossibleBuilds(@PathVariable("gameId") Long gameId, @RequestParam(constPlayerId) Long playerId,@RequestParam("workerId") Long workerId, HttpServletResponse response){
-        //this.gameService.authenticate(playerId, getMoveInfo.get("playerToken").toString());
-
+    List<Coordinate> getAllPossibleBuilds(@PathVariable("gameId") Long gameId, @RequestParam(CONST_PLAYER_ID) Long playerId, @RequestParam("workerId") Long workerId, HttpServletResponse response){
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given gameId was not found.[getAllPossibleMoves()]");
@@ -237,7 +232,7 @@ public class GameController {
     @ResponseBody
     Game setWorkers(@PathVariable("gameId") Long gameId,@RequestBody Map gameInfos){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
         Long workerId = Long.valueOf((String)gameInfos.get("workerId"));
         int x = Integer.parseInt(gameInfos.get("x").toString());
@@ -269,9 +264,9 @@ public class GameController {
     @ResponseBody
     Game putLevelUp(@PathVariable Long gameId, @RequestBody Map gameInfos, HttpServletResponse response){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
-        Long playerId = Long.valueOf((String)gameInfos.get(constPlayerId));
+        Long playerId = Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID));
         int x = Integer.parseInt(gameInfos.get("x").toString());
         int y = Integer.parseInt(gameInfos.get("y").toString());
 
@@ -336,9 +331,9 @@ public class GameController {
     @ResponseBody
     Game putMove(@PathVariable("gameId") Long gameId, @RequestBody Map gameInfos ,HttpServletResponse response){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
-        Long playerId = Long.valueOf((String)gameInfos.get(constPlayerId));
+        Long playerId = Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID));
         int x = Integer.parseInt(gameInfos.get("x").toString());
         int y = Integer.parseInt(gameInfos.get("y").toString());
 
@@ -412,7 +407,7 @@ public class GameController {
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
     Game chooseGod(@PathVariable("gameId") Long gameId,@RequestBody Map gameInfos){
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){
@@ -423,13 +418,13 @@ public class GameController {
         }
 
 
-        if(this.playerService.getPlayerById(Long.valueOf((String)gameInfos.get(constPlayerId))).get().getGod() == null) {
-            this.playerService.createSpecialGodAndSet(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get("godName").toString());
+        if(this.playerService.getPlayerById(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID))).get().getGod() == null) {
+            this.playerService.createSpecialGodAndSet(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get("godName").toString());
         }
 
         Player otherPlayer = new Player();
         for(Player player : game.get().getPlayers()){
-            if(!player.getId().equals(Long.valueOf((String)gameInfos.get(constPlayerId)))){
+            if(!player.getId().equals(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)))){
                 otherPlayer = player;
             }
         }
@@ -455,7 +450,7 @@ public class GameController {
     @ResponseBody
     Game setGods(@PathVariable("gameId") Long gameId, @RequestBody Map gameInfos){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){
@@ -483,12 +478,12 @@ public class GameController {
     @ResponseBody
     Game changeTurn(@PathVariable Long gameId, @RequestBody Map gameInfos){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
         Game game = this.gameRepository.findById(gameId).get();
 
         if(game.getLegalActions().contains("FINISH") || game.getActionHistory().isEmpty()){
         for(Player player: game.getPlayers()){
-            if(!player.getId().equals(Long.valueOf((String)gameInfos.get(constPlayerId)))){
+            if(!player.getId().equals(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)))){
                 game.setCurrentPlayer(player.getId());}
         }
         game = this.playerService.getPlayerById(game.getCurrentPlayer()).get().getGod().findLegalActionsAtBeginning(game);
@@ -506,7 +501,7 @@ public class GameController {
     @ResponseBody
     public Game quickGame(@PathVariable("gameId") Long gameId, @RequestBody Map gameInfos){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){
@@ -528,14 +523,14 @@ public class GameController {
     @ResponseBody
     public void deletePlayers(@PathVariable("gameId") Long gameId, @RequestBody Map gameInfos){
 
-        this.userService.authenticate(Long.valueOf((String)gameInfos.get(constPlayerId)), gameInfos.get(constToken).toString());
+        this.userService.authenticate(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)), gameInfos.get(CONST_TOKEN).toString());
 
         Optional<Game> game = this.gameRepository.findById(gameId);
         if(game.isEmpty()){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Game with given Id not found. [deletePlayers()]");
         }
-        this.userService.freeUserFromGame(this.userService.getUser(Long.valueOf((String)gameInfos.get(constPlayerId))).get());
-        this.playerService.deletePlayer(Long.valueOf((String)gameInfos.get(constPlayerId)));
+        this.userService.freeUserFromGame(this.userService.getUser(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID))).get());
+        this.playerService.deletePlayer(Long.valueOf((String)gameInfos.get(CONST_PLAYER_ID)));
     }
 
     @RequestMapping(method = RequestMethod.GET, value = "/scoreBoard")

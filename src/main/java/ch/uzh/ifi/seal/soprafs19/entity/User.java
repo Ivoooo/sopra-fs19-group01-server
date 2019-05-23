@@ -6,7 +6,6 @@ import javax.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.Objects;
-import java.util.Optional;
 
 @Entity
 public class User implements Serializable {
@@ -131,7 +130,8 @@ public class User implements Serializable {
 
 	@Override
 	public boolean equals(Object o) {
-		if (o == this) return true;
+		if (o == this)
+			return true;
 		if (!(o instanceof User)) {
 			return false;
 		}

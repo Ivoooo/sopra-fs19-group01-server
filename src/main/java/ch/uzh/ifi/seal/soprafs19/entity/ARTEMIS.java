@@ -52,7 +52,9 @@ public class ARTEMIS extends God {
     
     @Override
     public Game findLegalActionsAfterMove(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        if(!game.getLegalActions().isEmpty()){
+            game.getLegalActions().clear();
+        }
         ActionCommand lastCommand = game.findLastCommand();
 
         if(lastCommand instanceof Move && lastCommand.getPlayer().equals(this.getPlayer())){ // if player has just moved (necessary)

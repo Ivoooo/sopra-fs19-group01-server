@@ -1,5 +1,4 @@
 package ch.uzh.ifi.seal.soprafs19.service;
-
 import ch.uzh.ifi.seal.soprafs19.constant.UserStatus;
 import ch.uzh.ifi.seal.soprafs19.entity.User;
 import ch.uzh.ifi.seal.soprafs19.repository.UserRepository;
@@ -11,10 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -67,9 +63,13 @@ public class UserService {
 
     public void authenticate(Long id, String token){
         Optional<User> user = this.userRepository.findById(id);
-        if (user.isEmpty()){throw new ResponseStatusException(HttpStatus.NOT_FOUND, "user with given id not found!");}
+        if (user.isEmpty()){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "user with given id not found!");
+        }
 
-        if(!user.get().getToken().equals(token)){throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authorized.FindById doesn't match token. [authenticate()]");}
+        if(!user.get().getToken().equals(token)){
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User is not authorized.FindById doesn't match token. [authenticate()]");
+        }
     }
 
     public User findUserByToken(String token){

@@ -44,7 +44,9 @@ public class DEMETER extends God{
 
     @Override
     public Game findLegalActionsAfterBuild(Game game){
-        if(!game.getLegalActions().isEmpty()){game.getLegalActions().clear();}
+        if(!game.getLegalActions().isEmpty()){
+            game.getLegalActions().clear();
+        }
         ActionCommand lastCommand = game.findLastCommand();
 
         if(lastCommand instanceof Build && lastCommand.getPlayer().equals(this.getPlayer())){ // if player has just built (necessary)

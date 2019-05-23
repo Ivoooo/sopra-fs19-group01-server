@@ -20,11 +20,11 @@ import static org.springframework.hateoas.mvc.ControllerLinkBuilder.methodOn;
 @RestController
 public class   UserController {
     private final UserService service;
+    private String constUsers = "users";
 
     UserController(UserService service) {
         this.service = service;
     }
-    private String constUsers = "users";
 
     @GetMapping("/users")
     Resources<Resource<User>> getAllUsers() {
@@ -67,21 +67,6 @@ public class   UserController {
                 linkTo(methodOn(UserController.class).getOneUser(id)).withSelfRel(),
                 linkTo(methodOn(UserController.class).getAllUsers()).withRel(constUsers));
     }
-
-
-    //Added by Ivo temporarily TODO: doesn't work properly in Postman
-    @GetMapping("/users/token/{token}")
-    Resource<User> getOneUserbyToken(@PathVariable String token) {
-        Optional<User> user = this.service.getUserByToken(token);
-        if(user.isEmpty()){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot find user [getOneUserbyToken()]");
-        }
-
-        return new Resource<>(user.get(),
-                linkTo(methodOn(UserController.class).getOneUserbyToken(token)).withSelfRel(),
-                linkTo(methodOn(UserController.class).getAllUsers()).withRel(constUsers));
-    }
-
 
     @PutMapping("/users/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
